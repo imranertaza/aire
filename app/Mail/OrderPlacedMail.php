@@ -59,7 +59,7 @@ class OrderPlacedMail extends Mailable implements ShouldQueue
         $storeEmail = Setting::get('send_from') ?: (Setting::get('mail_address') ?: (Setting::get('email') ?: config('mail.from.address')));
         $storePhone = Setting::get('phone', '');
         $storeAddress = Setting::get('address', '');
-        $currency = Setting::get('currency_symbol', '$');
+        $currency = currency_symbol();
 
         return new Content(
             view: 'emails.order-placed',

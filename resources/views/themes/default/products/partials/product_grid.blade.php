@@ -52,7 +52,7 @@
         <a href="{{ route('products.detail', $topFeaturedProduct->slug ?: $topFeaturedProduct->id) }}"
             class="product-hero__button">
             Buy Now @if ($topFeaturedProduct->price > 0)
-                — ${{ number_format($topFeaturedProduct->price, 2) }}
+                — {{ format_price($topFeaturedProduct->price) }}
             @endif
         </a>
         <div class="product-hero__image-wrapper">

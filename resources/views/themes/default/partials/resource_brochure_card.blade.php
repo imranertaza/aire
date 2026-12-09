@@ -26,6 +26,7 @@
     if (empty($fileType)) {
         $fileType = $isLink ? 'link' : 'pdf';
     }
+    $isPdf = strtolower((string) $fileType) === 'pdf' && !$isLink && !empty($item->file_path);
 
     // Determine file size for display
     $fileSize = $item->file_size;
@@ -42,7 +43,8 @@
                     $fileSize = $bytes . ' B';
                 }
             }
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
     }
 @endphp
 
@@ -51,8 +53,8 @@
     <div class="brochure-card">
         <div class="brochure-preview-box">
             @if (!empty($item->thumbnail))
-                <img src="{{ getImageCacheUrl($item->thumbnail) }}" alt="{{ $item->title }}" class="brochure-preview-img"
-                    loading="lazy">
+                <img src="{{ getImageUrl($item->thumbnail, 640, 400, ['format' => 'webp']) }}" alt="{{ $item->title }}"
+                    class="brochure-preview-img" loading="lazy">
             @elseif ($hasGraphic)
                 <div class="resource-thumb-graphic">
                     <i class="{{ $graphicIcon }}"></i>
@@ -62,12 +64,30 @@
                     <i class="{{ $badgeIcon }}"></i>
                 </div>
             @endif
+            @if ($isPdf)
+                <button type="button" class="brochure-preview-trigger js-pdf-preview-trigger"
+                    data-preview-url="{{ route('resources.preview', $item->id) }}"
+                    data-preview-download="{{ route('resources.download', $item->id) }}"
+                    data-preview-title="{{ $item->title }}"
+                    aria-label="Preview PDF: {{ $item->title }}"></button>
+            @endif
         </div>
         <div class="brochure-card-body">
             <div class="brochure-float-badge" title="{{ $item->badge_text ?: 'Document' }}">
                 <i class="{{ $badgeIcon }}"></i>
             </div>
-            <h4 class="brochure-card-title">{{ $item->title }}</h4>
+            <h4 class="brochure-card-title">
+                @if ($isPdf)
+                    <button type="button" class="brochure-title-preview-trigger js-pdf-preview-trigger"
+                        data-preview-url="{{ route('resources.preview', $item->id) }}"
+                        data-preview-download="{{ route('resources.download', $item->id) }}"
+                        data-preview-title="{{ $item->title }}">
+                        {{ $item->title }}
+                    </button>
+                @else
+                    {{ $item->title }}
+                @endif
+            </h4>
             <p class="brochure-card-desc" title="{{ $item->description }}">{{ $item->description }}</p>
             <div class="brochure-card-footer">
                 @if ($isLink)
@@ -78,8 +98,8 @@
                         <span class="brochure-file-badge"><i class="bi bi-link-45deg me-1"></i>Link</span>
                     </div>
                 @else
-                    <a href="{{ route('resources.download', $item->id) }}" class="brochure-download-btn js-download-btn"
-                        data-doc="{{ $item->title }}">
+                    <a href="{{ route('resources.download', $item->id) }}"
+                        class="brochure-download-btn js-download-btn" data-doc="{{ $item->title }}">
                         Download <i class="bi bi-arrow-right"></i>
                     </a>
                     <div class="brochure-file-meta">

@@ -50,7 +50,11 @@
             </li>
             <li class="nav-item">
                 <a class="nav-link" id="tab-filter-options" data-toggle="pill" href="#custom-tabs-filter-options"
-                    role="tab" aria-controls="custom-tabs-filter-options" aria-selected="false">Filter Options</a>
+                    role="tab" aria-controls="custom-tabs-filter-options" aria-selected="false">Filter</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="tab-step-filter-options" data-toggle="pill" href="#custom-tabs-step-filter-options"
+                    role="tab" aria-controls="custom-tabs-step-filter-options" aria-selected="false">Step Filter</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" id="tab-options" data-toggle="pill" href="#custom-tabs-options"

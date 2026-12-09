@@ -143,7 +143,9 @@ Route::prefix('sliders')->middleware(['auth:user', 'permission:manage-frontend']
 Route::middleware('auth:user')->prefix('settings')->controller(SettingsController::class)->group(function () {
     Route::get('/', 'index');
     Route::post('/update', 'update');
+    Route::post('/clear-cache', 'clearCache')->middleware('permission:update-settings');
     Route::get('/security', 'getSecuritySettings');
+    Route::get('/unit-standards', 'unitStandards');
     Route::post('/test-mail', 'sendTestEmail');
 });
 
@@ -412,6 +414,7 @@ Route::prefix('resources')->middleware(['auth:user'])->controller(ResourceContro
 Route::prefix('product-attribute-groups')->middleware(['auth:user'])->controller(\App\Http\Controllers\Api\ProductAttributeGroupController::class)->group(function () {
     Route::get('/', 'index')->name('product-attribute-groups.index')->middleware('permission:view-attribute-groups');
     Route::get('all', 'allAttributeGroups')->name('product-attribute-groups.all')->middleware('permission:view-attribute-groups');
+    Route::get('suggestions', 'suggestions')->name('product-attribute-groups.suggestions')->middleware('permission:view-attribute-groups|view-products|create-products|edit-products');
     Route::post('/', 'store')->name('product-attribute-groups.store')->middleware('permission:create-attribute-groups');
     Route::get('{id}', 'show')->name('product-attribute-groups.show')->middleware('permission:view-attribute-groups');
     Route::put('{id}', 'update')->name('product-attribute-groups.update')->middleware('permission:edit-attribute-groups');

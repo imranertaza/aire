@@ -68,10 +68,10 @@
             : 'Compact Fresh Air System');
     $diagramSystem = $productShortDesc;
 
-    // Specs Bar
-    $airflow = $showcase->airflow ?? '260 m³/h';
-    $power = $showcase->power ?? '30–120 W';
-    $coverageArea = $showcase->coverage_area ?? '20–50 m²';
+    // Specs Bar (formatted to configured Default Display units)
+    $airflow = format_unit('airflow', $showcase->airflow ?? '260 m³/h', 'm³/h');
+    $power = format_unit('power', $showcase->power ?? '30–120 W', 'W');
+    $coverageArea = format_unit('area', $showcase->coverage_area ?? '20–50 m²', 'm²');
 
     // Price & Links
     $price = (float) ($product->price ?? 0);
@@ -392,11 +392,11 @@
             <div class="ductless-price-wrap">
                 <div class="d-flex flex-column align-items-end">
                     @if ($hasSpecial)
-                        <span class="text-muted text-decoration-line-through"
-                            style="font-size: 11px; opacity: 0.8; line-height: 1;">${{ number_format($price, 2) }}</span>
-                        <div class="ductless-price text-danger">${{ number_format($specialPrice, 2) }}</div>
+                        <span class="text-muted"
+                            style="font-size: 14px; font-weight: 600; line-height: 1.1; margin-bottom: 2px; text-decoration: line-through; text-decoration-color: #dc2626; text-decoration-thickness: 1.5px;">{{ format_price($price) }}</span>
+                        <div class="ductless-price">{{ format_price($specialPrice) }}</div>
                     @else
-                        <div class="ductless-price">${{ number_format($price, 2) }}</div>
+                        <div class="ductless-price">{{ format_price($price) }}</div>
                     @endif
                 </div>
                 <a href="{{ $detailUrl }}#overview" class="ductless-learn-more"

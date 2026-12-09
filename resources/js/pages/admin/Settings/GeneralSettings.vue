@@ -37,6 +37,11 @@
                         <a class="nav-link" id="twittercard-tab" data-toggle="tab" href="#twittercard"
                             role="tab">Twitter Card</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="units-tab" data-toggle="tab" href="#units" role="tab">
+                            <i class="fas fa-ruler-combined mr-1"></i> Units &amp; Display
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Tabs Content -->
@@ -135,6 +140,14 @@
                                     <label class="custom-control-label" for="showCategoryFeaturesGlobally">Show Features on Category Pages</label>
                                 </div>
                                 <small class="text-muted d-block mt-1">If disabled, category features will be hidden across the entire storefront, overriding individual category settings.</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Back to Top Button</label>
+                                <div class="custom-control custom-switch mt-2">
+                                    <input type="checkbox" class="custom-control-input" id="showBackToTop" v-model="form.show_back_to_top" :true-value="1" :false-value="0">
+                                    <label class="custom-control-label" for="showBackToTop">Show Back to Top Button</label>
+                                </div>
+                                <small class="text-muted d-block mt-1">Show a floating button on storefront pages to quickly scroll back to the top.</small>
                             </div>
                             <div class="col-12 mb-3">
                                 <label class="form-label font-weight-bold">Popular Searches (Search Modal)</label>
@@ -448,6 +461,53 @@
                         </div>
                     </div>
 
+                    <!-- Units & Display Standards Tab -->
+                    <div class="tab-pane fade" id="units" role="tabpanel">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+                            <div>
+                                <h5 class="font-weight-bold mb-1">All Units — Default Display Standards</h5>
+                                <small class="text-muted">Recommended primary unit for the Bangladesh storefront. Select the active display unit for each category.</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @click="resetUnitDefaults">
+                                <i class="fas fa-undo mr-1"></i> Reset to BD Defaults
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm table-hover mb-0">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th style="width: 16%;">Category</th>
+                                        <th style="width: 28%;">Attributes</th>
+                                        <th style="width: 20%;">Default Display</th>
+                                        <th style="width: 14%;">Alternative Unit(s)</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="item in unitStandards" :key="item.key">
+                                        <td class="align-middle font-weight-bold">{{ item.label }}</td>
+                                        <td class="align-middle text-muted small">{{ item.attributes }}</td>
+                                        <td class="align-middle">
+                                            <select v-if="item.options.length > 1"
+                                                v-model="unitSelections[item.key]"
+                                                class="custom-select custom-select-sm font-weight-bold">
+                                                <option v-for="opt in item.options" :key="opt" :value="opt">
+                                                    {{ opt === 'BDT' ? 'BDT (৳)' : opt }}
+                                                </option>
+                                            </select>
+                                            <span v-else class="badge badge-light border px-2 py-1 font-weight-bold">
+                                                {{ item.default_display }}
+                                            </span>
+                                        </td>
+                                        <td class="align-middle text-muted small">{{ item.alternatives }}</td>
+                                        <td class="align-middle text-muted small">{{ item.notes }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <!-- Submit Button -->
                     <div class="mt-5 text-end">
                         <button type="submit" class="btn btn-primary px-5">Save Settings</button>
@@ -481,6 +541,32 @@ import { onMounted, ref } from 'vue';
  */
 
 const toast = useToast();
+const unitStandards = ref([]);
+const unitSelections = ref({});
+
+const fetchUnitStandards = async () => {
+    try {
+        const { data } = await axios.get('/api/settings/unit-standards');
+        const list = data.data || [];
+        unitStandards.value = list;
+        const map = {};
+        list.forEach(item => {
+            map[item.key] = item.selected || item.default_display;
+        });
+        unitSelections.value = map;
+    } catch (e) {
+        console.error('Failed to load unit standards:', e);
+    }
+};
+
+const resetUnitDefaults = () => {
+    const map = {};
+    unitStandards.value.forEach(item => {
+        map[item.key] = item.default_display;
+    });
+    unitSelections.value = map;
+    toast.info('Reset to Bangladesh default display standards. Click Save Settings to apply.');
+};
 
 // Main form state - contains all text, email, URL, and boolean settings
 const form = ref({
@@ -491,6 +577,7 @@ const form = ref({
     brand_name: '',
     footer_description: '',
     show_category_features_globally: 1,
+    show_back_to_top: 1,
     popular_searches: '',
     mail_protocol: '',
     mail_address: '',
@@ -567,7 +654,7 @@ const fetchSettings = async () => {
             if (form.value.hasOwnProperty(key)) {
                 if (key === 'use_recaptcha') {
                     form.value[key] = value === '1' || value === true;
-                } else if (key === 'show_category_features_globally' || key === 'show_app_download_links') {
+                } else if (key === 'show_category_features_globally' || key === 'show_back_to_top' || key === 'show_app_download_links') {
                     form.value[key] = Number(value);
                 } else {
                     form.value[key] = value ?? '';
@@ -613,6 +700,10 @@ const submitSettings = async () => {
             payload.append(key, value ?? '');
         }
     });
+
+    if (Object.keys(unitSelections.value).length > 0) {
+        payload.append('display_units', JSON.stringify(unitSelections.value));
+    }
 
     // Append new uploaded files only if selected
     if (logoFile.value[0]?.file) payload.append('store_logo', logoFile.value[0].file);
@@ -671,6 +762,7 @@ const sendTestEmail = async () => {
 onMounted(() => {
     fetchSettings();
     fetchSecuritySettings();
+    fetchUnitStandards();
 });
 </script>
 

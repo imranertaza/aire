@@ -60,7 +60,7 @@ class ProductImage extends Model
         if ($this->isVideo()) {
             return asset('themes/default/assets/img/photograph.webp');
         }
-        return getImageUrl($this->image);
+        return getImageUrl($this->image,360,200);
     }
 
     public function getEmbedUrl(): string

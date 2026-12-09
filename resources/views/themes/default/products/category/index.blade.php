@@ -44,8 +44,8 @@
     // Quick View enabled only for specific category slugs (e.g. solution-by-space)
     $allowedQuickViewSlugs = ['solution-by-space', 'solutions-by-space'];
     $isQuickViewEnabled = in_array($currentSlug, $allowedQuickViewSlugs);
-    // Sidebar Quick View trigger is enabled when a category exists
-    $isQuickViewEnabledInSidebar = !in_array($currentSlug, $allowedQuickViewSlugs);
+    // Sidebar Quick View trigger is enabled on all category pages including solution-by-space
+    $isQuickViewEnabledInSidebar = true;
 
     $firstCat = $displayCategories->first();
     $firstProduct = null;
@@ -152,6 +152,7 @@
         }
 
         .sidebar-quickview-header {
+            position: relative;
             background: #ffffff;
             border: 1px solid #e2e8f0 !important;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -162,7 +163,21 @@
             background: #f0f9ff;
             border-color: #0095da !important;
             box-shadow: 0 4px 12px rgba(0, 149, 218, 0.12);
-            /* transform: translateY(-1px); */
+        }
+
+        .sidebar-quickview-btn[aria-expanded="true"] .sidebar-quickview-header::after {
+            content: '';
+            position: absolute;
+            right: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 11px solid #0095da;
+            z-index: 1070;
+            pointer-events: none;
         }
 
         .sidebar-quickview-icon {
@@ -201,16 +216,16 @@
         <div class="row g-0">
             <!-- Left Sidebar Navigation -->
             <aside class="col-lg-3 d-none d-lg-block border-right1px pe-lg-4">
-                <nav class="sidebar-menu sticky-sidebar" data-lenis-prevent>
+                <nav class="sidebar-menu sticky-sidebar pe-3" data-lenis-prevent>
                     @if ($isQuickViewEnabledInSidebar && $currentCategory)
-                        <div class="sidebar-quickview-wrapper mb-3">
+                        <div class="sidebar-quickview-wrapper mb-2">
                             <button type="button"
                                 class="sidebar-quickview-btn category-quickview-trigger w-100 text-start border-0 bg-transparent p-0 cursor-pointer"
                                 data-megamenu-target="quickViewSectionCat-{{ $currentCategory->id }}" tabindex="0"
                                 role="button" aria-haspopup="dialog" aria-expanded="false"
                                 title="Click to quick view {{ $currentCategory->category_name }} products">
                                 <div
-                                    class="sidebar-quickview-header d-flex align-items-center justify-content-between p-2 rounded-3 border">
+                                    class="sidebar-quickview-header w-100 d-flex align-items-center justify-content-between p-2 rounded-3 border">
                                     <div class="min-w-0 me-2 d-flex align-items-center">
                                         <div class="sidebar-quickview-icon me-2 flex-shrink-0">
                                             <i class="bi bi-grid-3x3-gap-fill text-primary fs-5"></i>
@@ -224,14 +239,11 @@
                                             </small>
                                         </div>
                                     </div>
-                                    <span class="category-quickview-badge flex-shrink-0 ms-auto" aria-hidden="true">
-                                        <i class="bi bi-grid-3x3-gap-fill"></i>
-                                        <span>Quick View</span>
-                                    </span>
+
                                 </div>
                             </button>
                         </div>
-                        <hr class="sidebar-divider mb-3">
+                        <hr class="sidebar-divider mb-2">
                     @endif
 
                     @if ($isProducts)
@@ -277,6 +289,13 @@
                             <i class="bi bi-chevron-right chevron"></i>
                         </a>
                     @endif
+
+                    <!-- Sidebar Bottom Breadcrumb -->
+                    <nav class="breadcrumb-nav mt-2 py-2 mb-0 d-flex align-items-center gap-2 fs-12" aria-label="breadcrumb">
+                        <a href="{{ route('home') }}" class="breadcrumb-nav__link text-muted text-decoration-none">Home</a>
+                        <span class="breadcrumb-nav__separator text-muted">&gt;</span>
+                        <span class="breadcrumb-nav__current fw-semibold text-dark">{{ $currentCategory->category_name ?? 'Products' }}</span>
+                    </nav>
                 </nav>
             </aside>
 

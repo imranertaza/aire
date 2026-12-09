@@ -47,12 +47,18 @@ const imageUrl = computed(() => {
 
 const imageStyles = computed(() => {
   const styles = {
-    maxHeight: '520px',
-    width: s.value.fullWidth ? '100%' : 'auto',
-    objectFit: s.value.objectFit || 'cover'
+    maxWidth: s.value.maxWidth || '100%',
+    height: 'auto',
   };
   if (s.value.aspectRatio && s.value.aspectRatio !== 'auto') {
+    styles.width = '100%';
     styles.aspectRatio = s.value.aspectRatio;
+    styles.objectFit = s.value.objectFit || 'cover';
+  } else {
+    styles.width = s.value.fullWidth ? '100%' : 'auto';
+    if (s.value.objectFit && s.value.objectFit !== 'fill') {
+      styles.objectFit = s.value.objectFit;
+    }
   }
   return styles;
 });

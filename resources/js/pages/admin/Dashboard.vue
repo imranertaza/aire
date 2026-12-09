@@ -1,5 +1,9 @@
 <template>
     <DashboardHeader title="Welcome to Admin Dashboard">
+        <button class="btn btn-sm btn-outline-danger mr-2" @click="clearApplicationCache" :disabled="clearingCache" title="Clear application and storefront caches">
+            <i class="fas fa-broom mr-1" :class="{ 'fa-spin': clearingCache }"></i>
+            {{ clearingCache ? 'Clearing...' : 'Clear Cache' }}
+        </button>
         <button class="btn btn-sm btn-outline-primary" @click="fetchDashboardData" :disabled="loading" title="Refresh Dashboard">
             <i class="fas fa-sync-alt mr-1" :class="{ 'fa-spin': loading }"></i> Refresh
         </button>
@@ -23,10 +27,10 @@
         <div class="col-lg-3 col-6">
             <div class="small-box bg-success">
                 <div class="inner">
-                    <h3>{{ stats.totalRevenue ?? '$0.00' }}</h3>
+                    <h3>{{ stats.totalRevenue || formatPrice(0) }}</h3>
                     <p>Total Revenue</p>
                 </div>
-                <div class="icon"><i class="fas fa-dollar-sign"></i></div>
+                <div class="icon"><i class="fas fa-coins"></i></div>
                 <router-link :to="{ name: 'Orders' }" class="small-box-footer">
                     More info <i class="fas fa-arrow-circle-right"></i>
                 </router-link>
@@ -251,12 +255,17 @@
 import DashboardHeader from '@/components/DashboardHeader.vue';
 import axios from 'axios';
 import { onMounted, ref } from 'vue';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const loading = ref(true);
+const clearingCache = ref(false);
 
 const stats = ref({
     totalProducts: '0',
-    totalRevenue: '$0.00',
+    totalRevenue: null,
     newOrders: '0',
     totalCustomers: '0',
     totalCategories: '0',
@@ -300,6 +309,29 @@ const fetchDashboardData = async () => {
         console.error('Failed to load dashboard data:', error);
     } finally {
         loading.value = false;
+    }
+};
+
+const clearApplicationCache = async () => {
+    if (clearingCache.value) return;
+    clearingCache.value = true;
+    try {
+        const response = await axios.post('/api/settings/clear-cache');
+        const message = response.data?.message || 'Caches cleared successfully.';
+        if (window.toastr) {
+            window.toastr.success(message);
+        } else {
+            window.alert(message);
+        }
+    } catch (error) {
+        const message = error.response?.data?.message || 'Could not clear caches. Please check your permission and try again.';
+        if (window.toastr) {
+            window.toastr.error(message);
+        } else {
+            window.alert(message);
+        }
+    } finally {
+        clearingCache.value = false;
     }
 };
 

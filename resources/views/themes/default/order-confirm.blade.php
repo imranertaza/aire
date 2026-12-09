@@ -66,13 +66,13 @@
                             <div class="confirm-row-item">
                                 <span>Subtotal</span>
                                 <span
-                                    class="confirm-row-val">${{ number_format($order ? $order->total : 1299.0, 2) }}</span>
+                                    class="confirm-row-val">{{ format_price($order ? $order->total : 1299.0) }}</span>
                             </div>
                             <div class="confirm-row-item">
                                 <span>Shipping</span>
                                 <span class="confirm-row-val">
                                     @if ($order && $order->shipping_charge > 0)
-                                        ${{ number_format($order->shipping_charge, 2) }}
+                                        {{ format_price($order->shipping_charge) }}
                                     @else
                                         Free
                                     @endif
@@ -89,7 +89,7 @@
                             <div class="confirm-row-item total">
                                 <span>Total</span>
                                 <span
-                                    class="confirm-row-val">${{ number_format($order ? $order->final_amount : 1299.0, 2) }}</span>
+                                    class="confirm-row-val">{{ format_price($order ? $order->final_amount : 1299.0) }}</span>
                             </div>
                         </div>
                         <div class="confirm-delivery-card">

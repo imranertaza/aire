@@ -260,11 +260,71 @@
     <!-- Core Bootstrap 5 & Vendor Styles -->
     <link rel="stylesheet" href="{{ theme_asset('css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome-free/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/swiper-bundle.min.css') }}">
 
     <!-- Theme Custom CSS -->
     {!! theme_css() !!}
+    <style>
+        .back-to-top {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 1040;
+            display: grid;
+            width: 46px;
+            height: 46px;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            background: var(--primary-color, #0095da);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, .22);
+            font-size: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity .2s ease, transform .2s ease, background-color .2s ease, visibility .2s;
+            cursor: pointer;
+        }
+
+        .back-to-top:hover {
+            background: var(--primary-hover, #047cc2);
+            transform: translateY(-2px);
+        }
+
+        .back-to-top:focus-visible {
+            outline: 3px solid rgba(0, 149, 218, .35);
+            outline-offset: 3px;
+        }
+
+        .back-to-top.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 575.98px) {
+            .back-to-top {
+                right: 16px;
+                bottom: 82px;
+                width: 42px;
+                height: 42px;
+            }
+        }
+    </style>
     @stack('styles')
+    <script>
+        window.CURRENCY_SYMBOL = @json(currency_symbol());
+        window.CURRENCY_CODE = @json(currency_code());
+        window.formatPrice = function (amount, decimals = 2) {
+            const num = Number(amount || 0);
+            return window.CURRENCY_SYMBOL + num.toLocaleString('en-US', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        };
+    </script>
 </head>
 
 <body class="d-flex flex-column min-vh-100 @yield('body_class')">
@@ -279,6 +339,12 @@
     @endguest
     @include('themes.default.partials.search-modal')
 
+    @if ((int) \App\Models\Setting::get('show_back_to_top', '1') === 1)
+        <button type="button" class="back-to-top" aria-label="Back to top" title="Back to top">
+            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        </button>
+    @endif
+
     <!-- Core Scripts (Local & Deferred) -->
     <script src="{{ theme_asset('js/bootstrap.bundle.min.js') }}" defer></script>
     <script src="{{ theme_asset('js/swiper-bundle.min.js') }}" defer></script>
@@ -287,6 +353,23 @@
     <script src="{{ theme_asset('js/main.js') }}" defer></script>
     <script src="{{ theme_asset('js/ui.js') }}" defer></script>
     <script src="{{ theme_asset('js/products.min.js') }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const button = document.querySelector('.back-to-top');
+            if (!button) return;
+
+            const updateVisibility = function () {
+                button.classList.toggle('is-visible', window.scrollY > 300);
+            };
+
+            window.addEventListener('scroll', updateVisibility, { passive: true });
+            updateVisibility();
+
+            button.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 

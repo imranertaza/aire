@@ -1,209 +1,118 @@
 /**
  * AIRE Guided Product Finder — jQuery Dynamic Engine
- * Exactly matches Guided Product Finder Mockups (10 Steps)
+ * Dynamic Steps 1-7 Filtering + Dynamic Steps 8-10 Results, Review & Match Summary
  */
 
 $(document).ready(function () {
 
-    // 1. All 10 Guided Product Finder Steps Data Schema
-    const STEPS_DATA = window.DYNAMIC_STEPS_DATA || [
+    // 1. Guided Product Finder Steps Schema (injected dynamically from DB via window.DYNAMIC_STEPS_DATA)
+    const FALLBACK_STEPS_DATA = [
         {
             stepNum: 1,
-            stepId: "application",
+            stepId: "application_environment",
             stepName: "APPLICATION",
             stepTitle: "WHERE WILL YOU USE IT?",
             stepTag: "APPLICATION / ENVIRONMENT",
             guided_question: "01 WHERE WILL YOU USE IT?",
             guided_subtitle: "APPLICATION / ENVIRONMENT",
-            options: [
-                { label: "Car / Vehicle", val: "car_vehicle", explanation: "Selected: Car / Vehicle. Routes to compact in-car or automotive air purification." },
-                { label: "Personal Protection", val: "personal_protection", explanation: "Selected: Personal Protection. Wearable and personal air filtering devices." },
-                { label: "Small Enclosed Space", val: "small_enclosed_space", explanation: "Selected: Small Enclosed Space. Compact units tailored for tight cabins, closets, or small booths." },
-                { label: "Single Room", val: "single_room", explanation: "Selected: Single Room. This routes the user to room-scale air solutions rather than vehicle, wearable or large-building systems." },
-                { label: "Bedroom", val: "bedroom", explanation: "Selected: Bedroom. Prioritizes whisper-quiet, night-mode certified units." },
-                { label: "Living Room", val: "living_room", explanation: "Selected: Living Room. Medium-to-high capacity air cleaning and ventilation." },
-                { label: "Home / Apartment", val: "home_apartment", explanation: "Selected: Home / Apartment. Full residential or whole-apartment fresh air solutions." },
-                { label: "Office", val: "office", explanation: "Selected: Office. Low-noise commercial air filtration for productivity." },
-                { label: "Hospital / Healthcare", val: "hospital_healthcare", explanation: "Selected: Hospital / Healthcare. Medical-grade pathogen and virus neutralization." },
-                { label: "School / Classroom", val: "school_classroom", explanation: "Selected: School / Classroom. High air exchange rate for crowded learning spaces." },
-                { label: "Commercial Building", val: "commercial_building", explanation: "Selected: Commercial Building. Centralized high-capacity air treatment systems." },
-                { label: "Industrial Facility", val: "industrial_facility", explanation: "Selected: Industrial Facility. Heavy-duty particulate and chemical exhaust filtration." }
-            ]
-        },
-        {
-            stepNum: 2,
-            stepId: "product_family",
-            stepName: "PRODUCT FAMILY",
-            stepTitle: "WHAT DO YOU NEED?",
-            stepTag: "PRODUCT FAMILY / SYSTEM TYPE",
-            guided_question: "02 WHAT DO YOU NEED?",
-            guided_subtitle: "PRODUCT FAMILY / SYSTEM TYPE",
-            options: [
-                { label: "Air Purifier", val: "air_purifier", explanation: "Selected: Air Purifier. Recirculates and purifies indoor air with multi-stage HEPA and carbon filters." },
-                { label: "Fresh Air & Ventilation", val: "fresh_air_ventilation", explanation: "Selected: Fresh Air & Ventilation. FE6 is pursued as a fresh-air product, not as a standalone air-purifier-only or AC selection." },
-                { label: "Air Conditioner / Climate Control", val: "air_conditioner_climate_control", explanation: "Selected: Air Conditioner / Climate Control. Temperature and climate regulation combined with air treatment." },
-                { label: "Air Quality Monitor", val: "air_quality_monitor", explanation: "Selected: Air Quality Monitor. Precise real-time tracking of PM2.5, CO2, TVOC, and humidity." },
-                { label: "Personal Air & Protection", val: "personal_air_protection", explanation: "Selected: Personal Air & Protection. Mobile and wearable personal clean air equipment." },
-                { label: "Vehicle / Mobile Air System", val: "vehicle_mobile_air_system", explanation: "Selected: Vehicle / Mobile Air System. 12V automotive and on-the-go air purifiers." },
-                { label: "Accessories / Filters", val: "accessories_filters", explanation: "Selected: Accessories / Filters. Replacement filter elements, pre-filters, and ducting parts." },
-                { label: "Smart Controls", val: "smart_controls", explanation: "Selected: Smart Controls. IoT gateways, central control panels, and smart sensors." },
-                { label: "Not sure — recommend", val: "not_sure_recommend", explanation: "Selected: Not sure — recommend. Let our algorithm recommend the best matching product family based on your needs." }
-            ]
-        },
-        {
-            stepNum: 3,
-            stepId: "space_size",
-            stepName: "SPACE SIZE",
-            stepTitle: "HOW LARGE IS THE SPACE?",
-            stepTag: "ROOM SIZE / COVERAGE",
-            guided_question: "03 HOW LARGE IS THE SPACE?",
-            guided_subtitle: "ROOM SIZE / COVERAGE",
-            options: [
-                { label: "Under 200 sq ft", val: "under_200_sq_ft", explanation: "Selected: Under 200 sq ft. Compact space coverage." },
-                { label: "200-500 sq ft", val: "200_500_sq_ft", explanation: "Selected: 200-500 sq ft. Typical master bedroom or standard room coverage." },
-                { label: "500-1,000 sq ft", val: "500_1000_sq_ft", explanation: "Selected: 500-1,000 sq ft. Large living room or combined open plan area." },
-                { label: "1,000-2,000 sq ft", val: "1000_2000_sq_ft", explanation: "Selected: 1,000-2,000 sq ft. Whole apartment or floor-wide coverage." },
-                { label: "2,000-5,000 sq ft", val: "2000_5000_sq_ft", explanation: "Selected: 2,000-5,000 sq ft. Multi-story residence or large open commercial floor." },
-                { label: "5,000+ sq ft", val: "5000_plus_sq_ft", explanation: "Selected: 5,000+ sq ft. Massive commercial building or industrial facility scale." },
-                { label: "I don't know", val: "i_dont_know", explanation: "Area not provided in this example, so we do not invent a room size. Coverage can be checked against the verified FE6 specification on the results page." }
-            ]
-        },
-        {
-            stepNum: 4,
-            stepId: "airflow",
-            stepName: "AIRFLOW",
-            stepTitle: "AIRFLOW REQUIREMENT",
-            stepTag: "AIRFLOW / PERFORMANCE",
-            guided_question: "04 AIRFLOW REQUIREMENT",
-            guided_subtitle: "AIRFLOW / PERFORMANCE",
-            options: [
-                { label: "Under 100 m³/h", val: "under_100_m3_h", explanation: "Selected: Under 100 m³/h. Ultra-quiet micro ventilation." },
-                { label: "100–300 m³/h", val: "100_300_m3_h", explanation: "Selected: 100–300 m³/h. Standard residential fresh air delivery rate." },
-                { label: "300–600 m³/h", val: "300_600_m3_h", explanation: "Selected: 300–600 m³/h. High-flow fresh air and rapid air renewal." },
-                { label: "600–1,500 m³/h", val: "600_1500_m3_h", explanation: "Selected: 600–1,500 m³/h. Commercial air volume circulation." },
-                { label: "1,500+ m³/h", val: "1500_plus_m3_h", explanation: "Selected: 1,500+ m³/h. Industrial-scale high volume air exchange." },
-                { label: "I don't know", val: "i_dont_know", explanation: "Airflow is optional. Since the user does not know the required airflow, keep the path open and compare against the product's verified m³/h rating later." }
-            ]
-        },
-        {
-            stepNum: 5,
-            stepId: "air_quality_needs",
-            type: "checkbox",
-            stepType: "checkbox",
-            stepName: "AIR QUALITY NEEDS",
-            stepTitle: "WHAT MATTERS MOST?",
-            stepTag: "AIR QUALITY NEEDS — SIMPLIFIED",
-            guided_question: "05 WHAT MATTERS MOST?",
-            guided_subtitle: "AIR QUALITY NEEDS — SIMPLIFIED",
-            options: [
-                { label: "Bring in fresh outdoor air", val: "bring_in_fresh_outdoor_air", explanation: "Selected: Fresh outdoor air. Introduces oxygen-rich outside air to lower CO2 and eliminate stuffiness." },
-                { label: "Reduce PM2.5 / fine particles", val: "reduce_pm25_fine_particles", explanation: "Selected: PM2.5 reduction. Captures microscopic airborne pollutants and smoke particles." },
-                { label: "Reduce odours / VOCs", val: "reduce_odours_vocs", explanation: "Selected: Odours & VOCs. Activated carbon adsorption for cooking smells, formaldehyde and chemicals." },
-                { label: "HEPA filtration required", val: "hepa_filtration_required", explanation: "Selected: HEPA filtration. Medical-grade 99.97% or higher particle capture standard." },
-                { label: "Heat / energy recovery", val: "heat_energy_recovery", explanation: "Selected: Heat / energy recovery. Minimizes heating and cooling loss during continuous air exchange." },
-                { label: "Monitor CO2", val: "monitor_co2", explanation: "Selected: CO2 monitoring. Integrated sensor monitoring for indoor carbon dioxide levels." },
-                { label: "Humidity control", val: "humidity_control", explanation: "Selected: Humidity control. Prevents condensation or relieves excessively dry indoor air." },
-                { label: "Not sure — recommend", val: "not_sure_recommend", explanation: "Selected: Not sure — recommend. Balanced general clean air and fresh ventilation profile." }
-            ]
-        },
-        {
-            stepNum: 6,
-            stepId: "requirements",
-            stepName: "REQUIREMENTS",
-            stepTitle: "ANY INSTALLATION REQUIREMENTS?",
-            stepTag: "INSTALLATION / USE",
-            guided_question: "06 ANY INSTALLATION REQUIREMENTS?",
-            guided_subtitle: "INSTALLATION / USE",
-            options: [
-                { label: "Wall-mounted", val: "wall_mounted", explanation: "Selected: Wall-mounted. Through-wall mounted fresh air unit saving precious floor space." },
-                { label: "Desktop / Tabletop", val: "desktop_tabletop", explanation: "Selected: Desktop / Tabletop. Compact personal clean air on your desk or nightstand." },
-                { label: "Ceiling / Ducted", val: "ceiling_ducted", explanation: "Selected: Ceiling / Ducted. Concealed in ceiling with ducted distribution to multiple zones." },
-                { label: "Portable", val: "portable", explanation: "Selected: Portable. Free-standing movable air system with plug-and-play simplicity." },
-                { label: "Low noise", val: "low_noise", explanation: "Selected: Low noise. Ultra-quiet sleep operation under 30 dB." },
-                { label: "Low energy use", val: "low_energy_use", explanation: "Selected: Low energy use. High-efficiency brushless DC motor with minimal power draw." },
-                { label: "Smart / Remote control", val: "smart_remote_control", explanation: "Selected: Smart / Remote control. WiFi app control, scheduled timers, and automation." },
-                { label: "No preference", val: "no_preference", explanation: "This is optional and can be skipped. Do not block FE6 from matching just because the customer has no installation preference." }
-            ]
-        },
-        {
-            stepNum: 7,
-            stepId: "budget",
-            stepName: "BUDGET",
-            stepTitle: "WHAT IS YOUR BUDGET?",
-            stepTag: "BUDGET / PRICE RANGE",
-            guided_question: "07 WHAT IS YOUR BUDGET?",
-            guided_subtitle: "BUDGET / PRICE RANGE",
-            options: [
-                { label: "Under $500", val: "under_500", explanation: "Selected: Under $500. Budget-friendly entry solution." },
-                { label: "$500–$1,000", val: "500_1000", explanation: "Selected: $500–$1,000. Core residential fresh air or high-efficiency air purifier." },
-                { label: "$1,000–$2,500", val: "1000_2500", explanation: "Selected: $1,000–$2,500. Premium multi-stage ERV/HRV fresh air units like BROAD FE6." },
-                { label: "Over $2,500", val: "over_2500", explanation: "Selected: Over $2,500. Commercial or whole-building ducted ventilation system." },
-                { label: "Not sure", val: "not_sure", explanation: "Budget is not specified in this sample. Confirm the storefront currency and compare with live FE6 pricing rather than using an invented price." }
-            ]
+            options: []
         },
         {
             stepNum: 8,
             stepId: "matched_solutions",
+            type: "result_solutions",
+            stepType: "result_solutions",
             stepName: "MATCHED SOLUTIONS",
             stepTitle: "YOUR MATCHED SOLUTIONS",
-            stepTag: "MATCHED PRODUCT",
+            stepTag: "MATCHED SOLUTIONS",
             guided_question: "08 YOUR MATCHED SOLUTIONS",
-            guided_subtitle: "MATCHED PRODUCT",
-            options: [
-                { label: "BROAD FE6 AirPro Fresh", val: "broad_fe6_airpro_fresh", explanation: "Target Product matched to your exact room and ventilation profile." },
-                { label: "Compare Products", val: "compare_products", explanation: "Side-by-side technical specification comparison." },
-                { label: "View Full Specifications", val: "view_full_specifications", explanation: "CADR, power consumption, sound level, and dimensions." },
-                { label: "Check Coverage & Airflow", val: "check_coverage_airflow", explanation: "Verify m³/h ratings against your space dimensions." },
-                { label: "View Features / Filters", val: "view_features_filters", explanation: "HEPA H13, electrostatic cleanable filter, and heat recovery core." },
-                { label: "Price & Availability", val: "price_availability", explanation: "Direct pricing, stock status, and shipping information." }
-            ]
+            guided_subtitle: "MATCHED SOLUTIONS",
+            options: []
         },
         {
             stepNum: 9,
             stepId: "product_result",
+            type: "result_product",
+            stepType: "result_product",
             stepName: "PRODUCT RESULT",
-            stepTitle: "BROAD FE6 AIRPRO FRESH",
+            stepTitle: "RECOMMENDED PRODUCT REVIEW",
             stepTag: "PRODUCT RESULT / REVIEW",
-            guided_question: "09 BROAD FE6 AIRPRO FRESH",
+            guided_question: "09 PRODUCT RESULT",
             guided_subtitle: "PRODUCT RESULT / REVIEW",
-            options: [
-                { label: "View Product Details", val: "view_product_details", explanation: "Open complete product datasheet and overview." },
-                { label: "Compare Selected Products", val: "compare_selected_products", explanation: "Review alternatives and related accessories." },
-                { label: "Buy Now", val: "buy_now", explanation: "Proceed directly to checkout." },
-                { label: "Request a Quote", val: "request_quote", explanation: "Get a specialized quotation for your project." },
-                { label: "Talk to an Expert", val: "talk_expert", explanation: "Consult with our HVAC air quality engineers." },
-                { label: "Change My Answers", val: "change_answers", explanation: "Return to earlier steps to refine criteria." }
-            ]
+            options: []
         },
         {
             stepNum: 10,
             stepId: "match_summary",
+            type: "result_summary",
+            stepType: "result_summary",
             stepName: "MATCH SUMMARY",
-            stepTitle: "WHY FE6 MATCHED",
+            stepTitle: "WHY THIS SOLUTION MATCHED",
             stepTag: "MATCH SUMMARY",
-            guided_question: "10 WHY FE6 MATCHED",
+            guided_question: "10 MATCH SUMMARY",
             guided_subtitle: "MATCH SUMMARY",
-            options: [
-                { label: "Application: Single Room", val: "app_single_room", explanation: "Ideal fit for single room and apartment environments." },
-                { label: "Family: Fresh Air & Ventilation", val: "fam_fresh_air", explanation: "Continuous outdoor fresh air intake with energy recovery." },
-                { label: "Area: Not specified", val: "area_not_specified", explanation: "Coverage matches broad residential space applications." },
-                { label: "Airflow: Not specified", val: "airflow_not_specified", explanation: "Flexible multi-speed fan control accommodates diverse loads." },
-                { label: "Needs: Fresh outdoor air + PM2.5", val: "needs_fresh_air_pm25", explanation: "Dual electrostatic and HEPA filtration with high PM2.5 efficiency." },
-                { label: "Next: Verify specifications", val: "next_verify_specs", explanation: "Confirm voltage, duct dimensions, and installation accessories." }
-            ]
+            options: []
         }
     ];
+
+    const STEPS_DATA = (Array.isArray(window.DYNAMIC_STEPS_DATA) && window.DYNAMIC_STEPS_DATA.length > 0)
+        ? window.DYNAMIC_STEPS_DATA
+        : FALLBACK_STEPS_DATA;
+
+    const SKIP_VALUES = new Set([
+        'any',
+        'all',
+        'i_dont_know',
+        'not_sure',
+        'not_sure_recommend',
+        'no_preference'
+    ]);
 
     // State Tracking
     let currentStep = 1;
     const userSelections = {};
     let availableOptionsMap = null;
     let isFetchingProgress = false;
+    let selectedProductId = null;
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function normalizeSlug(str) {
+        return String(str || '')
+            .toLowerCase()
+            .replace(/[\s\(\)²\/\-]+/g, '_')
+            .replace(/[^a-z0-9_]/g, '')
+            .replace(/_+/g, '_')
+            .replace(/^_|_$/g, '');
+    }
+
+    function getTotalStepsCount() {
+        return STEPS_DATA.length || 10;
+    }
 
     // Helper: check if a step is multi-select checkbox
     function isStepCheckbox(stepNum) {
         const step = STEPS_DATA.find(s => s.stepNum === stepNum);
         return step && (step.type === 'checkbox' || step.stepType === 'checkbox');
+    }
+
+    // Helper: check whether an option represents "I don't know / Any / Skip"
+    function isSkipOptionValue(stepNum, val) {
+        const cleanVal = normalizeSlug(val);
+        if (!cleanVal || SKIP_VALUES.has(cleanVal)) return true;
+        const step = STEPS_DATA.find(s => s.stepNum === stepNum);
+        const opt = step && Array.isArray(step.options)
+            ? step.options.find(o => String(o.val).toLowerCase() === String(val).toLowerCase())
+            : null;
+        return Boolean(opt && opt.is_unknown);
     }
 
     // Helper: check if a specific option value is selected in a step
@@ -213,25 +122,26 @@ $(document).ready(function () {
         return selections.some(item => String(item.val).toLowerCase() === String(val).toLowerCase());
     }
 
-    // Helper: get array of active selected values (excluding 'any') for a step
-    function getStepSelectedValues(stepNum) {
+    // Helper: get array of active selected values (excluding skip/unknown values by default)
+    function getStepSelectedValues(stepNum, includeSkip = false) {
         const selections = userSelections[stepNum];
         if (!selections || !Array.isArray(selections)) return [];
         return selections
             .map(item => item.val)
-            .filter(v => v && v !== 'any' && v !== 'all');
+            .filter(v => v && (includeSkip || !isSkipOptionValue(stepNum, v)));
     }
 
     // Helper: determine if an option has matching products in current selection
-    function isOptionAvailable(stepId, optVal) {
-        if (!availableOptionsMap || !optVal || optVal === 'any' || optVal === 'all') return true;
+    function isOptionAvailable(stepId, optVal, optObj = null) {
+        if (optObj && optObj.is_unknown) return true;
+        const cleanOptVal = String(optVal || '').toLowerCase().replace(/[\s\-]/g, '_').trim();
+        if (!availableOptionsMap || !cleanOptVal || SKIP_VALUES.has(cleanOptVal)) return true;
 
-        const cleanStepKey = String(stepId).toLowerCase().replace(/[\s\(\)²\-]/g, '_').replace(/_+/g, '_').trim();
-        const cleanOptVal = String(optVal).toLowerCase().replace(/[\s\-]/g, '_').trim();
+        const cleanStepKey = String(stepId).toLowerCase().replace(/[\s\(\)²\/\-]/g, '_').replace(/_+/g, '_').trim();
 
         let allowedList = null;
         for (let k in availableOptionsMap) {
-            const cleanK = k.toLowerCase().replace(/[\s\(\)²\-]/g, '_').replace(/_+/g, '_').trim();
+            const cleanK = k.toLowerCase().replace(/[\s\(\)²\/\-]/g, '_').replace(/_+/g, '_').trim();
             if (cleanK === cleanStepKey || cleanK.includes(cleanStepKey) || cleanStepKey.includes(cleanK)) {
                 allowedList = availableOptionsMap[k];
                 break;
@@ -246,42 +156,56 @@ $(document).ready(function () {
         });
     }
 
-    // Build payload using all user selections up to the specified step
+    // Build dynamic payload using all user selections up to the specified step (Steps 1-7)
     function buildFilterPayload(stepLimit = STEPS_DATA.length) {
-        const selectedSlugs = [];
-        for (let k = 1; k <= stepLimit; k++) {
-            const vals = getStepSelectedValues(k);
-            vals.forEach(v => selectedSlugs.push(v));
-        }
+        const selections = {};
+        let categoryVal = '';
+        let budgetVal = '';
 
-        const getValByStepId = (idKeyword) => {
-            const step = STEPS_DATA.find(s => s.stepId && s.stepId.toLowerCase().includes(idKeyword));
-            if (!step || stepLimit < step.stepNum) return '';
-            const vals = getStepSelectedValues(step.stepNum);
-            return vals.length > 0 ? vals[0] : '';
-        };
+        STEPS_DATA.forEach(step => {
+            if (step.stepNum > stepLimit || step.stepNum > 7) return;
+            const vals = getStepSelectedValues(step.stepNum, false);
+            if (vals.length === 0) return;
 
-        const getArrayByStepId = (idKeyword) => {
-            const step = STEPS_DATA.find(s => s.stepId && s.stepId.toLowerCase().includes(idKeyword));
-            if (!step || stepLimit < step.stepNum) return [];
-            return getStepSelectedValues(step.stepNum);
-        };
+            const isMulti = isStepCheckbox(step.stepNum);
+            selections[step.stepId] = isMulti ? vals : vals[0];
+
+            if (step.stepId === 'category') {
+                categoryVal = vals[0];
+            }
+            if (step.stepId.includes('budget')) {
+                budgetVal = vals[0];
+            }
+        });
 
         return {
             _token: window.CSRF_TOKEN || '',
-            category: getValByStepId('category'),
-            industry: getValByStepId('industry'),
-            building_type: getValByStepId('application') || getValByStepId('building'),
-            room_type: getValByStepId('space_size') || getValByStepId('room'),
-            area_range: getValByStepId('space_size') || getValByStepId('area'),
-            occupancy: getValByStepId('occupancy'),
-            health_concern: getArrayByStepId('air_quality_needs') || getArrayByStepId('health'),
-            problem: getArrayByStepId('problem'),
-            solution_needed: getArrayByStepId('product_family') || getArrayByStepId('solution'),
-            budget: getValByStepId('budget'),
-            category_slugs: selectedSlugs,
+            category: categoryVal,
+            budget: budgetVal,
+            selections: selections,
             page: 1
         };
+    }
+
+    function getMatchedProductsList() {
+        const res = window.LATEST_STEP_RESULT;
+        if (!res) return [];
+        if (Array.isArray(res.products) && res.products.length > 0) return res.products;
+        if (res.best_product) {
+            return [res.best_product, ...(res.other_products || res.related_products || [])];
+        }
+        return [];
+    }
+
+    function getSelectedMatchedProduct() {
+        const products = getMatchedProductsList();
+        if (products.length === 0) return null;
+        if (selectedProductId) {
+            const found = products.find(p => Number(p.id) === Number(selectedProductId));
+            if (found) return found;
+        }
+        selectedProductId = products[0].id;
+        return products[0];
     }
 
     // Backend query on step progression to fetch matching count & next step candidate options
@@ -308,11 +232,20 @@ $(document).ready(function () {
                     if (res.available_options) {
                         availableOptionsMap = res.available_options;
                     }
+                    window.LATEST_STEP_RESULT = res;
+
+                    const products = getMatchedProductsList();
+                    if (products.length > 0) {
+                        if (!products.some(p => Number(p.id) === Number(selectedProductId))) {
+                            selectedProductId = products[0].id;
+                        }
+                    } else {
+                        selectedProductId = null;
+                    }
+
                     if (res.count !== undefined) {
                         $('#liveMatchCountTag').text(res.count + ' Products Match');
-                        $('.match-progress-count').text(`STEP ${currentStep} OF 10`);
                     }
-                    window.LATEST_STEP_RESULT = res;
                 }
             },
             complete: function () {
@@ -327,50 +260,6 @@ $(document).ready(function () {
         });
     }
 
-    // Initialize Selections matching the mockup journey
-    const DEFAULT_PRESELECTIONS = {
-        1: "Single Room",
-        2: "Fresh Air & Ventilation",
-        3: "I don't know",
-        4: "I don't know",
-        5: ["Bring in fresh outdoor air", "Reduce PM2.5 / fine particles"],
-        6: "No preference",
-        7: "Not sure",
-        8: "BROAD FE6 AirPro Fresh",
-        9: "View Product Details",
-        10: "Application: Single Room"
-    };
-
-    STEPS_DATA.forEach(step => {
-        const pre = DEFAULT_PRESELECTIONS[step.stepNum];
-        if (pre) {
-            if (Array.isArray(pre)) {
-                userSelections[step.stepNum] = [];
-                pre.forEach(pLabel => {
-                    const matchedOpt = step.options.find(o => o.label.toLowerCase() === pLabel.toLowerCase()) || step.options[0];
-                    userSelections[step.stepNum].push({
-                        label: matchedOpt.label,
-                        val: matchedOpt.val,
-                        explanation: matchedOpt.explanation || ''
-                    });
-                });
-            } else {
-                const matchedOpt = step.options.find(o => o.label.toLowerCase() === pre.toLowerCase()) || step.options[0];
-                userSelections[step.stepNum] = [{
-                    label: matchedOpt.label,
-                    val: matchedOpt.val,
-                    explanation: matchedOpt.explanation || ''
-                }];
-            }
-        } else {
-            userSelections[step.stepNum] = [{
-                label: step.options[0].label,
-                val: step.options[0].val,
-                explanation: step.options[0].explanation || ''
-            }];
-        }
-    });
-
     // Render Full Wizard UI
     function renderWizard() {
         renderSidebarTracker();
@@ -378,29 +267,16 @@ $(document).ready(function () {
         updateProgressIndicators();
     }
 
-    // 2. Render Left Sidebar Step Tracker (10 Steps matching mockup)
+    // 2. Render Left Sidebar Step Tracker dynamically from STEPS_DATA
     function renderSidebarTracker() {
         const $list = $('#sidebarStepList');
         if (!$list.length) return;
         $list.empty();
 
-        const JOURNEY_STEPS = [
-            "APPLICATION",
-            "PRODUCT FAMILY",
-            "SPACE SIZE",
-            "AIRFLOW",
-            "AIR QUALITY NEEDS",
-            "REQUIREMENTS",
-            "BUDGET",
-            "MATCHED SOLUTIONS",
-            "PRODUCT RESULT",
-            "MATCH SUMMARY"
-        ];
-
-        for (let i = 1; i <= 10; i++) {
+        STEPS_DATA.forEach(stepObj => {
+            const i = stepObj.stepNum;
             const formattedNum = String(i).padStart(2, '0');
-            const stepObj = STEPS_DATA.find(s => s.stepNum === i);
-            const name = JOURNEY_STEPS[i - 1] || (stepObj ? (stepObj.sidebar_name || stepObj.stepName) : '');
+            const name = stepObj.sidebar_name || stepObj.stepName || ('STEP ' + formattedNum);
             const isActive = i === currentStep;
             const isCompleted = i < currentStep;
 
@@ -419,74 +295,274 @@ $(document).ready(function () {
                 <div class="sidebar-step-item ${stateClass}" data-step="${i}">
                     <div class="sidebar-step-circle">${formattedNum}</div>
                     <div class="sidebar-step-info">
-                        <div class="sidebar-step-name">${name}</div>
+                        <div class="sidebar-step-name">${escapeHtml(name)}</div>
                         ${statusHtml}
                     </div>
                 </div>
             `;
             $list.append(itemHtml);
-        }
+        });
     }
 
-    // Dynamic "Answer So Far" card matching mockup pages 0001 to 0007
+    // Dynamic "Answer So Far" card for filter steps (Steps 1 to 7)
     function renderAnswerSoFarHtml() {
         const activeData = STEPS_DATA.find(s => s.stepNum === currentStep);
         if (!activeData) return '';
 
         const selections = userSelections[currentStep] || [];
-        if (selections.length === 0) return '';
-
-        let labels = selections.map(s => s.label).join(' + ');
-        let explanation = selections.map(s => s.explanation).filter(Boolean).join(' ');
-
-        if (!explanation) {
-            if (currentStep === 1) {
-                explanation = 'Selected: ' + labels + '. This routes the user to room-scale air solutions rather than vehicle, wearable or large-building systems.';
-            } else if (currentStep === 2) {
-                explanation = 'Selected: ' + labels + '. FE6 is pursued as a fresh-air product, not as a standalone air-purifier-only or AC selection.';
-            } else if (currentStep === 3) {
-                explanation = 'Area not provided in this example, so we do not invent a room size. Coverage can be checked against the verified FE6 specification on the results page.';
-            } else if (currentStep === 4) {
-                explanation = 'Airflow is optional. Since the user does not know the required airflow, keep the path open and compare against the product\'s verified m³/h rating later.';
-            } else if (currentStep === 5) {
-                explanation = 'To reduce complexity, combine the old "Features" and "Air Concerns" steps into one needs step. Users state the desired outcome; technical filters appear only as optional preferences. FE6 should be matched only where its';
-            } else if (currentStep === 6) {
-                explanation = 'This is optional and can be skipped. Do not block FE6 from matching just because the customer has no installation preference.';
-            } else if (currentStep === 7) {
-                explanation = 'Budget is not specified in this sample. Confirm the storefront currency and compare with live FE6 pricing rather than using an invented price.';
-            }
+        if (selections.length === 0) {
+            return `
+                <div class="answer-so-far-box">
+                    <div class="answer-so-far-tag">ANSWER SO FAR</div>
+                    <div class="answer-so-far-title">No selection yet (Optional)</div>
+                    <div class="answer-so-far-desc">Select one of the options above to narrow matching products, or click NEXT to skip without restricting this criterion.</div>
+                </div>
+            `;
         }
+
+        const labels = selections.map(s => escapeHtml(s.label)).join(' + ');
+        const explanations = selections.map(s => s.explanation).filter(Boolean).map(escapeHtml).join(' ');
+        const desc = explanations || `Selected: ${labels}. Matching solutions are updated dynamically based on your selection.`;
 
         return `
             <div class="answer-so-far-box">
                 <div class="answer-so-far-tag">ANSWER SO FAR</div>
                 <div class="answer-so-far-title">${labels}</div>
-                <div class="answer-so-far-desc">${explanation}</div>
+                <div class="answer-so-far-desc">${desc}</div>
             </div>
         `;
     }
 
-    // Dynamic "TARGET PRODUCT" box for Steps 8, 9, 10 matching mockups
+    // Dynamic "TARGET PRODUCT" box for Steps 8, 9, 10 using live API match
     function renderTargetProductHtml() {
+        const product = getSelectedMatchedProduct();
+        const totalMatches = window.LATEST_STEP_RESULT ? (window.LATEST_STEP_RESULT.count ?? getMatchedProductsList().length) : 0;
+
+        if (!product) {
+            return `
+                <div class="target-product-box">
+                    <div class="target-product-tag">MATCH STATUS</div>
+                    <div class="target-product-title">No Exact Matching Product Found</div>
+                    <div class="target-product-desc">
+                        No active product currently matches all selected filters simultaneously. Click PREVIOUS or Change My Answers to relax one or more criteria.
+                    </div>
+                </div>
+            `;
+        }
+
+        const modelPart = product.model ? ` (${escapeHtml(product.model)})` : '';
+        const sym = window.CURRENCY_SYMBOL || '';
+        const pricePart = parseFloat(product.raw_price || 0) > 0 ? ` &bull; ${sym}${escapeHtml(product.price)}` : '';
+
         return `
             <div class="target-product-box">
-                <div class="target-product-tag">TARGET PRODUCT</div>
-                <div class="target-product-title">BROAD FE6 AirPro Fresh</div>
+                <div class="target-product-tag">TARGET PRODUCT &bull; ${totalMatches} ${totalMatches === 1 ? 'MATCH' : 'MATCHES'} FOUND</div>
+                <div class="target-product-title">${escapeHtml(product.name)}${modelPart}</div>
                 <div class="target-product-desc">
-                    Fresh Air &amp; Ventilation &bull; Intended application: Single Room<br>
-                    Coverage / airflow / detailed features: verify against official model specification.
+                    ${escapeHtml(product.category || 'Air Solution')} &bull; CADR: ${escapeHtml(product.cadr || 'N/A')} &bull; Filtration: ${escapeHtml(product.filter_grade || 'HEPA')}${pricePart}
                 </div>
             </div>
         `;
     }
 
-    // 3. Render Center Panel Active Step Section matching mockups exactly 1:1
+    // Helper: Find a product's assigned filter_options value matching a wizard step
+    function findProductSpecForStep(product, step) {
+        if (!product) return '';
+        if (Array.isArray(product.filter_options) && product.filter_options.length > 0) {
+            const stepSlug = normalizeSlug(step.stepId);
+            const stepNameSlug = normalizeSlug(step.stepName);
+            const matches = product.filter_options.filter(fo => {
+                const optSlug = normalizeSlug(fo.option_name);
+                return optSlug === stepSlug
+                    || optSlug === stepNameSlug
+                    || (stepSlug && optSlug.includes(stepSlug))
+                    || (stepSlug && stepSlug.includes(optSlug));
+            });
+            if (matches.length > 0) {
+                return matches.map(m => m.value_name).filter(Boolean).join(', ');
+            }
+        }
+
+        if (step.stepId && step.stepId.includes('budget')) {
+            return parseFloat(product.raw_price || 0) > 0 ? `${window.CURRENCY_SYMBOL || ''}${product.price}` : 'Request Quote';
+        }
+        if (step.stepId && (step.stepId.includes('airflow') || step.stepId.includes('space_size'))) {
+            return product.cadr ? `CADR ${product.cadr}` : 'Verified in datasheet';
+        }
+        return 'Compatible';
+    }
+
+    // Step 8: Render Matched Solutions selector from real API matches
+    function renderMatchedSolutionsGrid() {
+        const products = getMatchedProductsList();
+        const selected = getSelectedMatchedProduct();
+
+        if (products.length === 0) {
+            return `
+                <div class="p-4 bg-light rounded-3 border text-center mb-4">
+                    <i class="bi bi-search fs-3 text-muted mb-2 d-block"></i>
+                    <h4 class="fs-16 fw-bold text-dark mb-1">No Exact Matches Found</h4>
+                    <p class="fs-13 text-muted mb-3">Try relaxing one or more answers from Steps 1–7 to see matching solutions.</p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" data-action="change-answers">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Change My Answers
+                        </button>
+                        <a href="${window.CATALOG_URL || '/products-filter'}" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold">
+                            Browse All Products
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        let html = '<div class="finder-options-grid">';
+        products.forEach((p, idx) => {
+            const isSelected = selected && Number(selected.id) === Number(p.id);
+            const priceLabel = parseFloat(p.raw_price || 0) > 0 ? `${window.CURRENCY_SYMBOL || ''}${escapeHtml(p.price)}` : 'Quote';
+            const badgeText = idx === 0 ? 'Top Match' : escapeHtml(p.category || 'Match');
+
+            html += `
+                <div class="finder-option-card finder-solution-card ${isSelected ? 'selected' : ''}" data-product-id="${p.id}">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="d-flex flex-column overflow-hidden">
+                        <span class="finder-option-label text-truncate">${escapeHtml(p.name)}</span>
+                        <span class="text-muted" style="font-size: 11px;">${badgeText} &bull; ${priceLabel}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    // Step 9: Render Selected Product Preview + Real Action Cards
+    function renderProductResultView() {
+        const p = getSelectedMatchedProduct();
+        if (!p) {
+            return renderMatchedSolutionsGrid();
+        }
+
+        const imageSrc = escapeHtml(p.main_image || '/themes/default/assets/img/Air-Purify.png');
+        const priceDisplay = parseFloat(p.raw_price || 0) > 0 ? `${window.CURRENCY_SYMBOL || ''}${escapeHtml(p.price)}` : 'Contact for Pricing';
+        const quoteUrl = `/contact?product=${encodeURIComponent(p.name)}`;
+
+        const previewCard = `
+            <div class="finder-product-preview p-3 mb-3 bg-light border rounded-3 d-flex align-items-center gap-3 flex-wrap">
+                <img src="${imageSrc}" alt="${escapeHtml(p.name)}" style="width: 78px; height: 78px; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px; border: 1px solid #e2e8f0;">
+                <div class="flex-grow-1" style="min-width: 200px;">
+                    <div class="text-uppercase fw-bold" style="font-size: 10.5px; color: #0088cc; letter-spacing: 0.06em;">${escapeHtml(p.category || 'Recommended Solution')}</div>
+                    <div class="fw-bold text-dark" style="font-size: 17px;">${escapeHtml(p.name)} ${p.model ? `<span class="text-muted fw-normal fs-13">(${escapeHtml(p.model)})</span>` : ''}</div>
+                    <div class="text-muted" style="font-size: 12.5px;">
+                        CADR: <strong>${escapeHtml(p.cadr || 'N/A')}</strong> &bull; Filtration: <strong>${escapeHtml(p.filter_grade || 'HEPA')}</strong> &bull; Price: <strong>${priceDisplay}</strong>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const actionGrid = `
+            <div class="finder-options-grid">
+                <a href="${escapeHtml(p.url)}" class="finder-option-card selected text-decoration-none">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">View Product Details</span>
+                </a>
+                <button type="button" class="finder-option-card btn-buy-now text-start" data-product-id="${p.id}">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">Buy Now</span>
+                </button>
+                <button type="button" class="finder-option-card btn-add-to-compare text-start" data-product-id="${p.id}">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">Compare Product</span>
+                </button>
+                <a href="${quoteUrl}" class="finder-option-card text-decoration-none">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">Request a Quote</span>
+                </a>
+                <button type="button" class="finder-option-card text-start" data-action="view-all-matches">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">View All Matches</span>
+                </button>
+                <button type="button" class="finder-option-card text-start" data-action="change-answers">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="finder-option-label">Change My Answers</span>
+                </button>
+            </div>
+        `;
+
+        return previewCard + actionGrid;
+    }
+
+    // Step 10: Render Dynamic Match Summary from userSelections + selected product's real specs
+    function renderMatchSummaryGrid() {
+        const p = getSelectedMatchedProduct();
+        const filterSteps = STEPS_DATA.filter(s => s.stepNum <= 7);
+
+        let html = '<div class="finder-options-grid">';
+        filterSteps.forEach(step => {
+            const selections = userSelections[step.stepNum] || [];
+            const activeSelections = selections.filter(s => !isSkipOptionValue(step.stepNum, s.val));
+            const userLabel = activeSelections.length > 0
+                ? activeSelections.map(s => s.label).join(', ')
+                : (selections.length > 0 ? selections.map(s => s.label).join(', ') : 'Any / Not specified');
+
+            const specVal = p ? findProductSpecForStep(p, step) : 'N/A';
+            const stepShortName = step.sidebar_name || step.stepName || step.stepTitle;
+            const isDirectMatch = activeSelections.length > 0 && p;
+
+            html += `
+                <div class="finder-option-card finder-summary-card ${isDirectMatch ? 'selected' : ''}">
+                    <div class="finder-radio-circle">
+                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="d-flex flex-column overflow-hidden">
+                        <span class="finder-option-label">${escapeHtml(stepShortName)}: ${escapeHtml(userLabel)}</span>
+                        <span class="text-muted" style="font-size: 11px;">Product: ${escapeHtml(specVal)}</span>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    // 3. Render Center Panel Active Step Section
     function renderCenterWizard() {
         const $container = $('#wizardStepsContainer');
         $container.empty();
 
-        // Check if all 10 steps completed
-        if (currentStep > 10) {
+        const totalSteps = getTotalStepsCount();
+
+        // Check if all steps completed
+        if (currentStep > totalSteps) {
             renderProtocolCompleteSummary($container);
             return;
         }
@@ -495,47 +571,63 @@ $(document).ready(function () {
         const isCheckbox = isStepCheckbox(currentStep);
         const currentStepStr = String(currentStep).padStart(2, '0');
         const metaTag = activeData.guided_subtitle || activeData.stepTag || activeData.stepName;
-        const questionText = (activeData.guided_question || activeData.stepHeading || activeData.stepTitle).replace(/^\d+\s*/, '');
+
+        let questionText = (activeData.guided_question || activeData.stepHeading || activeData.stepTitle).replace(/^\d+\s*/, '');
+        const selectedProd = getSelectedMatchedProduct();
+        if (currentStep === 9 && selectedProd) {
+            questionText = selectedProd.name.toUpperCase();
+        } else if (currentStep === 10 && selectedProd) {
+            questionText = 'WHY ' + selectedProd.name.toUpperCase() + ' MATCHED';
+        }
 
         // Meta row: e.g. APPLICATION / ENVIRONMENT     STEP 1 / 10
         const metaRowHtml = `
             <div class="finder-meta-row">
-                <span>${metaTag}</span>
-                <span>STEP ${currentStep} / 10</span>
+                <span>${escapeHtml(metaTag)}</span>
+                <span>STEP ${currentStep} / ${totalSteps}</span>
             </div>
         `;
 
-        // Step heading: e.g. 01 WHERE WILL YOU USE IT?
+        // Step heading
         const headingHtml = `
             <h2 class="finder-step-heading">
-                <span>${currentStepStr}</span> &nbsp;<span>${questionText}</span>
+                <span>${currentStepStr}</span><span>${escapeHtml(questionText)}</span>
             </h2>
         `;
 
-        // 3-Column Options Grid
-        let optionsGridHtml = '<div class="finder-options-grid">';
-        activeData.options.forEach((opt) => {
-            const isAvail = isOptionAvailable(activeData.stepId, opt.val);
-            const isSelected = isStepOptionSelected(currentStep, opt.val);
-            const selectedClass = isSelected ? 'selected' : '';
-            const disabledClass = isAvail ? '' : 'disabled';
-            const checkedAttr = (isSelected && isAvail) ? 'checked' : '';
-            const inputType = isCheckbox ? 'checkbox' : 'radio';
-            const inputName = isCheckbox ? `step_${currentStep}[]` : `step_${currentStep}`;
+        // Step body: Steps 1-7 render dynamic option cards, Steps 8-10 render live result/review/summary
+        let bodyHtml = '';
+        if (currentStep === 8 || activeData.stepType === 'result_solutions') {
+            bodyHtml = renderMatchedSolutionsGrid();
+        } else if (currentStep === 9 || activeData.stepType === 'result_product') {
+            bodyHtml = renderProductResultView();
+        } else if (currentStep === 10 || activeData.stepType === 'result_summary') {
+            bodyHtml = renderMatchSummaryGrid();
+        } else {
+            bodyHtml = '<div class="finder-options-grid">';
+            (activeData.options || []).forEach((opt) => {
+                const isAvail = isOptionAvailable(activeData.stepId, opt.val, opt);
+                const isSelected = isStepOptionSelected(currentStep, opt.val);
+                const selectedClass = isSelected ? 'selected' : '';
+                const disabledClass = isAvail ? '' : 'disabled';
+                const checkedAttr = (isSelected && isAvail) ? 'checked' : '';
+                const inputType = isCheckbox ? 'checkbox' : 'radio';
+                const inputName = isCheckbox ? `step_${currentStep}[]` : `step_${currentStep}`;
 
-            optionsGridHtml += `
-                <div class="finder-option-card ${selectedClass} ${disabledClass}" data-step="${currentStep}" data-val="${opt.val}" data-label="${opt.label}" data-explanation="${opt.explanation || ''}" data-type="${inputType}">
-                    <input type="${inputType}" name="${inputName}" value="${opt.val}" ${checkedAttr} tabindex="-1">
-                    <div class="finder-radio-circle">
-                        <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
-                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+                bodyHtml += `
+                    <div class="finder-option-card ${selectedClass} ${disabledClass}" data-step="${currentStep}" data-val="${escapeHtml(opt.val)}" data-label="${escapeHtml(opt.label)}" data-explanation="${escapeHtml(opt.explanation || '')}" data-type="${inputType}">
+                        <input type="${inputType}" name="${inputName}" value="${escapeHtml(opt.val)}" ${checkedAttr} tabindex="-1">
+                        <div class="finder-radio-circle">
+                            <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none">
+                                <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="finder-option-label">${escapeHtml(opt.label)}</span>
                     </div>
-                    <span class="finder-option-label">${opt.label}</span>
-                </div>
-            `;
-        });
-        optionsGridHtml += '</div>';
+                `;
+            });
+            bodyHtml += '</div>';
+        }
 
         // Grid-aligned action buttons
         let btnGridHtml = '';
@@ -548,12 +640,14 @@ $(document).ready(function () {
         } else {
             let nextBtnText = 'NEXT &rarr;';
             if (currentStep === 8) nextBtnText = 'VIEW PRODUCT &rarr;';
-            else if (currentStep === 10) nextBtnText = 'FINISH &rarr;';
+            else if (currentStep === totalSteps) nextBtnText = 'FINISH &rarr;';
+
+            const nextDisabledAttr = (currentStep === 8 && !selectedProd) ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : '';
 
             btnGridHtml = `
                 <div class="finder-btn-grid">
                     <button type="button" class="btn-finder-prev" id="btnPrevStep">&larr; PREVIOUS</button>
-                    <button type="button" class="btn-finder-next" id="btnNextStep">${nextBtnText}</button>
+                    <button type="button" class="btn-finder-next" id="btnNextStep" ${nextDisabledAttr}>${nextBtnText}</button>
                 </div>
             `;
         }
@@ -561,12 +655,19 @@ $(document).ready(function () {
         // Answer So Far (Steps 1 to 7) or Target Product (Steps 8 to 10)
         const answerBoxHtml = currentStep <= 7 ? renderAnswerSoFarHtml() : renderTargetProductHtml();
 
-        // Footnote matching mockup
+        // Footnote
         const footnoteHtml = `
-            <div class="finder-footnote">FILLED EXAMPLE &mdash; FE6 JOURNEY &mdash; STEP ${currentStepStr}</div>
+            <div class="finder-footnote">GUIDED PRODUCT FINDER &mdash; STEP ${currentStepStr} OF ${String(totalSteps).padStart(2, '0')}</div>
         `;
 
-        $container.html(metaRowHtml + headingHtml + optionsGridHtml + btnGridHtml + answerBoxHtml + footnoteHtml);
+        $container.html(
+            metaRowHtml +
+            headingHtml +
+            bodyHtml +
+            btnGridHtml +
+            `<div id="answerSoFarWrapper">${answerBoxHtml}</div>` +
+            footnoteHtml
+        );
     }
 
     // 4. Handle Protocol Complete (Directly fetch and display matched products)
@@ -600,20 +701,50 @@ $(document).ready(function () {
 
     // 5. Update Progress Bars & Counters
     function updateProgressIndicators() {
-        const pct = Math.min(100, Math.round((currentStep / 10) * 100)) + '%';
+        const totalSteps = getTotalStepsCount();
+        const displayStep = Math.min(currentStep, totalSteps);
+        const pct = Math.min(100, Math.round((displayStep / totalSteps) * 100)) + '%';
         $('#topProgressFill, .sidebar-progress-fill').css('width', pct);
-        $('#sidebarProgressCounter').text(`STEP ${currentStep} OF 10`);
+        $('#sidebarProgressCounter').text(`STEP ${displayStep} OF ${totalSteps}`);
     }
 
     // 6. jQuery Event Listeners (Delegated)
-    $(document).on('click', '.finder-option-card:not(.disabled)', function (e) {
+    // Action buttons inside Steps 8 & 9
+    $(document).on('click', '[data-action="change-answers"]', function (e) {
+        e.preventDefault();
+        currentStep = 1;
+        $('#other-matched-products').empty();
+        fetchStepProgress(0, function () {
+            renderWizard();
+            smoothScrollToWizard();
+        });
+    });
+
+    $(document).on('click', '[data-action="view-all-matches"]', function (e) {
+        e.preventDefault();
+        currentStep = getTotalStepsCount() + 1;
+        renderWizard();
+        smoothScrollToWizard();
+    });
+
+    // Step 8 solution card selection
+    $(document).on('click', '.finder-solution-card', function (e) {
+        e.preventDefault();
+        const prodId = $(this).data('product-id');
+        if (!prodId) return;
+        selectedProductId = Number(prodId);
+        $(this).addClass('selected').siblings('.finder-solution-card').removeClass('selected');
+        $('#answerSoFarWrapper').html(renderTargetProductHtml());
+    });
+
+    // Steps 1-7 option card selection
+    $(document).on('click', '.finder-option-card[data-step]:not(.disabled)', function (e) {
         e.preventDefault();
         const $card = $(this);
         const stepNum = parseInt($card.data('step'), 10);
         const val = String($card.data('val'));
-        const label = $card.data('label');
-        const explanation = $card.data('explanation') || '';
-        const activeData = STEPS_DATA.find(s => s.stepNum === stepNum);
+        const label = String($card.data('label'));
+        const explanation = String($card.data('explanation') || '');
         const isCheckbox = isStepCheckbox(stepNum);
 
         if (!Array.isArray(userSelections[stepNum])) {
@@ -621,47 +752,49 @@ $(document).ready(function () {
         }
 
         if (isCheckbox) {
-            if (val === 'any' || val === 'all' || val === 'not_sure_recommend') {
-                // Clicking "Any" or "Not sure": clear other selections
+            if (isSkipOptionValue(stepNum, val)) {
                 userSelections[stepNum] = [{ label, val, explanation }];
                 $card.addClass('selected').siblings().removeClass('selected');
                 $card.find('input').prop('checked', true);
                 $card.siblings().find('input').prop('checked', false);
             } else {
-                // Remove "Any" or "Not sure" if it was selected
-                userSelections[stepNum] = userSelections[stepNum].filter(item => item.val !== 'any' && item.val !== 'all' && item.val !== 'not_sure_recommend');
-                $card.parent().find('[data-val="any"], [data-val="all"], [data-val="not_sure_recommend"]').removeClass('selected').find('input').prop('checked', false);
+                // Remove any skip/unknown option when a specific need is checked
+                userSelections[stepNum] = userSelections[stepNum].filter(item => !isSkipOptionValue(stepNum, item.val));
+                $card.siblings().each(function () {
+                    const sibVal = String($(this).data('val') || '');
+                    if (isSkipOptionValue(stepNum, sibVal)) {
+                        $(this).removeClass('selected').find('input').prop('checked', false);
+                    }
+                });
 
                 const existingIndex = userSelections[stepNum].findIndex(item => String(item.val).toLowerCase() === val.toLowerCase());
                 if (existingIndex > -1) {
-                    // Already selected -> Deselect
                     userSelections[stepNum].splice(existingIndex, 1);
                     $card.removeClass('selected');
                     $card.find('input').prop('checked', false);
                 } else {
-                    // Not selected -> Select
                     userSelections[stepNum].push({ label, val, explanation });
                     $card.addClass('selected');
                     $card.find('input').prop('checked', true);
                 }
-
-                // If nothing left selected, auto-select first option
-                if (userSelections[stepNum].length === 0) {
-                    const anyOpt = activeData.options[0];
-                    userSelections[stepNum] = [{ label: anyOpt.label, val: anyOpt.val, explanation: anyOpt.explanation || '' }];
-                    $card.parent().find('[data-val="' + anyOpt.val + '"]').addClass('selected').find('input').prop('checked', true);
-                }
             }
         } else {
-            // Radio: single selection
-            userSelections[stepNum] = [{ label, val, explanation }];
-            $card.addClass('selected').siblings().removeClass('selected');
-            $card.find('input').prop('checked', true);
-            $card.siblings().find('input').prop('checked', false);
+            // Radio: single selection (click again to toggle off optional filter)
+            const alreadySelected = isStepOptionSelected(stepNum, val);
+            if (alreadySelected) {
+                userSelections[stepNum] = [];
+                $card.removeClass('selected');
+                $card.find('input').prop('checked', false);
+            } else {
+                userSelections[stepNum] = [{ label, val, explanation }];
+                $card.addClass('selected').siblings().removeClass('selected');
+                $card.find('input').prop('checked', true);
+                $card.siblings().find('input').prop('checked', false);
+            }
         }
 
-        // Live update Answer So Far / Target Product box
-        $('#answerSoFarWrapper').html(currentStep <= 7 ? renderAnswerSoFarHtml() : renderTargetProductHtml());
+        // Live update Answer So Far box
+        $('#answerSoFarWrapper').html(renderAnswerSoFarHtml());
 
         // Update Sidebar Tracker
         renderSidebarTracker();
@@ -703,8 +836,9 @@ $(document).ready(function () {
     // Next Step Button Click: Query backend, narrow next step options, and advance
     $(document).on('click', '#btnNextStep', function () {
         if (isFetchingProgress) return;
+        const totalSteps = getTotalStepsCount();
 
-        if (currentStep < 10) {
+        if (currentStep < totalSteps) {
             if (currentStep <= 7) {
                 fetchStepProgress(currentStep, function () {
                     currentStep++;
@@ -717,8 +851,8 @@ $(document).ready(function () {
                 smoothScrollToWizard();
             }
         } else {
-            // Step 10 Finish Click
-            currentStep = 11;
+            // Final Step Finish Click
+            currentStep = totalSteps + 1;
             renderWizard();
             smoothScrollToWizard();
         }
@@ -728,6 +862,7 @@ $(document).ready(function () {
     $(document).on('click', '#btnPrevStep', function () {
         if (currentStep > 1) {
             currentStep--;
+            $('#other-matched-products').empty();
             if (currentStep <= 7) {
                 fetchStepProgress(currentStep - 1, function () {
                     renderWizard();
@@ -740,7 +875,7 @@ $(document).ready(function () {
         }
     });
 
-    // Restart Protocol Button Click (Reload site)
+    // Restart Protocol Button Click
     $(document).on('click', '#btnRestartProtocol', function (e) {
         e.preventDefault();
         window.location.reload();
@@ -751,6 +886,7 @@ $(document).ready(function () {
         const stepNum = parseInt($(this).data('step'), 10);
         if (stepNum && stepNum < currentStep) {
             currentStep = stepNum;
+            $('#other-matched-products').empty();
             // On mobile (< 992px), auto-collapse the stepper after selecting a step
             if ($(window).width() < 992) {
                 $('#protocolStepperContent').removeClass('is-open');
@@ -1002,12 +1138,15 @@ $(document).ready(function () {
 
         let priceHtml = '';
         if (hasSpecial) {
+            const origFmt = window.formatPrice ? window.formatPrice(rawPrice) : ((window.CURRENCY_SYMBOL || '') + rawPrice.toFixed(2));
+            const specFmt = window.formatPrice ? window.formatPrice(specialPrice) : ((window.CURRENCY_SYMBOL || '') + specialPrice.toFixed(2));
             priceHtml = `
-                <span class="product-card__price pre">$${rawPrice.toFixed(2)}</span>
-                <span class="product-card__price">$${specialPrice.toFixed(2)}</span>
+                <span class="product-card__price pre">${origFmt}</span>
+                <span class="product-card__price">${specFmt}</span>
             `;
         } else if (rawPrice > 0) {
-            priceHtml = `<span class="product-card__price">$${rawPrice.toFixed(2)}</span>`;
+            const rawFmt = window.formatPrice ? window.formatPrice(rawPrice) : ((window.CURRENCY_SYMBOL || '') + rawPrice.toFixed(2));
+            priceHtml = `<span class="product-card__price">${rawFmt}</span>`;
         }
 
         const imageSrc = p.main_image || '/themes/default/assets/img/Air-Purify.png';
@@ -1131,7 +1270,7 @@ $(document).ready(function () {
                         <div class="d-flex flex-wrap align-items-center justify-content-between pt-3 border-top gap-3">
                             <div class="price-wrap">
                                 <span class="fs-11 text-muted text-uppercase d-block fw-semibold">Configured Price</span>
-                                <span class="fs-22 fw-bold text-dark">$${p.price}</span>
+                                <span class="fs-22 fw-bold text-dark">${window.CURRENCY_SYMBOL || ''}${p.price}</span>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <a href="${p.url}" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-2 fw-semibold">
@@ -1177,7 +1316,7 @@ $(document).ready(function () {
             if (!matchedSpec) {
                 if (step.stepId.includes('area') || step.stepId.includes('coverage')) matchedSpec = p.cadr ? `High CADR (${p.cadr})` : 'Optimal coverage capacity';
                 else if (step.stepId.includes('health') || step.stepId.includes('problem')) matchedSpec = p.filter_grade ? `${p.filter_grade} Medical Grade Filtration` : 'Multi-stage active filtration';
-                else if (step.stepId.includes('budget')) matchedSpec = p.price ? `$${p.price} / High-value tier` : 'Within budget';
+                else if (step.stepId.includes('budget')) matchedSpec = p.price ? `${window.CURRENCY_SYMBOL || ''}${p.price} / High-value tier` : 'Within budget';
                 else matchedSpec = p.subtitle || 'Architectural compliance certified';
             }
 
@@ -1275,11 +1414,13 @@ $(document).ready(function () {
             return;
         }
 
-        // 1. First index [0] is ALWAYS the #1 Best Match product
-        const bestMatch = products[0];
+        // 1. Prefer user-selected product from Step 8, otherwise first index [0]
+        const bestMatch = (selectedProductId
+            ? products.find(p => Number(p.id) === Number(selectedProductId))
+            : null) || products[0];
 
-        // 2. All remaining indices [1..n] are rendered directly below in the grid
-        const otherProducts = products.slice(1);
+        // 2. All remaining products are rendered directly below in the grid
+        const otherProducts = products.filter(p => Number(p.id) !== Number(bestMatch.id));
 
         let bestMatchHtml = generateBestMatchHeroHtml(bestMatch) + generateWhyMatchedMatrixHtml(bestMatch);
         let otherCardsHtml = '';
@@ -1380,33 +1521,16 @@ $(document).ready(function () {
         e.preventDefault();
         const cleanParams = new URLSearchParams();
 
-        const singleParamMap = {
-            1: 'category',
-            2: 'building_type',
-            3: 'room_type',
-            4: 'area_range',
-            5: 'occupancy',
-            9: 'budget'
-        };
+        STEPS_DATA.forEach(step => {
+            if (step.stepNum > 7) return;
+            const vals = getStepSelectedValues(step.stepNum, false);
+            if (vals.length === 0) return;
 
-        const arrayParamMap = {
-            6: 'health_concern',
-            7: 'problem',
-            8: 'solution_needed'
-        };
-
-        Object.keys(singleParamMap).forEach(stepNum => {
-            const vals = getStepSelectedValues(parseInt(stepNum, 10));
-            if (vals.length > 0) {
-                cleanParams.set(singleParamMap[stepNum], vals[0]);
+            if (isStepCheckbox(step.stepNum)) {
+                vals.forEach(v => cleanParams.append(`${step.stepId}[]`, v));
+            } else {
+                cleanParams.set(step.stepId, vals[0]);
             }
-        });
-
-        Object.keys(arrayParamMap).forEach(stepNum => {
-            const vals = getStepSelectedValues(parseInt(stepNum, 10));
-            vals.forEach(v => {
-                cleanParams.append(arrayParamMap[stepNum] + '[]', v);
-            });
         });
 
         const baseUrl = window.CATALOG_URL || '/products-filter';
@@ -1414,8 +1538,13 @@ $(document).ready(function () {
         window.location.href = targetUrl;
     });
 
-    // Initial Render
+    // Initial Render & silent prefetch of live availability for Step 1
     renderWizard();
+    fetchStepProgress(0, function () {
+        if (currentStep === 1 && (!userSelections[1] || userSelections[1].length === 0)) {
+            renderWizard();
+        }
+    });
 });
 
 

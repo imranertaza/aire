@@ -36,7 +36,7 @@
                         <span class="badge badge-info">{{ guidedFilterOptions.length }} Available</span>
                     </div>
                     <div class="card-body p-3">
-                        <label class="small text-muted mb-1 d-block">Shown in 10-step wizard journey on /product-finder</label>
+                        <label class="small text-muted mb-1 d-block">Filterable steps (1–7) of the 10-step wizard on /product-finder</label>
                         <select class="form-control" v-model="selectedGuidedOptionIdToAdd"
                             @change="addGuidedFilterOptionRow">
                             <option value="">-- Select Guided Finder Step --</option>

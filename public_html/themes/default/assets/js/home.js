@@ -27,13 +27,13 @@
         if (heroSliderEl && !heroSliderEl.swiper) {
             new Swiper(heroSliderEl, {
                 loop: true,
-                speed: 700,
+                speed: 600,
                 effect: 'fade',
                 fadeEffect: {
                     crossFade: true
                 },
                 autoplay: {
-                    delay: 5500,
+                    delay: 3000,
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true
                 },
@@ -308,7 +308,7 @@
     window.initLivingHeroScrollTrigger = initLivingHeroScrollTrigger;
 
     /**
-     * 7. Lifestyle Section Parallax & Scroll Reveal Effects
+     * 7. Lifestyle Section Text Reveal Effects
      */
     function initLifestyleParallax() {
         const rows = document.querySelectorAll('.home-lifestyle__row');
@@ -331,39 +331,7 @@
         });
 
         rows.forEach(function (row) {
-            const imgBox = row.querySelector('.home-lifestyle__img-box');
-            const img = row.querySelector('.home-lifestyle__img');
             const content = row.querySelector('.home-lifestyle__content');
-
-            if (imgBox && img) {
-                gsap.set(img, { scale: 1.18, transformOrigin: 'center center' });
-
-                gsap.fromTo(img,
-                    { yPercent: -6 },
-                    {
-                        yPercent: 6,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: row,
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: 1.2
-                        }
-                    }
-                );
-
-                gsap.from(imgBox, {
-                    scale: 0.96,
-                    opacity: 0.9,
-                    duration: 0.8,
-                    ease: 'power2.out',
-                    scrollTrigger: {
-                        trigger: row,
-                        start: 'top 85%',
-                        toggleActions: 'play none none none'
-                    }
-                });
-            }
 
             if (content) {
                 gsap.from(content, {
@@ -462,6 +430,30 @@
 
                     if (typeof window.connectLenisToGsap === 'function') {
                         window.connectLenisToGsap();
+                    }
+
+                    // Keep ScrollTrigger coordinates accurate as lazy images/fonts load above #whyChooseStackedWrapper
+                    document.querySelectorAll('img').forEach(function (img) {
+                        if (!img.complete) {
+                            img.addEventListener('load', scheduleScrollRefresh, { once: true });
+                        }
+                    });
+                    if ('ResizeObserver' in window && !window._homeResizeObserverAttached) {
+                        window._homeResizeObserverAttached = true;
+                        const roTarget = document.querySelector('main') || document.body;
+                        let lastHeight = roTarget ? roTarget.scrollHeight : 0;
+                        const ro = new ResizeObserver(function () {
+                            if (window.innerWidth < 992 || !roTarget) return;
+                            const nextHeight = roTarget.scrollHeight;
+                            if (Math.abs(nextHeight - lastHeight) > 2) {
+                                lastHeight = nextHeight;
+                                scheduleScrollRefresh();
+                            }
+                        });
+                        if (roTarget) ro.observe(roTarget);
+                    }
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(scheduleScrollRefresh);
                     }
 
                     scheduleScrollRefresh();

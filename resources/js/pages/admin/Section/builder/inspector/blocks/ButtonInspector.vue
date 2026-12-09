@@ -128,6 +128,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Shape</label>
               <select v-model="settings.rounded" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="rounded-0">Square</option>
                 <option value="rounded-2">Subtle (6px)</option>
                 <option value="rounded-3">Rounded (12px)</option>

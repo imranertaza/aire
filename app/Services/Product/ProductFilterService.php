@@ -24,6 +24,37 @@ use Illuminate\Support\Str;
  */
 class ProductFilterService
 {
+    public const STEPS_CACHE_KEY = 'filter_steps_data_v10';
+
+    /**
+     * Option slugs/labels representing an "unsure / skip" answer that should not narrow results.
+     */
+    private const WIZARD_SKIP_VALUES = [
+        'any',
+        'all',
+        'i_dont_know',
+        'not_sure',
+        'not_sure_recommend',
+        'no_preference',
+        "i don't know",
+        'not sure',
+        'not sure — recommend',
+        'not sure - recommend',
+        'no preference',
+    ];
+
+    /**
+     * Check whether a wizard filter value represents an "unsure / skip" choice.
+     */
+    public function isSkipWizardValue(mixed $val): bool
+    {
+        if ($val === null || $val === '') {
+            return true;
+        }
+
+        return in_array(strtolower(trim((string) $val)), self::WIZARD_SKIP_VALUES, true);
+    }
+
     /**
      * Parse budget / price range string into min and max float values.
      * Handles formats: "under_500", "500-1000", "1000_2500", "2500+", "over_3000", "medium", "commercial", etc.
@@ -38,7 +69,7 @@ class ProductFilterService
         }
 
         $str = strtolower(trim((string) $val));
-        $clean = str_replace(['$', '€', '£', ',', ' '], '', $str);
+        $clean = str_replace(['$', '৳', '€', '£', ',', ' '], '', $str);
 
         // 1. Under / Below / Less than / Up to / 0 to X
         if (
@@ -391,6 +422,22 @@ class ProductFilterService
             }
         }
 
+        // 5. Availability Filter (Based on Stock Quantity)
+        $availability = $params['availability'] ?? null;
+        if (!empty($availability)) {
+            $availList = array_filter((array) $availability, fn($v) => in_array($v, ['in_stock', 'out_of_stock'], true));
+            $hasInStock = in_array('in_stock', $availList, true);
+            $hasOutOfStock = in_array('out_of_stock', $availList, true);
+
+            if ($hasInStock && !$hasOutOfStock) {
+                $query->where('quantity', '>', 0);
+            } elseif ($hasOutOfStock && !$hasInStock) {
+                $query->where(function ($aq) {
+                    $aq->whereNull('quantity')->orWhere('quantity', '<=', 0);
+                });
+            }
+        }
+
         return $query;
     }
 
@@ -647,16 +694,20 @@ class ProductFilterService
      */
     public function getFilterStepsData(): array
     {
-        return Cache::remember('filter_steps_data_v10', 86400, function () {
+        return Cache::remember(self::STEPS_CACHE_KEY, 86400, function () {
             $data = [];
             $stepNum = 1;
 
-            // Check if any Guided Finder options are configured
+            // Check if any Guided Finder filterable options (Steps 1-7) are configured
             $guidedOptions = FilterOption::with(['optionValues' => function ($q) {
                 $q->where('status', 1)->orderBy('sort_order');
             }])
                 ->where('status', 1)
                 ->where('show_in_guided_finder', 1)
+                ->where(function ($q) {
+                    $q->whereNull('guided_step_number')
+                        ->orWhere('guided_step_number', '<=', 7);
+                })
                 ->orderByRaw('COALESCE(guided_step_number, 999) ASC')
                 ->orderBy('sort_order')
                 ->get();
@@ -692,6 +743,7 @@ class ProductFilterService
                                 'icon'        => $ov->icon ?: $defaultIcon,
                                 'val'         => $valSlug,
                                 'explanation' => $ov->explanation ?: '',
+                                'is_unknown'  => $this->isSkipWizardValue($valSlug) || $this->isSkipWizardValue($label),
                             ];
                         }
                     }
@@ -702,6 +754,7 @@ class ProductFilterService
                             'icon'        => 'bi-question-circle',
                             'val'         => 'any',
                             'explanation' => 'Unsure / No specific constraint specified.',
+                            'is_unknown'  => true,
                         ];
                     }
 
@@ -714,9 +767,6 @@ class ProductFilterService
                         5 => 'AIR QUALITY NEEDS',
                         6 => 'REQUIREMENTS',
                         7 => 'BUDGET',
-                        8 => 'MATCHED SOLUTIONS',
-                        9 => 'PRODUCT RESULT',
-                        10 => 'MATCH SUMMARY',
                         default => strtoupper($opt->name),
                     };
 
@@ -742,82 +792,53 @@ class ProductFilterService
                     $stepNum++;
                 }
 
-                $existingStepNums = collect($data)->pluck('stepNum')->toArray();
+                // Step 8: Dynamic Matched Solutions (populated in UI from API matches)
+                $data[] = [
+                    'stepNum'            => 8,
+                    'stepId'             => 'matched_solutions',
+                    'type'               => 'result_solutions',
+                    'stepType'           => 'result_solutions',
+                    'stepName'           => 'MATCHED SOLUTIONS',
+                    'sidebar_name'       => 'MATCHED SOLUTIONS',
+                    'stepTitle'          => 'YOUR MATCHED SOLUTIONS',
+                    'stepTag'            => 'MATCHED SOLUTIONS',
+                    'guided_question'    => '08 YOUR MATCHED SOLUTIONS',
+                    'guided_subtitle'    => 'MATCHED SOLUTIONS',
+                    'has_unknown_option' => false,
+                    'options'            => [],
+                ];
 
-                // Step 8: Matched Solutions (Mockup Page 8)
-                if (!in_array(8, $existingStepNums)) {
-                    $data[] = [
-                        'stepNum'              => 8,
-                        'stepId'               => 'matched_solutions',
-                        'type'                 => 'radio',
-                        'stepType'             => 'radio',
-                        'stepName'             => 'MATCHED SOLUTIONS',
-                        'sidebar_name'         => 'MATCHED SOLUTIONS',
-                        'stepTitle'            => 'YOUR MATCHED SOLUTIONS',
-                        'stepTag'              => 'MATCHED PRODUCT',
-                        'guided_question'      => '08 YOUR MATCHED SOLUTIONS',
-                        'guided_subtitle'      => 'MATCHED PRODUCT',
-                        'has_unknown_option'   => false,
-                        'options'              => [
-                            ['label' => 'BROAD FE6 AirPro Fresh', 'icon' => 'bi-box-seam', 'val' => 'broad_fe6_airpro_fresh', 'explanation' => 'Target Product matched to your exact room and ventilation profile.'],
-                            ['label' => 'Compare Products', 'icon' => 'bi-arrow-left-right', 'val' => 'compare_products', 'explanation' => 'Side-by-side technical specification comparison.'],
-                            ['label' => 'View Full Specifications', 'icon' => 'bi-file-earmark-text', 'val' => 'view_full_specifications', 'explanation' => 'CADR, power consumption, sound level, and dimensions.'],
-                            ['label' => 'Check Coverage & Airflow', 'icon' => 'bi-aspect-ratio', 'val' => 'check_coverage_airflow', 'explanation' => 'Verify m³/h ratings against your space dimensions.'],
-                            ['label' => 'View Features / Filters', 'icon' => 'bi-shield-check', 'val' => 'view_features_filters', 'explanation' => 'HEPA H13, electrostatic cleanable filter, and heat recovery core.'],
-                            ['label' => 'Price & Availability', 'icon' => 'bi-tag', 'val' => 'price_availability', 'explanation' => 'Direct pricing, stock status, and shipping information.'],
-                        ],
-                    ];
-                }
+                // Step 9: Dynamic Product Result / Review (populated in UI from selected match)
+                $data[] = [
+                    'stepNum'            => 9,
+                    'stepId'             => 'product_result',
+                    'type'               => 'result_product',
+                    'stepType'           => 'result_product',
+                    'stepName'           => 'PRODUCT RESULT',
+                    'sidebar_name'       => 'PRODUCT RESULT',
+                    'stepTitle'          => 'RECOMMENDED PRODUCT REVIEW',
+                    'stepTag'            => 'PRODUCT RESULT / REVIEW',
+                    'guided_question'    => '09 PRODUCT RESULT',
+                    'guided_subtitle'    => 'PRODUCT RESULT / REVIEW',
+                    'has_unknown_option' => false,
+                    'options'            => [],
+                ];
 
-                // Step 9: Product Result (Mockup Page 9)
-                if (!in_array(9, $existingStepNums)) {
-                    $data[] = [
-                        'stepNum'              => 9,
-                        'stepId'               => 'product_result',
-                        'type'                 => 'radio',
-                        'stepType'             => 'radio',
-                        'stepName'             => 'PRODUCT RESULT',
-                        'sidebar_name'         => 'PRODUCT RESULT',
-                        'stepTitle'            => 'BROAD FE6 AIRPRO FRESH',
-                        'stepTag'              => 'PRODUCT RESULT / REVIEW',
-                        'guided_question'      => '09 BROAD FE6 AIRPRO FRESH',
-                        'guided_subtitle'      => 'PRODUCT RESULT / REVIEW',
-                        'has_unknown_option'   => false,
-                        'options'              => [
-                            ['label' => 'View Product Details', 'icon' => 'bi-eye', 'val' => 'view_product_details', 'explanation' => 'Open complete product datasheet and overview.'],
-                            ['label' => 'Compare Selected Products', 'icon' => 'bi-columns', 'val' => 'compare_selected_products', 'explanation' => 'Review alternatives and related accessories.'],
-                            ['label' => 'Buy Now', 'icon' => 'bi-bag-check', 'val' => 'buy_now', 'explanation' => 'Proceed directly to checkout.'],
-                            ['label' => 'Request a Quote', 'icon' => 'bi-chat-left-dots', 'val' => 'request_quote', 'explanation' => 'Get a specialized quotation for your project.'],
-                            ['label' => 'Talk to an Expert', 'icon' => 'bi-headset', 'val' => 'talk_expert', 'explanation' => 'Consult with our HVAC air quality engineers.'],
-                            ['label' => 'Change My Answers', 'icon' => 'bi-arrow-counterclockwise', 'val' => 'change_answers', 'explanation' => 'Return to earlier steps to refine criteria.'],
-                        ],
-                    ];
-                }
-
-                // Step 10: Match Summary (Mockup Page 10)
-                if (!in_array(10, $existingStepNums)) {
-                    $data[] = [
-                        'stepNum'              => 10,
-                        'stepId'               => 'match_summary',
-                        'type'                 => 'radio',
-                        'stepType'             => 'radio',
-                        'stepName'             => 'MATCH SUMMARY',
-                        'sidebar_name'         => 'MATCH SUMMARY',
-                        'stepTitle'            => 'WHY FE6 MATCHED',
-                        'stepTag'              => 'MATCH SUMMARY',
-                        'guided_question'      => '10 WHY FE6 MATCHED',
-                        'guided_subtitle'      => 'MATCH SUMMARY',
-                        'has_unknown_option'   => false,
-                        'options'              => [
-                            ['label' => 'Application: Single Room', 'icon' => 'bi-door-closed', 'val' => 'app_single_room', 'explanation' => 'Ideal fit for single room and apartment environments.'],
-                            ['label' => 'Family: Fresh Air & Ventilation', 'icon' => 'bi-arrow-left-right', 'val' => 'fam_fresh_air', 'explanation' => 'Continuous outdoor fresh air intake with energy recovery.'],
-                            ['label' => 'Area: Not specified', 'icon' => 'bi-aspect-ratio', 'val' => 'area_not_specified', 'explanation' => 'Coverage matches broad residential space applications.'],
-                            ['label' => 'Airflow: Not specified', 'icon' => 'bi-fan', 'val' => 'airflow_not_specified', 'explanation' => 'Flexible multi-speed fan control accommodates diverse loads.'],
-                            ['label' => 'Needs: Fresh outdoor air + PM2.5', 'icon' => 'bi-shield-check', 'val' => 'needs_fresh_air_pm25', 'explanation' => 'Dual electrostatic and HEPA filtration with high PM2.5 efficiency.'],
-                            ['label' => 'Next: Verify specifications', 'icon' => 'bi-check2-circle', 'val' => 'next_verify_specs', 'explanation' => 'Confirm voltage, duct dimensions, and installation accessories.'],
-                        ],
-                    ];
-                }
+                // Step 10: Dynamic Match Summary (populated in UI from user selections + product specs)
+                $data[] = [
+                    'stepNum'            => 10,
+                    'stepId'             => 'match_summary',
+                    'type'               => 'result_summary',
+                    'stepType'           => 'result_summary',
+                    'stepName'           => 'MATCH SUMMARY',
+                    'sidebar_name'       => 'MATCH SUMMARY',
+                    'stepTitle'          => 'WHY THIS SOLUTION MATCHED',
+                    'stepTag'            => 'MATCH SUMMARY',
+                    'guided_question'    => '10 MATCH SUMMARY',
+                    'guided_subtitle'    => 'MATCH SUMMARY',
+                    'has_unknown_option' => false,
+                    'options'            => [],
+                ];
             } else {
                 // 1. Categories fallback
                 $filterCategories = ProductCategory::active()
@@ -948,7 +969,7 @@ class ProductFilterService
     public function applyWizardFilters(Builder $query, array $params): Builder
     {
         $category = $params['category'] ?? null;
-        if (!empty($category) && $category !== 'any' && $category !== 'all') {
+        if (!$this->isSkipWizardValue($category)) {
             $slugKeyword = str_replace('_', '-', (string) $category);
             $nameKeyword = str_replace(['_', '-'], ' ', (string) $category);
 
@@ -975,6 +996,82 @@ class ProductFilterService
             });
         }
 
+        $selections = (array) ($params['selections'] ?? []);
+
+        // 1. Dynamic Guided Finder Options (Steps 1-7)
+        $guidedOptions = FilterOption::where('status', 1)
+            ->where('show_in_guided_finder', 1)
+            ->where(function ($q) {
+                $q->whereNull('guided_step_number')
+                    ->orWhere('guided_step_number', '<=', 7);
+            })
+            ->orderByRaw('COALESCE(guided_step_number, 999) ASC')
+            ->orderBy('sort_order')
+            ->get();
+
+        $legacyAliasMap = [
+            'application_environment' => ['application', 'building_type', 'building'],
+            'application'             => ['application', 'building_type', 'building'],
+            'product_family'          => ['product_family', 'solution_needed', 'solution'],
+            'space_size'              => ['space_size', 'area_range', 'room_type', 'coverage', 'room'],
+            'airflow'                 => ['airflow'],
+            'air_quality_needs'       => ['air_quality_needs', 'health_concern', 'health', 'problem'],
+            'requirements'            => ['requirements', 'installation'],
+            'budget'                  => ['budget'],
+        ];
+
+        $handledLegacyKeys = [];
+        $budgetValues = [];
+        $budgetOptName = 'Budget';
+
+        foreach ($guidedOptions as $opt) {
+            $stepId = Str::slug($opt->name, '_');
+            $aliases = $legacyAliasMap[$stepId] ?? [];
+            $rawVals = [];
+
+            if (array_key_exists($stepId, $selections)) {
+                $rawVals = (array) $selections[$stepId];
+                foreach ($aliases as $aliasKey) {
+                    $handledLegacyKeys[$aliasKey] = true;
+                }
+            } elseif (isset($params[$stepId]) && $params[$stepId] !== '') {
+                $rawVals = (array) $params[$stepId];
+                foreach ($aliases as $aliasKey) {
+                    $handledLegacyKeys[$aliasKey] = true;
+                }
+            } else {
+                foreach ($aliases as $aliasKey) {
+                    if (!empty($params[$aliasKey])) {
+                        $rawVals = (array) $params[$aliasKey];
+                        $handledLegacyKeys[$aliasKey] = true;
+                        break;
+                    }
+                }
+            }
+
+            $cleanVals = array_values(array_filter(
+                array_map('strval', $rawVals),
+                fn($v) => !$this->isSkipWizardValue($v)
+            ));
+
+            if ($stepId === 'budget' || stripos($opt->name, 'budget') !== false) {
+                if (!empty($cleanVals)) {
+                    $budgetValues = $cleanVals;
+                }
+                $budgetOptName = $opt->name;
+                $handledLegacyKeys['budget'] = true;
+                continue;
+            }
+
+            if (!empty($cleanVals)) {
+                $valIds = $this->resolveOptionValueIds($cleanVals, $opt->name);
+                if (!empty($valIds)) {
+                    $query->whereHas('productFilterOptions', fn($fq) => $fq->whereIn('filter_option_value_id', $valIds));
+                }
+            }
+        }
+
+        // 2. Legacy option-filter fallback for non-guided or direct API callers
         $optionFilters = [
             'building_type'   => 'Building',
             'room_type'       => 'Room',
@@ -986,26 +1083,51 @@ class ProductFilterService
         ];
 
         foreach ($optionFilters as $paramKey => $keyword) {
-            $val = $params[$paramKey] ?? null;
-            if (!empty($val) && $val !== 'any' && $val !== 'all') {
-                $valIds = $this->resolveOptionValueIds($val, $keyword);
+            if (!empty($handledLegacyKeys[$paramKey])) {
+                continue;
+            }
+            $rawVal = $params[$paramKey] ?? null;
+            $cleanVals = array_values(array_filter(
+                array_map('strval', (array) $rawVal),
+                fn($v) => !$this->isSkipWizardValue($v)
+            ));
+            if (!empty($cleanVals)) {
+                $valIds = $this->resolveOptionValueIds($cleanVals, $keyword);
                 if (!empty($valIds)) {
                     $query->whereHas('productFilterOptions', fn($fq) => $fq->whereIn('filter_option_value_id', $valIds));
                 }
             }
         }
 
-        $budget = $params['budget'] ?? null;
-        if (!empty($budget) && $budget !== 'any' && $budget !== 'all') {
-            $parsedBudget = $this->parseBudget((string) $budget);
+        // 3. Budget / Price Range Filter (matches live product price, with filter-option fallback for unpriced/RFQ products)
+        $budgetInput = $budgetValues[0] ?? ($params['budget'] ?? null);
+        if (!$this->isSkipWizardValue($budgetInput)) {
+            $parsedBudget = $this->parseBudget((string) $budgetInput);
+            $budgetValIds = $this->resolveOptionValueIds($budgetInput, $budgetOptName);
+
             if ($parsedBudget) {
-                if ($parsedBudget['max'] === null) {
-                    $query->where('price', '>=', $parsedBudget['min']);
-                } elseif ($parsedBudget['min'] <= 0) {
-                    $query->where('price', '<=', $parsedBudget['max']);
-                } else {
-                    $query->whereBetween('price', [$parsedBudget['min'], $parsedBudget['max']]);
-                }
+                $query->where(function ($bq) use ($parsedBudget, $budgetValIds) {
+                    $bq->where(function ($pq) use ($parsedBudget) {
+                        $pq->where('price', '>', 0);
+                        if ($parsedBudget['max'] === null) {
+                            $pq->where('price', '>=', $parsedBudget['min']);
+                        } elseif ($parsedBudget['min'] <= 0) {
+                            $pq->where('price', '<=', $parsedBudget['max']);
+                        } else {
+                            $pq->whereBetween('price', [$parsedBudget['min'], $parsedBudget['max']]);
+                        }
+                    });
+
+                    if (!empty($budgetValIds)) {
+                        $bq->orWhere(function ($fqWrap) use ($budgetValIds) {
+                            $fqWrap->where(function ($zeroPrice) {
+                                $zeroPrice->whereNull('price')->orWhere('price', '<=', 0);
+                            })->whereHas('productFilterOptions', fn($fq) => $fq->whereIn('filter_option_value_id', $budgetValIds));
+                        });
+                    }
+                });
+            } elseif (!empty($budgetValIds)) {
+                $query->whereHas('productFilterOptions', fn($fq) => $fq->whereIn('filter_option_value_id', $budgetValIds));
             }
         }
 

@@ -33,11 +33,13 @@
             padding-bottom: 50px;
             padding-right: 28px;
         }
+
         .guided-finder-main {
             padding-top: 28px;
             padding-bottom: 50px;
             padding-left: 36px;
         }
+
         @media (max-width: 991px) {
             .guided-finder-sidebar {
                 border-right: none;
@@ -45,6 +47,7 @@
                 padding-right: 12px;
                 padding-bottom: 24px;
             }
+
             .guided-finder-main {
                 padding-left: 12px;
                 padding-top: 24px;
@@ -59,13 +62,16 @@
             padding-bottom: 16px;
             border-bottom: 1px solid #f1f5f9;
         }
+
         .sidebar-breadcrumb a {
             color: #64748b;
             text-decoration: none;
         }
+
         .sidebar-breadcrumb a:hover {
             color: #0088cc;
         }
+
         .sidebar-breadcrumb span {
             color: #1e293b;
             font-weight: 600;
@@ -80,11 +86,13 @@
             text-transform: uppercase;
             margin-bottom: 22px;
         }
+
         .sidebar-step-list {
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
+
         .sidebar-step-item {
             display: flex;
             align-items: flex-start;
@@ -94,6 +102,7 @@
             user-select: none;
             transition: opacity 0.15s ease;
         }
+
         .sidebar-step-circle {
             width: 26px;
             height: 26px;
@@ -106,6 +115,7 @@
             justify-content: center;
             transition: all 0.2s ease;
         }
+
         /* Active & Completed Circles */
         .sidebar-step-item.active .sidebar-step-circle,
         .sidebar-step-item.completed .sidebar-step-circle {
@@ -113,6 +123,7 @@
             color: #ffffff;
             border: none;
         }
+
         /* Upcoming Circles */
         .sidebar-step-item.upcoming .sidebar-step-circle {
             background-color: #ffffff;
@@ -126,6 +137,7 @@
             justify-content: center;
             min-height: 26px;
         }
+
         .sidebar-step-name {
             font-size: 11.5px;
             font-weight: 800;
@@ -134,10 +146,12 @@
             line-height: 1.25;
             transition: color 0.15s ease;
         }
+
         .sidebar-step-item.active .sidebar-step-name,
         .sidebar-step-item.completed .sidebar-step-name {
             color: #0f172a;
         }
+
         .sidebar-step-item.upcoming .sidebar-step-name {
             color: #94a3b8;
             font-weight: 700;
@@ -150,9 +164,11 @@
             letter-spacing: 0.04em;
             margin-top: 2px;
         }
+
         .sidebar-step-status.current {
             color: #0088cc;
         }
+
         .sidebar-step-status.completed {
             color: #64748b;
             font-weight: 700;
@@ -164,6 +180,7 @@
             padding-top: 22px;
             border-top: 1px solid #f1f5f9;
         }
+
         .sidebar-progress-label {
             font-size: 11px;
             font-weight: 800;
@@ -172,18 +189,21 @@
             text-transform: uppercase;
             margin-bottom: 10px;
         }
+
         .sidebar-progress-track {
             height: 6px;
             background: #e2e8f0;
             border-radius: 999px;
             overflow: hidden;
         }
+
         .sidebar-progress-fill {
             background: #0088cc;
             height: 100%;
             border-radius: 999px;
             transition: width 0.3s ease;
         }
+
         .sidebar-progress-counter {
             color: #0088cc;
             font-size: 11.5px;
@@ -200,6 +220,7 @@
             letter-spacing: -0.02em;
             margin-bottom: 6px;
         }
+
         .finder-subtitle {
             font-size: 14.5px;
             color: #64748b;
@@ -214,6 +235,7 @@
             overflow: hidden;
             margin-bottom: 18px;
         }
+
         .finder-top-progress-fill {
             background: #0088cc;
             height: 100%;
@@ -253,11 +275,13 @@
             gap: 14px;
             margin-bottom: 22px;
         }
+
         @media (max-width: 991px) {
             .finder-options-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
+
         @media (max-width: 575px) {
             .finder-options-grid {
                 grid-template-columns: 1fr;
@@ -277,10 +301,12 @@
             user-select: none;
             transition: all 0.15s ease-in-out;
         }
+
         .finder-option-card:hover:not(.disabled) {
             border-color: #cbd5e1;
             background: #f8fafc;
         }
+
         .finder-option-card.selected {
             background-color: #e0f2fe !important;
             border-color: #0088cc !important;
@@ -299,12 +325,15 @@
             justify-content: center;
             transition: all 0.15s ease;
         }
+
         .finder-option-card.selected .finder-radio-circle {
             background-color: #0088cc;
         }
+
         .finder-radio-check-icon {
             display: none;
         }
+
         .finder-option-card.selected .finder-radio-check-icon {
             display: block;
         }
@@ -316,10 +345,18 @@
             color: #334155;
             line-height: 1.35;
         }
+
         .finder-option-card.selected .finder-option-label {
             color: #0088cc;
             font-weight: 600;
         }
+
+        .finder-option-card.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+
         .finder-option-card input {
             display: none !important;
         }
@@ -332,11 +369,13 @@
             margin-top: 20px;
             margin-bottom: 24px;
         }
+
         @media (max-width: 991px) {
             .finder-btn-grid {
                 grid-template-columns: 1fr 1fr;
             }
         }
+
         .btn-finder-prev {
             grid-column: 1;
             background: #ffffff;
@@ -352,10 +391,12 @@
             text-transform: uppercase;
             transition: all 0.15s ease;
         }
+
         .btn-finder-prev:hover {
             background: #f8fafc;
             border-color: #94a3b8;
         }
+
         .btn-finder-next {
             grid-column: 2 / span 2;
             background: #0088cc;
@@ -371,16 +412,20 @@
             text-transform: uppercase;
             transition: all 0.15s ease;
         }
+
         .btn-finder-next:hover {
             background: #0077b6;
         }
+
         .btn-finder-next.full-width {
             grid-column: 1 / span 3;
         }
+
         @media (max-width: 991px) {
             .btn-finder-next {
                 grid-column: 2;
             }
+
             .btn-finder-next.full-width {
                 grid-column: 1 / span 2;
             }
@@ -394,6 +439,7 @@
             padding: 18px 24px;
             margin-bottom: 24px;
         }
+
         .answer-so-far-tag {
             font-size: 11px;
             font-weight: 800;
@@ -402,12 +448,14 @@
             text-transform: uppercase;
             margin-bottom: 6px;
         }
+
         .answer-so-far-title {
             font-size: 16px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 6px;
         }
+
         .answer-so-far-desc {
             font-size: 12.5px;
             line-height: 1.55;
@@ -423,6 +471,7 @@
             padding: 18px 24px;
             margin-bottom: 24px;
         }
+
         .target-product-tag {
             font-size: 11px;
             font-weight: 800;
@@ -431,12 +480,14 @@
             text-transform: uppercase;
             margin-bottom: 6px;
         }
+
         .target-product-title {
             font-size: 17px;
             font-weight: 800;
             color: #0f172a;
             margin-bottom: 6px;
         }
+
         .target-product-desc {
             font-size: 12.5px;
             line-height: 1.55;
@@ -461,11 +512,13 @@
             padding-top: 2rem;
             border-top: 1px solid #f1f5f9;
         }
+
         .other-matched-products-wrapper .title-2 {
             font-size: 18px;
             font-weight: 800;
             color: #0f172a;
         }
+
         .product-card {
             background: #ffffff;
             border: 1px solid #f1f5f9;
@@ -479,17 +532,20 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
+
         .product-card:hover {
             transform: translateY(-4px);
             border-color: #e2e8f0;
             box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
         }
+
         .product-card__badge-wrapper {
             position: absolute;
             top: 18px;
             left: 18px;
             z-index: 10;
         }
+
         .product-card__badge-pill {
             display: inline-flex;
             align-items: center;
@@ -503,10 +559,12 @@
             text-transform: uppercase;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         }
+
         .product-card__badge-pill--low-stock {
             background-color: #ef4444 !important;
             margin-left: 4px;
         }
+
         .product-card__labels.position-absolute {
             position: absolute;
             top: 18px;
@@ -516,11 +574,13 @@
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 90;
         }
+
         .product-card:hover .product-card__labels.position-absolute {
             right: 18px !important;
             opacity: 1 !important;
             visibility: visible !important;
         }
+
         .product-card__labels button {
             width: 36px;
             height: 36px;
@@ -535,18 +595,22 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
             transition: all 0.2s ease;
         }
+
         .product-card__labels button svg path {
             fill: #0088cc;
             transition: fill 0.2s ease;
         }
+
         .product-card__labels button:hover,
         .product-card__labels button.active {
             background: #0088cc;
         }
+
         .product-card__labels button:hover svg path,
         .product-card__labels button.active svg path {
             fill: #ffffff;
         }
+
         .product-card__image-wrapper {
             width: 100%;
             height: 220px;
@@ -557,6 +621,7 @@
             position: relative;
             background-color: #f8fafc;
         }
+
         .product-card__image-wrapper a {
             display: flex;
             align-items: center;
@@ -564,6 +629,7 @@
             width: 100%;
             height: 100%;
         }
+
         .product-card__image {
             width: 100%;
             height: 100%;
@@ -572,9 +638,11 @@
             display: block;
             transition: transform 0.35s ease;
         }
+
         .product-card:hover .product-card__image {
             transform: scale(1.05);
         }
+
         .product-card__title {
             font-size: 16px;
             font-weight: 700;
@@ -588,14 +656,17 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+
         .product-card__title a {
             color: #0f172a;
             text-decoration: none;
             transition: color 0.2s ease;
         }
+
         .product-card__title a:hover {
             color: #0088cc;
         }
+
         .product-card__category {
             font-size: 11px;
             font-weight: 700;
@@ -610,6 +681,7 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+
         .product-card__actions {
             display: flex;
             align-items: center;
@@ -618,12 +690,14 @@
             margin-bottom: 0.25rem;
             padding-top: 8px;
         }
+
         .product-card__price {
             font-size: 15px;
             font-weight: 800;
             color: #0f172a;
             line-height: 1.1;
         }
+
         .product-card__price.pre {
             text-decoration: line-through;
             font-size: 11.5px;
@@ -631,6 +705,7 @@
             color: #94a3b8;
             margin-bottom: 2px;
         }
+
         .product-card__btn-buy {
             background: #0088cc;
             color: #ffffff !important;
@@ -646,10 +721,12 @@
             justify-content: center;
             text-decoration: none;
         }
+
         .product-card__btn-buy:hover {
             background: #0077b6;
             transform: translateY(-1px);
         }
+
         .product-card__btn-learn {
             color: #0088cc;
             font-size: 12px;
@@ -657,6 +734,7 @@
             text-decoration: none;
             transition: color 0.2s ease;
         }
+
         .product-card__btn-learn:hover {
             color: #0077b6;
             text-decoration: underline;
@@ -680,78 +758,53 @@
                     <!-- Sidebar Section Title -->
                     <div class="sidebar-section-title">YOUR SELECTION JOURNEY</div>
 
-                    <!-- Step Tracker List (Populated dynamically by jQuery and SSR fallback) -->
+                    @php
+                        $ssrSteps = is_array($stepsData ?? null) && count($stepsData) > 0 ? $stepsData : [];
+                        $ssrTotalSteps = max(count($ssrSteps), 1);
+                        $ssrFirstStep = $ssrSteps[0] ?? null;
+                        $ssrFirstTitle = $ssrFirstStep
+                            ? preg_replace(
+                                '/^\d+\s*/',
+                                '',
+                                (string) ($ssrFirstStep['guided_question'] ??
+                                    ($ssrFirstStep['stepTitle'] ?? 'WHERE WILL YOU USE IT?')),
+                            )
+                            : 'WHERE WILL YOU USE IT?';
+                        $ssrFirstMeta =
+                            $ssrFirstStep['guided_subtitle'] ??
+                            ($ssrFirstStep['stepTag'] ?? ($ssrFirstStep['stepName'] ?? 'APPLICATION / ENVIRONMENT'));
+                    @endphp
+
+                    <!-- Step Tracker List (Populated dynamically by jQuery with SSR initial data) -->
                     <div class="sidebar-step-list" id="sidebarStepList">
-                        <div class="sidebar-step-item active" data-step="1">
-                            <div class="sidebar-step-circle">01</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">APPLICATION</div>
-                                <div class="sidebar-step-status current">CURRENT STEP</div>
+                        @foreach ($ssrSteps as $ssrStep)
+                            @php
+                                $sNum = (int) ($ssrStep['stepNum'] ?? $loop->index + 1);
+                                $sFmt = str_pad((string) $sNum, 2, '0', STR_PAD_LEFT);
+                                $sName = $ssrStep['sidebar_name'] ?? ($ssrStep['stepName'] ?? 'STEP ' . $sFmt);
+                            @endphp
+                            <div class="sidebar-step-item {{ $sNum === 1 ? 'active' : 'upcoming' }}"
+                                data-step="{{ $sNum }}">
+                                <div class="sidebar-step-circle">{{ $sFmt }}</div>
+                                <div class="sidebar-step-info">
+                                    <div class="sidebar-step-name">{{ $sName }}</div>
+                                    @if ($sNum === 1)
+                                        <div class="sidebar-step-status current">CURRENT STEP</div>
+                                    @endif
+                                </div>
                             </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="2">
-                            <div class="sidebar-step-circle">02</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">PRODUCT FAMILY</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="3">
-                            <div class="sidebar-step-circle">03</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">SPACE SIZE</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="4">
-                            <div class="sidebar-step-circle">04</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">AIRFLOW</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="5">
-                            <div class="sidebar-step-circle">05</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">AIR QUALITY NEEDS</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="6">
-                            <div class="sidebar-step-circle">06</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">REQUIREMENTS</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="7">
-                            <div class="sidebar-step-circle">07</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">BUDGET</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="8">
-                            <div class="sidebar-step-circle">08</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">MATCHED SOLUTIONS</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="9">
-                            <div class="sidebar-step-circle">09</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">PRODUCT RESULT</div>
-                            </div>
-                        </div>
-                        <div class="sidebar-step-item upcoming" data-step="10">
-                            <div class="sidebar-step-circle">10</div>
-                            <div class="sidebar-step-info">
-                                <div class="sidebar-step-name">MATCH SUMMARY</div>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
 
                     <!-- Match Progress Box -->
                     <div class="sidebar-match-progress">
                         <div class="sidebar-progress-label">MATCH PROGRESS</div>
                         <div class="sidebar-progress-track">
-                            <div class="sidebar-progress-fill" style="width: 10%;"></div>
+                            <div class="sidebar-progress-fill" style="width: {{ round((1 / $ssrTotalSteps) * 100) }}%;">
+                            </div>
                         </div>
-                        <div class="sidebar-progress-counter" id="sidebarProgressCounter">STEP 1 OF 10</div>
+                        <div class="sidebar-progress-counter" id="sidebarProgressCounter">STEP 1 OF {{ $ssrTotalSteps }}
+                        </div>
                     </div>
                 </aside>
 
@@ -763,103 +816,39 @@
 
                     <!-- Top Full-Width Progress Track -->
                     <div class="finder-top-progress-track">
-                        <div class="finder-top-progress-fill" id="topProgressFill" style="width: 10%;"></div>
+                        <div class="finder-top-progress-fill" id="topProgressFill"
+                            style="width: {{ round((1 / $ssrTotalSteps) * 100) }}%;"></div>
                     </div>
 
                     <!-- Dynamic Steps Container (Populated by jQuery and SSR initial Step 1) -->
                     <div id="wizardStepsContainer">
                         <div class="finder-meta-row">
-                            <span>APPLICATION / ENVIRONMENT</span>
-                            <span>STEP 1 / 10</span>
+                            <span>{{ $ssrFirstMeta }}</span>
+                            <span>STEP 1 / {{ $ssrTotalSteps }}</span>
                         </div>
                         <h2 class="finder-step-heading">
-                            <span>01</span> &nbsp;<span>WHERE WILL YOU USE IT?</span>
+                            <span>01</span><span>{{ $ssrFirstTitle }}</span>
                         </h2>
                         <div class="finder-options-grid">
-                            <div class="finder-option-card" data-step="1" data-val="car_vehicle" data-label="Car / Vehicle" data-explanation="Selected: Car / Vehicle. Routes to compact in-car or automotive air purification." data-type="radio">
-                                <input type="radio" name="step_1" value="car_vehicle" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            @foreach ($ssrFirstStep['options'] ?? [] as $ssrOpt)
+                                @php $isCb = ($ssrFirstStep['type'] ?? 'radio') === 'checkbox'; @endphp
+                                <div class="finder-option-card" data-step="1" data-val="{{ $ssrOpt['val'] ?? '' }}"
+                                    data-label="{{ $ssrOpt['label'] ?? '' }}"
+                                    data-explanation="{{ $ssrOpt['explanation'] ?? '' }}"
+                                    data-type="{{ $isCb ? 'checkbox' : 'radio' }}">
+                                    <input type="{{ $isCb ? 'checkbox' : 'radio' }}"
+                                        name="{{ $isCb ? 'step_1[]' : 'step_1' }}" value="{{ $ssrOpt['val'] ?? '' }}"
+                                        tabindex="-1">
+                                    <div class="finder-radio-circle">
+                                        <svg class="finder-radio-check-icon" width="10" height="8"
+                                            viewBox="0 0 10 8" fill="none">
+                                            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8"
+                                                stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </div>
+                                    <span class="finder-option-label">{{ $ssrOpt['label'] ?? '' }}</span>
                                 </div>
-                                <span class="finder-option-label">Car / Vehicle</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="personal_protection" data-label="Personal Protection" data-explanation="Selected: Personal Protection. Wearable and personal air filtering devices." data-type="radio">
-                                <input type="radio" name="step_1" value="personal_protection" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Personal Protection</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="small_enclosed_space" data-label="Small Enclosed Space" data-explanation="Selected: Small Enclosed Space. Compact units tailored for tight cabins, closets, or small booths." data-type="radio">
-                                <input type="radio" name="step_1" value="small_enclosed_space" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Small Enclosed Space</span>
-                            </div>
-                            <div class="finder-option-card selected" data-step="1" data-val="single_room" data-label="Single Room" data-explanation="Selected: Single Room. This routes the user to room-scale air solutions rather than vehicle, wearable or large-building systems." data-type="radio">
-                                <input type="radio" name="step_1" value="single_room" checked tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Single Room</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="bedroom" data-label="Bedroom" data-explanation="Selected: Bedroom. Prioritizes whisper-quiet, night-mode certified units." data-type="radio">
-                                <input type="radio" name="step_1" value="bedroom" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Bedroom</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="living_room" data-label="Living Room" data-explanation="Selected: Living Room. Medium-to-high capacity air cleaning and ventilation." data-type="radio">
-                                <input type="radio" name="step_1" value="living_room" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Living Room</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="home_apartment" data-label="Home / Apartment" data-explanation="Selected: Home / Apartment. Full residential or whole-apartment fresh air solutions." data-type="radio">
-                                <input type="radio" name="step_1" value="home_apartment" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Home / Apartment</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="office" data-label="Office" data-explanation="Selected: Office. Low-noise commercial air filtration for productivity." data-type="radio">
-                                <input type="radio" name="step_1" value="office" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Office</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="hospital_healthcare" data-label="Hospital / Healthcare" data-explanation="Selected: Hospital / Healthcare. Medical-grade pathogen and virus neutralization." data-type="radio">
-                                <input type="radio" name="step_1" value="hospital_healthcare" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Hospital / Healthcare</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="school_classroom" data-label="School / Classroom" data-explanation="Selected: School / Classroom. High air exchange rate for crowded learning spaces." data-type="radio">
-                                <input type="radio" name="step_1" value="school_classroom" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">School / Classroom</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="commercial_building" data-label="Commercial Building" data-explanation="Selected: Commercial Building. Centralized high-capacity air treatment systems." data-type="radio">
-                                <input type="radio" name="step_1" value="commercial_building" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Commercial Building</span>
-                            </div>
-                            <div class="finder-option-card" data-step="1" data-val="industrial_facility" data-label="Industrial Facility" data-explanation="Selected: Industrial Facility. Heavy-duty particulate and chemical exhaust filtration." data-type="radio">
-                                <input type="radio" name="step_1" value="industrial_facility" tabindex="-1">
-                                <div class="finder-radio-circle">
-                                    <svg class="finder-radio-check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                                <span class="finder-option-label">Industrial Facility</span>
-                            </div>
+                            @endforeach
                         </div>
                         <div class="finder-btn-grid">
                             <button type="button" class="btn-finder-next full-width" id="btnNextStep">NEXT &rarr;</button>
@@ -867,11 +856,13 @@
                         <div id="answerSoFarWrapper">
                             <div class="answer-so-far-box">
                                 <div class="answer-so-far-tag">ANSWER SO FAR</div>
-                                <div class="answer-so-far-title">Single Room</div>
-                                <div class="answer-so-far-desc">Selected: Single Room. This routes the user to room-scale air solutions rather than vehicle, wearable or large-building systems.</div>
+                                <div class="answer-so-far-title">No selection yet (Optional)</div>
+                                <div class="answer-so-far-desc">Select one of the options above to narrow matching products,
+                                    or click NEXT to skip without restricting this criterion.</div>
                             </div>
                         </div>
-                        <div class="finder-footnote">FILLED EXAMPLE &mdash; FE6 JOURNEY &mdash; STEP 01</div>
+                        <div class="finder-footnote">GUIDED PRODUCT FINDER &mdash; STEP 01 OF
+                            {{ str_pad((string) $ssrTotalSteps, 2, '0', STR_PAD_LEFT) }}</div>
                     </div>
 
                     <!-- Matched Products Section (Rendered dynamically when protocol steps complete) -->

@@ -13,6 +13,34 @@
 
         <section class="content">
             <div class="container-fluid">
+                <!-- Global Layout Width Setting for Standard Form Sections -->
+                <div class="card card-outline card-secondary shadow-sm mb-3">
+                    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-arrows-alt-h text-primary mr-2"></i>
+                            <span class="font-weight-bold text-dark mr-2">Section Layout Width:</span>
+                            <small class="text-muted d-none d-md-inline">Choose whether this section renders boxed (container) or full-width.</small>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Section Layout Width">
+                            <button type="button" class="btn"
+                                :class="!form.container_type ? 'btn-primary font-weight-bold' : 'btn-outline-secondary'"
+                                @click="form.container_type = ''">
+                                Default
+                            </button>
+                            <button type="button" class="btn"
+                                :class="form.container_type === 'container' ? 'btn-primary font-weight-bold' : 'btn-outline-secondary'"
+                                @click="form.container_type = 'container'">
+                                Container (Boxed)
+                            </button>
+                            <button type="button" class="btn"
+                                :class="form.container_type === 'container-fluid' ? 'btn-primary font-weight-bold' : 'btn-outline-secondary'"
+                                @click="form.container_type = 'container-fluid'">
+                                Full Width
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ==================================================== -->
                 <!-- HOMEPAGE SECTION FORMS (Modular Components)          -->
                 <!-- ==================================================== -->
@@ -87,6 +115,8 @@
                     v-model:previews="previews"
                     @save="updateSections"
                 />
+
+                <ContactPageForm v-else-if="form.key === 'contact_page'" :form="form" />
 
                 <!-- ==================================================== -->
                 <!-- ABOUT PAGE SECTIONS (Modular Components)             -->
@@ -178,6 +208,7 @@ import HomeTrustBadgesForm from "@/pages/admin/Section/forms/home/HomeTrustBadge
 import HomeVideoBannerForm from "@/pages/admin/Section/forms/home/HomeVideoBannerForm.vue";
 import HomeProductShowcaseForm from "@/pages/admin/Section/forms/home/HomeProductShowcaseForm.vue";
 import HomeLivingHeroForm from "@/pages/admin/Section/forms/home/HomeLivingHeroForm.vue";
+import ContactPageForm from "@/pages/admin/Section/ContactPageForm.vue";
 import GeneralSectionForm from "@/pages/admin/Section/forms/GeneralSectionForm.vue";
 
 // Modular About Section Forms
@@ -322,6 +353,10 @@ const form = reactive({
     biz_solutions_image: "",
 
     status: "1",
+    form_title: "", form_description: "", name_label: "", email_field_label: "", phone_field_label: "", subject_label: "", message_label: "", submit_label: "", direct_title: "", direct_description: "",
+    address_label: "", phone_label: "", email_label: "", hours_label: "", operating_hours: "", social_label: "",
+    topics: [], share_label: "", compliance_text: "", help_title: "", help_description: "", help_button: "",
+    container_type: "",
     createdBy: 1,
     updatedBy: null,
 });
@@ -345,10 +380,15 @@ const fetchSections = async () => {
 
         form.id = sectionData.id;
         form.key = sectionData.name;
+        form.container_type = d?.container_type || "";
         form.title = d.title || "";
         form.badge = d.badge || (sectionData.name === 'home_lifestyle' || sectionData.name === 'lifestyle' ? 'LIFESTYLE' : 'BENEFITS');
         form.subtitle = d.subtitle || "";
         form.content = d.content || "";
+        if (form.key === 'contact_page') {
+            ['form_title','form_description','name_label','email_field_label','phone_field_label','subject_label','message_label','submit_label','badge','direct_title','direct_description','address_label','phone_label','email_label','hours_label','operating_hours','social_label','share_label','compliance_text','help_title','help_description','help_button'].forEach(k => { form[k] = d[k] || ''; });
+            form.topics = Array.isArray(d.topics) ? d.topics.map(t => ({ icon: t.icon || '', title: t.title || '', description: t.description || '' })) : [];
+        }
         form.home_content = d.home_content || "";
         form.number = d.number !== undefined ? d.number : null;
 
@@ -655,7 +695,7 @@ const updateSections = async () => {
             toast.error("Section Title is required.");
             return;
         }
-    } else if (!['home_living_hero', 'living_hero'].includes(form.key)) {
+    } else if (!['home_living_hero', 'living_hero', 'contact_page'].includes(form.key)) {
         if (!form.title?.trim()) {
             toast.error("Section Title is required.");
             return;
@@ -890,6 +930,9 @@ const updateSections = async () => {
             button_text: form.button_text,
             button_link: form.button_link
         };
+    } else if (form.key === 'contact_page') {
+        data = Object.fromEntries(['form_title','form_description','name_label','email_field_label','phone_field_label','subject_label','message_label','submit_label','badge','direct_title','direct_description','address_label','phone_label','email_label','hours_label','operating_hours','social_label','share_label','compliance_text','help_title','help_description','help_button'].map(k => [k, form[k] || '']));
+        data.topics = form.topics.map(t => ({ icon: t.icon || '', title: t.title || '', description: t.description || '' }));
     } else {
         data = {
             title: form.title,
@@ -906,11 +949,17 @@ const updateSections = async () => {
         "home_lifestyle", "lifestyle", "home_faq", "faq", "home_video", "video",
         "home_best_selling", "best_selling", "home_new_arrival", "new_arrival",
         "home_customer_favorites", "customer_favorites", "home_living_hero", "living_hero",
+        "contact_page",
         "about_hero", "about_story", "about_mission_vision", "about_leadership",
         "about_innovation", "about_quality", "about_careers", "about_news", "about_global"
     ];
     if (!previews.value[0] && !specialKeys.includes(form.key)) {
         payload.append('remove_image', 1);
+    }
+    if (form.container_type) {
+        data.container_type = form.container_type;
+    } else {
+        delete data.container_type;
     }
     payload.append("data", JSON.stringify(data));
 
@@ -953,7 +1002,9 @@ const updateSections = async () => {
             headers: { "Content-Type": "multipart/form-data" },
         });
         toast.success("Section updated successfully");
-        if (form.key.startsWith('about_')) {
+        if (form.key === 'contact_page') {
+            router.push({ name: "ContactSections" });
+        } else if (form.key.startsWith('about_')) {
             router.push({ name: "AboutSections" });
         } else if (window.history.state?.back || window.history.length > 1) {
             router.back();

@@ -202,10 +202,10 @@
                 <div class="fw-bold fs-5">
                     @if ($product?->special_price)
                         <span
-                            class="text-muted text-decoration-line-through me-1 fs-6 fw-normal">${{ number_format((float) $product->price, 2) }}</span>
-                        <span>${{ number_format((float) $product->special_price, 2) }}</span>
+                            class="text-muted text-decoration-line-through me-1 fs-6 fw-normal">{{ format_price($product->price) }}</span>
+                        <span>{{ format_price($product->special_price) }}</span>
                     @else
-                        ${{ $product?->price ? number_format((float) $product->price, 2) : '249.00' }}
+                        {{ format_price($product?->price ?: 249.00) }}
                     @endif
                 </div>
 
@@ -415,7 +415,7 @@
                                                 <div class="related-tag-text">
                                                     {{ strtoupper($rel->categories->first()?->category_name ?? 'PREMIUM EDITION') }}
                                                 </div>
-                                                <div class="related-price-text">${{ number_format($rel->price ?? 0, 0) }}
+                                                <div class="related-price-text">{{ format_price($rel->price ?? 0, 0) }}
                                                 </div>
                                             </div>
                                             <a href="{{ route('products.landing', $rel->slug ?: $rel->id) }}"
@@ -442,7 +442,7 @@
                                     <div class="related-card-footer">
                                         <div>
                                             <div class="related-tag-text">PREMIUM EDITION</div>
-                                            <div class="related-price-text">$1,299</div>
+                                            <div class="related-price-text">{{ format_price(1299, 0) }}</div>
                                         </div>
                                         <a href="{{ route('products.filter') }}" class="btn-blue-pill">Buy Now</a>
                                     </div>

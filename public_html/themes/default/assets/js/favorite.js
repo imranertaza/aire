@@ -3,6 +3,7 @@
  */
 
 $(document).ready(function () {
+    const cs = window.CURRENCY_SYMBOL || '';
 
     // 1. All 9 Protocol Steps Data Schema
     const STEPS_DATA = [
@@ -151,11 +152,11 @@ $(document).ready(function () {
             stepCount: "STEP 9 / 9",
             progressPct: 100,
             options: [
-                { label: "Under $500", icon: "bi-cash", val: "Under $500" },
-                { label: "$500 - $1,000", icon: "bi-cash-stack", val: "$500 - $1,000" },
-                { label: "$1,000 - $2,500", icon: "bi-credit-card", val: "$1,000 - $2,500" },
-                { label: "$2,500 - $5,000", icon: "bi-wallet2", val: "$2,500 - $5,000" },
-                { label: "$5,000+", icon: "bi-bank", val: "$5,000+" },
+                { label: `Under ${cs}500`, icon: "bi-cash", val: `Under ${cs}500` },
+                { label: `${cs}500 - ${cs}1,000`, icon: "bi-cash-stack", val: `${cs}500 - ${cs}1,000` },
+                { label: `${cs}1,000 - ${cs}2,500`, icon: "bi-credit-card", val: `${cs}1,000 - ${cs}2,500` },
+                { label: `${cs}2,500 - ${cs}5,000`, icon: "bi-wallet2", val: `${cs}2,500 - ${cs}5,000` },
+                { label: `${cs}5,000+`, icon: "bi-bank", val: `${cs}5,000+` },
                 { label: "Quote", icon: "bi-file-earmark-text", val: "Quote" }
             ]
         }

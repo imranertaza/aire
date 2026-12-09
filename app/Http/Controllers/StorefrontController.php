@@ -16,6 +16,7 @@ use App\Services\Storefront\StorefrontService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -229,6 +230,65 @@ class StorefrontController extends Controller
         $resources = $query->paginate(12)->withQueryString();
 
         return \theme_view('resource_category', compact('category', 'allCategories', 'resources', 'search'));
+    }
+
+    /**
+     * Display a PDF resource inline for the storefront preview modal.
+     */
+    public function previewResource(int $id): BinaryFileResponse|RedirectResponse|Response
+    {
+        $resource = Resource::query()->active()->find($id);
+        if (!$resource) {
+            return $this->unavailableResourcePreview('This resource could not be found.');
+        }
+
+        $filePath = $resource->file_path;
+        $pathForExtension = $filePath ? (parse_url($filePath, PHP_URL_PATH) ?: $filePath) : '';
+        $extension = strtolower(pathinfo($pathForExtension, PATHINFO_EXTENSION) ?: ($resource->file_type ?: ''));
+
+        if ($extension !== 'pdf') {
+            return $this->unavailableResourcePreview('This resource is not a PDF document.');
+        }
+
+        if (!empty($filePath) && filter_var($filePath, FILTER_VALIDATE_URL)) {
+            return redirect()->away($filePath);
+        }
+
+        if (empty($filePath)) {
+            return $this->unavailableResourcePreview('The PDF file is missing. Please contact the site administrator.');
+        }
+
+        $cleanPath = ltrim($filePath, '/\\');
+        $cleanPath = preg_replace('#^(public/)?storage/#i', '', $cleanPath);
+        $filename = Str::slug($resource->title) . '.pdf';
+        $headers = [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            return response()->file(Storage::disk('public')->path($cleanPath), $headers);
+        }
+
+        $storageAbsolutePath = storage_path('app/public/' . $cleanPath);
+        if (file_exists($storageAbsolutePath) && is_file($storageAbsolutePath)) {
+            return response()->file($storageAbsolutePath, $headers);
+        }
+
+        $publicPath = public_path($filePath);
+        if (file_exists($publicPath) && is_file($publicPath)) {
+            return response()->file($publicPath, $headers);
+        }
+
+        return $this->unavailableResourcePreview('The PDF file could not be found. Please contact the site administrator.');
+    }
+
+    private function unavailableResourcePreview(string $message): Response
+    {
+        return response()->view('themes.default.partials.resource_preview_unavailable', [
+            'message' => $message,
+        ], 404);
     }
 
     /**

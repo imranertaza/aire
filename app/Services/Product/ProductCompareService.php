@@ -3,7 +3,9 @@
 namespace App\Services\Product;
 
 use App\Models\Product;
+use App\Models\ProductAttributeGroup;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class ProductCompareService
 {
@@ -29,9 +31,50 @@ class ProductCompareService
             return new Collection();
         }
 
-        return Product::with(['categories', 'brand', 'images', 'productAttributes'])
+        return Product::with([
+            'categories',
+            'brand',
+            'images',
+            'productAttributes' => function ($q) {
+                $q->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+            },
+            'productAttributes.attributeGroup',
+        ])
             ->whereIn('id', $ids)
             ->get();
+    }
+
+    /**
+     * Extract only attributes belonging to the system 'Compare' group for the comparison matrix.
+     */
+    public function getCompareMatrixData(Collection $comparedProducts): array
+    {
+        $compareGroup = ProductAttributeGroup::whereRaw('LOWER(TRIM(name)) = ?', ['compare'])->first();
+        $compareGroupId = $compareGroup?->id;
+
+        if (!$compareGroupId) {
+            return [
+                'compareGroupId' => null,
+                'attributeNames' => new SupportCollection(),
+            ];
+        }
+
+        $attributeNames = $comparedProducts
+            ->flatMap(function ($product) use ($compareGroupId) {
+                return ($product->productAttributes ?? collect())
+                    ->where('attribute_group_id', $compareGroupId)
+                    ->sortBy('sort_order');
+            })
+            ->pluck('name')
+            ->map(fn($name) => trim((string) $name))
+            ->filter(fn($name) => $name !== '')
+            ->unique()
+            ->values();
+
+        return [
+            'compareGroupId' => $compareGroupId,
+            'attributeNames' => $attributeNames,
+        ];
     }
 
     /**

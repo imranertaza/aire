@@ -257,7 +257,7 @@ $(document).ready(function () {
                                         ${p.model ? `<span>• Model: <strong>${escapeHtml(p.model)}</strong></span>` : ''}
                                     </div>
                                 </div>
-                                <div class="aire-result-product-price">$${p.price}</div>
+                                <div class="aire-result-product-price">${(window.CURRENCY_SYMBOL || '')}${p.price}</div>
                             </a>
                         `;
                     });

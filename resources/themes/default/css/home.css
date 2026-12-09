@@ -1286,6 +1286,37 @@
     padding: 15px 0;
 }
 
+@media (min-width: 768px) {
+    .home-lifestyle__content--right {
+        text-align: right;
+    }
+
+    .home-lifestyle__content--right .home-lifestyle__item-desc {
+        margin-left: auto;
+    }
+
+    .home-lifestyle__content--left {
+        text-align: left;
+    }
+
+    .home-lifestyle__content--left .home-lifestyle__item-desc {
+        margin-right: auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .home-lifestyle__content--right,
+    .home-lifestyle__content--left {
+        text-align: left;
+    }
+
+    .home-lifestyle__content--right .home-lifestyle__item-desc,
+    .home-lifestyle__content--left .home-lifestyle__item-desc {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
 .home-lifestyle__item-title {
     font-size: 20px;
     font-weight: 700;

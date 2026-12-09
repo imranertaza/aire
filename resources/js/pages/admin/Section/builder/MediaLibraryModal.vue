@@ -124,15 +124,16 @@
             </div>
 
             <!-- Files Grid -->
-            <div v-else class="builder-media-grid p-4 flex-grow-1 overflow-auto">
-              <div
-                v-for="file in filteredFiles"
-                :key="file.path"
-                class="builder-media-card position-relative rounded-3 border overflow-hidden"
-                :class="{ 'card-selected': selectedFile?.path === file.path }"
-                @click="selectedFile = file"
-                @dblclick="confirmSelect(file)"
-              >
+            <div v-else class="builder-media-scroll flex-grow-1 overflow-auto p-4">
+              <div class="builder-media-grid">
+                <div
+                  v-for="file in paginatedFiles"
+                  :key="file.path"
+                  class="builder-media-card position-relative rounded border overflow-hidden"
+                  :class="{ 'card-selected': selectedFile?.path === file.path }"
+                  @click="selectedFile = file"
+                  @dblclick="confirmSelect(file)"
+                >
                 <!-- Thumbnail wrapper -->
                 <div class="media-thumb-wrapper bg-light d-flex align-items-center justify-content-center position-relative">
                   
@@ -198,6 +199,23 @@
                     title="Delete permanently"
                   >
                     <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </div>
+              </div>
+              <div v-if="totalPages > 1" class="d-flex align-items-center justify-content-between flex-wrap mt-3" style="gap: 8px;">
+                <small class="text-muted">
+                  Showing {{ pageStart }} to {{ pageEnd }} of {{ filteredFiles.length }} files
+                </small>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Media library pagination">
+                  <button type="button" class="btn btn-outline-secondary" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+                    Previous
+                  </button>
+                  <button type="button" class="btn btn-light border" disabled>
+                    {{ currentPage }} / {{ totalPages }}
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
+                    Next
                   </button>
                 </div>
               </div>
@@ -268,6 +286,8 @@ const isUploading = ref(false);
 const isDragging = ref(false);
 const uploadStatusMessage = ref('');
 const fileInputRef = ref(null);
+const currentPage = ref(1);
+const PAGE_SIZE = 24;
 
 // Supported Extension Sets
 const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico', 'tiff', 'avif'];
@@ -303,7 +323,8 @@ const counts = computed(() => {
 
 // Filter by search query and category
 const filteredFiles = computed(() => {
-  let list = fileItems.value;
+  const sortByName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+  let list = [...fileItems.value].sort((a, b) => (b.lastModified - a.lastModified) || sortByName(a, b));
   if (activeTypeFilter.value !== 'all') {
     list = list.filter(f => f.category === activeTypeFilter.value);
   }
@@ -314,9 +335,22 @@ const filteredFiles = computed(() => {
   return list;
 });
 
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredFiles.value.length / PAGE_SIZE)));
+const paginatedFiles = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE;
+  return filteredFiles.value.slice(start, start + PAGE_SIZE);
+});
+const pageStart = computed(() => filteredFiles.value.length ? (currentPage.value - 1) * PAGE_SIZE + 1 : 0);
+const pageEnd = computed(() => Math.min(currentPage.value * PAGE_SIZE, filteredFiles.value.length));
+
+watch([searchQuery, activeTypeFilter], () => {
+  currentPage.value = 1;
+});
+
 // Watch when modal opens to load files
 watch(() => props.show, (newVal) => {
   if (newVal) {
+    currentPage.value = 1;
     loadFiles();
   } else {
     selectedFile.value = null;
@@ -328,12 +362,14 @@ watch(() => props.show, (newVal) => {
 // Load media files from API
 async function loadFiles() {
   loadingFiles.value = true;
+  currentPage.value = 1;
   try {
     const { data } = await axios.get('/api/media', {
       params: { folder: currentFolder.value }
     });
 
     const files = data.files || [];
+    const modifiedTimes = new Map((data.file_details || []).map(file => [file.path, Number(file.last_modified) || 0]));
     fileItems.value = files.map(path => {
       const name = path.split('/').pop();
       const ext = name.split('.').pop().toLowerCase();
@@ -342,9 +378,10 @@ async function loadFiles() {
         path,
         url: getImageUrl(path),
         type: ext,
-        category: getFileCategory(ext)
+        category: getFileCategory(ext),
+        lastModified: modifiedTimes.get(path) || 0
       };
-    });
+    }).sort((a, b) => (b.lastModified - a.lastModified) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
 
     // If currentValue was passed, attempt to match it
     if (props.currentValue) {
@@ -381,12 +418,15 @@ async function uploadFiles(files) {
         path: data.path,
         url: data.url || getImageUrl(data.path),
         type: ext,
-        category: getFileCategory(ext)
+        category: getFileCategory(ext),
+        lastModified: Number(data.last_modified) || Math.floor(Date.now() / 1000)
       };
 
       fileItems.value.unshift(newFileObj);
       selectedFile.value = newFileObj;
     }
+
+    currentPage.value = 1;
 
     toast.success('File uploaded successfully!');
   } catch (error) {
@@ -409,6 +449,11 @@ function handleFileDrop(e) {
   uploadFiles(e.dataTransfer.files);
 }
 
+function goToPage(page) {
+  if (page < 1 || page > totalPages.value) return;
+  currentPage.value = page;
+}
+
 // Delete media file
 async function deleteMediaFile(file) {
   if (!confirm(`Are you sure you want to permanently delete "${file.name}"?`)) return;
@@ -416,6 +461,7 @@ async function deleteMediaFile(file) {
   try {
     await axios.delete('/api/media/file', { data: { path: file.path } });
     fileItems.value = fileItems.value.filter(f => f.path !== file.path);
+    if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
     if (selectedFile.value?.path === file.path) {
       selectedFile.value = null;
     }
@@ -483,34 +529,40 @@ function onImageError(e) {
   cursor: pointer;
 }
 
-.builder-media-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 12px;
-  align-content: start;
+.builder-media-scroll {
+  min-height: 0;
+  flex: 1 1 0%;
 }
 
-.builder-media-grid::-webkit-scrollbar {
+.builder-media-scroll::-webkit-scrollbar {
   width: 6px;
 }
-.builder-media-grid::-webkit-scrollbar-track {
+.builder-media-scroll::-webkit-scrollbar-track {
   background: #f8fafc;
 }
-.builder-media-grid::-webkit-scrollbar-thumb {
+.builder-media-scroll::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 3px;
 }
-.builder-media-grid::-webkit-scrollbar-thumb:hover {
+.builder-media-scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.builder-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
+  align-items: start;
+  align-content: start;
 }
 
 .builder-media-card {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  height: auto !important;
-  max-height: max-content !important;
-  align-self: start !important;
+  width: 100%;
+  border-radius: 8px !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   background: #ffffff;
 }
@@ -528,13 +580,19 @@ function onImageError(e) {
 
 .media-thumb-wrapper {
   height: 120px;
+  min-height: 120px;
   width: 100%;
+  flex-shrink: 0;
   position: relative;
   overflow: hidden;
   background: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.media-card-info {
+  flex-shrink: 0;
 }
 
 .media-thumb-img {

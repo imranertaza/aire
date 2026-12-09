@@ -159,6 +159,31 @@ class SectionController extends Controller
      */
     protected function ensureDefaultSectionsExist(): void
     {
+        if (!Section::where('name', 'contact_page')->exists()) {
+            Section::create([
+                'name' => 'contact_page',
+                'data' => [
+                    'form_title' => 'Send Us a Message',
+                    'form_description' => 'Fill out the inquiry form below and our air specialists will reply within 24 hours.',
+                    'name_label' => 'Full Name', 'email_field_label' => 'Email Address',
+                    'phone_field_label' => 'Phone Number', 'subject_label' => 'Subject',
+                    'message_label' => 'Your Message', 'submit_label' => 'Send Message',
+                    'badge' => 'GET IN TOUCH', 'direct_title' => 'Direct Channels',
+                    'direct_description' => 'Reach our global headquarters or regional support desks directly.',
+                    'address_label' => 'GLOBAL HEADQUARTERS', 'phone_label' => 'TELEPHONE SUPPORT',
+                    'email_label' => 'EMAIL INQUIRIES', 'hours_label' => 'OPERATING HOURS',
+                    'operating_hours' => 'Mon – Sat: 9:00 AM – 7:00 PM (GMT+6)',
+                    'social_label' => 'FOLLOW OUR COMMUNITY',
+                    'topics' => [
+                        ['icon' => 'bi-building-gear', 'title' => 'Commercial IAQ', 'description' => 'Custom facility audits and certified cleanroom airflow engineering for industrial spaces.'],
+                        ['icon' => 'bi-shield-check', 'title' => 'Warranty & Service', 'description' => 'Original replacement filters, sensor calibrations, and registered hardware warranty claims.'],
+                    ],
+                    'share_label' => 'Share Policy:', 'compliance_text' => 'ISO 9001 & GDPR Compliant Documentation',
+                    'help_title' => 'Need help?', 'help_description' => 'Have questions regarding our air purification devices, installation, or warranty claims? Our compliance team is here to assist.',
+                    'help_button' => 'Contact Us',
+                ],
+            ]);
+        }
         Cache::remember('default_home_sections_ensured_v1', 86400, function () {
             if (!Section::where('name', 'home_best_selling')->exists()) {
                 $defaultProductIds = \App\Models\Product::where('status', 1)->take(4)->pluck('id')->toArray();

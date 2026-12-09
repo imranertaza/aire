@@ -30,22 +30,8 @@
         $colNum = $count > 0 ? (int) floor(12 / min(max($count, 1), 3)) : 12;
         $colClass = 'col-' . $colNum;
 
-        // Extract unique attribute names across compared products
-        $allAttributeNames = collect();
-        foreach ($comparedProducts as $p) {
-            if ($p->productAttributes) {
-                foreach ($p->productAttributes as $attr) {
-                    if (!empty($attr->name)) {
-                        $allAttributeNames->push($attr->name);
-                    }
-                }
-            }
-        }
-        $allAttributeNames = $allAttributeNames->unique()->values();
-
-        if ($allAttributeNames->isEmpty()) {
-            $allAttributeNames = collect(['CADR Rating', 'Filter Grade', 'Coverage Area', 'Weight', 'Dimensions']);
-        }
+        $allAttributeNames = $compareAttributeNames ?? collect();
+        $compareGroupId = $compareGroupId ?? null;
     @endphp
 
     <!-- Main Content -->
@@ -106,10 +92,12 @@
                     @if ($comparedProducts->isNotEmpty())
                         <div class="compare-spec-labels-sidebar checkout-card mb-4 bg-white overflow-hidden border">
                             <!-- Section 1: Specifications -->
-                            <div class="spec-section-hdr border-top-0">TECHNICAL SPECIFICATIONS</div>
-                            @foreach ($allAttributeNames as $attrName)
+                            <div class="spec-section-hdr border-top-0">COMPARE SPECIFICATIONS</div>
+                            @forelse ($allAttributeNames as $attrName)
                                 <div class="spec-label-row">{{ $attrName }}</div>
-                            @endforeach
+                            @empty
+                                <div class="spec-label-row text-muted fst-italic">No comparison attributes</div>
+                            @endforelse
 
                             <!-- Section 2: Pricing & Stock -->
                             <div class="spec-section-hdr">PRICING &amp; AVAILABILITY</div>
@@ -164,7 +152,7 @@
                                                     class="bi bi-star-fill compare-star-icon"></i> <span
                                                     class="text-muted">({{ $p->quantity > 0 ? 'In Stock' : 'Out of Stock' }})</span>
                                             </div>
-                                            <div class="compare-prod-price">${{ number_format($p->price, 2) }}</div>
+                                            <div class="compare-prod-price">{{ format_price($p->price) }}</div>
                                         </div>
                                         <div class="mt-auto pt-2">
                                             <button type="button"
@@ -191,12 +179,17 @@
                                 <!-- Header Spacer -->
                                 <div class="spec-val-header-spacer"></div>
 
-                                @foreach ($allAttributeNames as $attrName)
+                                @forelse ($allAttributeNames as $attrName)
                                     <div class="row row-cols-3 g-0 spec-val-row">
                                         @foreach ($comparedProducts as $p)
                                             @php
                                                 $attrObj = $p->productAttributes
-                                                    ? $p->productAttributes->firstWhere('name', $attrName)
+                                                    ? $p->productAttributes->first(function ($a) use ($attrName, $compareGroupId) {
+                                                        $sameName = trim((string) $a->name) === $attrName;
+                                                        return $compareGroupId
+                                                            ? ($sameName && (int) $a->attribute_group_id === (int) $compareGroupId)
+                                                            : $sameName;
+                                                    })
                                                     : null;
                                                 $val = $attrObj?->details;
                                             @endphp
@@ -209,7 +202,13 @@
                                             </div>
                                         @endforeach
                                     </div>
-                                @endforeach
+                                @empty
+                                    <div class="row g-0 spec-val-row">
+                                        <div class="col-12 text-center fs-14 text-muted px-3">
+                                            No comparison attributes configured yet.
+                                        </div>
+                                    </div>
+                                @endforelse
 
                                 <!-- Pricing Section Header Spacer -->
                                 <div class="spec-val-header-spacer"></div>
@@ -217,7 +216,7 @@
                                 <div class="row row-cols-3 g-0 spec-val-row">
                                     @foreach ($comparedProducts as $p)
                                         <div class="col text-center fs-14 fw-bold text-dark border-end">
-                                            ${{ number_format($p->price, 2) }}
+                                            {{ format_price($p->price) }}
                                         </div>
                                     @endforeach
                                 </div>
@@ -270,7 +269,7 @@
                                 [
                                     'icon' => 'bi-box-seam',
                                     'title' => 'FREE SHIPPING',
-                                    'description' => 'On all orders over $150.',
+                                    'description' => 'On all orders over ' . format_price(150, 0) . '.',
                                 ],
                                 [
                                     'icon' => 'bi-arrow-repeat',

@@ -50,7 +50,7 @@
                                         <div class="d-flex justify-content-between align-items-center fs-13">
                                             <span class="text-muted">Qty: {{ $item['quantity'] }}</span>
                                             <span
-                                                class="fw-semibold text-dark">${{ number_format($item['price'] * $item['quantity'], 2) }}</span>
+                                                class="fw-semibold text-dark">{{ format_price($item['price'] * $item['quantity']) }}</span>
                                         </div>
                                         @if (!empty($item['free_delivery']))
                                             <div class="mt-1">
@@ -78,19 +78,19 @@
                         <!-- Totals Breakdown -->
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-15">
                             <span class="text-muted">Subtotal</span>
-                            <span class="fw-medium text-dark">$<span
+                            <span class="fw-medium text-dark">{{ currency_symbol() }}<span
                                     class="checkout-subtotal-val">{{ number_format($subtotal, 2) }}</span></span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-15">
                             <span class="text-muted">Shipping</span>
                             <span
                                 class="fw-semibold {{ !empty($isCartFreeDelivery) ? 'text-success' : 'text-dark' }}"><span
-                                    class="checkout-shipping-val">{{ !empty($isCartFreeDelivery) ? 'Free' : ($defaultShippingCost > 0 ? '$' . number_format($defaultShippingCost, 2) : 'Free') }}</span></span>
+                                    class="checkout-shipping-val">{{ !empty($isCartFreeDelivery) ? 'Free' : ($defaultShippingCost > 0 ? format_price($defaultShippingCost) : 'Free') }}</span></span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-15 checkout-discount-row"
                             style="display: {{ $discount > 0 ? 'flex' : 'none' }} !important;">
                             <span class="text-muted">Discount</span>
-                            <span class="fw-semibold text-danger">-$<span
+                            <span class="fw-semibold text-danger">-{{ currency_symbol() }}<span
                                     class="checkout-discount-val">{{ number_format($discount, 2) }}</span></span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-15">
@@ -103,7 +103,7 @@
                         <!-- Final Total -->
                         <div class="d-flex justify-content-between align-items-center fs-16 mb-4">
                             <span class="fw-medium text-dark">Total</span>
-                            <span class="fs-18 fw-bold text-dark">$<span
+                            <span class="fs-18 fw-bold text-dark">{{ currency_symbol() }}<span
                                     class="checkout-total-val">{{ number_format($subtotal - $discount, 2) }}</span></span>
                         </div>
 
@@ -157,7 +157,7 @@
                                                 <span class="fw-bold fs-14"
                                                     style="color: var(--color-primary);">{{ strtoupper(session('applied_coupon')->code) }}</span>
                                                 <p class="mb-0 fs-12 text-muted">Coupon applied — saving
-                                                    ${{ number_format($discount, 2) }}</p>
+                                                    {{ format_price($discount) }}</p>
                                             </div>
                                         </div>
                                         <button type="button" id="btnRemoveCoupon"
@@ -487,7 +487,7 @@
                                     </span>
                                     <span class="fs-15 fw-semibold text-dark shipping-cost-label"
                                         data-code="{{ $method->code }}">
-                                        {{ $method->cost > 0 ? '$' . number_format($method->cost, 2) : 'Free' }}
+                                        {{ $method->cost > 0 ? format_price($method->cost) : 'Free' }}
                                     </span>
                                 </label>
                             @endforeach
@@ -608,7 +608,7 @@
                         <div class="text-center text-lg-start mb-5">
                             <button type="submit"
                                 class="btn btn-primary p-3 px-5 rounded-2 fw-semibold w-100 fs-16 text-white border-0">
-                                Complete Purchase — $<span
+                                Complete Purchase — {{ currency_symbol() }}<span
                                     class="checkout-total-btn-val">{{ number_format($subtotal, 2) }}</span> <i
                                     class="bi bi-arrow-right ms-2"></i>
                             </button>

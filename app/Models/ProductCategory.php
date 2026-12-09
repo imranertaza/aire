@@ -48,7 +48,7 @@ class ProductCategory extends Model
         Cache::forget('catalog_category_pairs_v1');
         Cache::forget('filter_active_categories');
         Cache::forget('filter_steps_data_v9');
-        Cache::forget('filter_steps_data_v10');
+        Cache::forget(\App\Services\Product\ProductFilterService::STEPS_CACHE_KEY);
         Cache::forget('catalog_category_slug_v4_products');
         Cache::forget('layout_main_header_menu_v1');
         Cache::forget('layout_main_header_menu_v2');

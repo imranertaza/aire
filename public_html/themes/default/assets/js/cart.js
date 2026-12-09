@@ -181,7 +181,7 @@ $(document).ready(function () {
                         $('.cart-count-badge').hide();
                     }
                     // Update items total
-                    $(`#subtotal-${productId}`).text('$' + response.item_subtotal);
+                    $(`#subtotal-${productId}`).text((window.CURRENCY_SYMBOL || '') + response.item_subtotal);
                     updateTotals(response.subtotal);
                 }
             }
@@ -189,7 +189,7 @@ $(document).ready(function () {
     }
 
     function updateTotals(subtotalFormatted) {
-        $('.subtotal-summary').text('$' + subtotalFormatted);
+        $('.subtotal-summary').text((window.CURRENCY_SYMBOL || '') + subtotalFormatted);
 
         let subtotalVal = parseFloat(subtotalFormatted.replace(/,/g, '')) || 0;
         let discountVal = 0;
@@ -200,6 +200,6 @@ $(document).ready(function () {
         }
 
         let finalTotal = Math.max(0, subtotalVal - discountVal);
-        $('.total-summary').text('$' + finalTotal.toFixed(2));
+        $('.total-summary').text(window.formatPrice ? window.formatPrice(finalTotal) : ((window.CURRENCY_SYMBOL || '') + finalTotal.toFixed(2)));
     }
 });

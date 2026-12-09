@@ -81,7 +81,7 @@
                                     <Vue3Dropzone v-model="item.dropzoneFile" v-model:previews="item.previews"
                                         mode="edit" :allowSelectOnPreview="true" :maxFiles="1" />
                                     <div class="mt-1 small text-muted">
-                                        Recommended: <strong>856 × 385px</strong> or <strong>1200 × 540px</strong> (Wide Landscape ~2.2:1)
+                                        Recommended: <strong>1712 × 700px</strong> (2x Retina) or <strong>856 × 350px</strong> (Wide Landscape 2.45:1, zero crop; balanced alt: <strong>1200 × 540px</strong>). Keep subject centered.
                                     </div>
                                 </div>
                             </div>
@@ -95,7 +95,7 @@
             </div>
 
             <div class="card-footer d-flex justify-content-between align-items-center">
-                <span class="text-muted small">Items automatically alternate image and text alignment on the homepage.</span>
+                <span class="text-muted small">Desktop rows alternate the image side, and the text aligns to that same side. On mobile, text is left-aligned above the image.</span>
                 <div>
                     <router-link :to="{ name: 'Section' }" class="btn btn-secondary mr-2">
                         Cancel

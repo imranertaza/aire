@@ -33,12 +33,12 @@
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-14">
                             <span class="text-secondary">Subtotal (<span id="cart-item-count">{{ $itemCount }}</span>
                                 items)</span>
-                            <span class="fw-bold text-dark subtotal-summary">${{ number_format($subtotal, 2) }}</span>
+                            <span class="fw-bold text-dark subtotal-summary">{{ format_price($subtotal) }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 fs-14 cart-discount-row"
                             style="{{ $discount > 0 ? '' : 'display: none !important;' }}">
                             <span class="text-secondary">Discount</span>
-                            <span class="fw-bold text-danger cart-discount-val">-${{ number_format($discount, 2) }}</span>
+                            <span class="fw-bold text-danger cart-discount-val">-{{ format_price($discount) }}</span>
                         </div>
                         {{-- @php
                             $isCartFree = collect($cart)->contains(fn($i) => !empty($i['free_delivery']));
@@ -63,7 +63,7 @@
                                             <div>
                                                 <span class="fw-bold fs-14"
                                                     style="color: var(--color-primary);">{{ strtoupper(session('applied_coupon')->code) }}</span>
-                                                <p class="mb-0 fs-12 text-muted">Coupon applied — saving $<span
+                                                <p class="mb-0 fs-12 text-muted">Coupon applied — saving {{ currency_symbol() }}<span
                                                         class="coupon-saved-val">{{ number_format($discount, 2) }}</span>
                                                 </p>
                                             </div>
@@ -99,7 +99,7 @@
 
                         <div class="d-flex justify-content-between align-items-center pt-3 border-top mb-4">
                             <span class="fw-bold fs-16">Estimated Total</span>
-                            <span class="fw-bolder fs-24 total-summary">${{ number_format($finalTotal, 2) }}</span>
+                            <span class="fw-bolder fs-24 total-summary">{{ format_price($finalTotal) }}</span>
                         </div>
 
                         <!-- Action Buttons -->
@@ -171,7 +171,7 @@
                                                         <strong>{{ $opt['name'] }}:</strong> {{ $opt['value'] }}
                                                         @if (!empty($opt['price']) && (float) $opt['price'] > 0)
                                                             <span
-                                                                class="text-primary fw-semibold">({{ ($opt['price_prefix'] ?? '+') . '$' . number_format($opt['price'], 2) }})</span>
+                                                                class="text-primary fw-semibold">({{ ($opt['price_prefix'] ?? '+') . format_price($opt['price']) }})</span>
                                                         @endif
                                                     </span>
                                                 @endforeach
@@ -180,9 +180,9 @@
                                         <div class="cart-product-price d-flex align-items-center flex-wrap gap-1">
                                             @if (isset($item['original_price']) && $item['original_price'] > $item['price'])
                                                 <span
-                                                    class="text-muted text-decoration-line-through me-1 small">${{ number_format($item['original_price'], 2) }}</span>
+                                                    class="text-muted text-decoration-line-through me-1 small">{{ format_price($item['original_price']) }}</span>
                                             @endif
-                                            <span>${{ number_format($item['price'], 2) }}</span>
+                                            <span>{{ format_price($item['price']) }}</span>
                                             @if (!empty($item['free_delivery']))
                                                 <span
                                                     class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 ms-1 fw-semibold"
@@ -220,7 +220,7 @@
                                     class="cart-col-subtotal w-100 mt-3 mt-lg-0 text-lg-end d-flex justify-content-between justify-content-lg-end align-items-center">
                                     <span class="d-lg-none fw-bold fs-14 text-muted">Total:</span>
                                     <span class="total-price-text fw-bold text-dark fs-16"
-                                        id="subtotal-{{ $id }}">${{ number_format($item['price'] * $item['quantity'], 2) }}</span>
+                                        id="subtotal-{{ $id }}">{{ format_price($item['price'] * $item['quantity']) }}</span>
                                 </div>
                             </div>
                         @empty
@@ -294,7 +294,7 @@
                                 </div>
                                 <span class="fw-extrabold text-dark fs-12 text-uppercase tracking-wider mb-1">FREE
                                     SHIPPING</span>
-                                <p class="text-muted fs-12 mb-0 lh-sm">On all orders over $150.</p>
+                                <p class="text-muted fs-12 mb-0 lh-sm">On all orders over {{ format_price(150, 0) }}.</p>
                             </div>
                             <div class="col-6 col-md-3 trust-item text-center">
                                 <div class="trust-item-icon mb-2 text-secondary fs-2"><i class="bi bi-arrow-repeat"></i>

@@ -126,7 +126,7 @@
                             </div>
                             <a href="{{ route('products.detail', $middleFeaturedProduct->slug ?: $middleFeaturedProduct->id) }}"
                                 class="amazon-banner__button">EXPLORE PRODUCT —
-                                ${{ number_format($middleFeaturedProduct->price, 2) }}</a>
+                                {{ format_price($middleFeaturedProduct->price) }}</a>
                         </div>
                     </section>
                 @endif
@@ -258,7 +258,7 @@
                         <div class="mt-2">
                             <a href="{{ route('products.detail', $bottomFeaturedProduct->slug ?: $bottomFeaturedProduct->id) }}"
                                 class="living-hero__button">Buy Now —
-                                ${{ number_format($bottomFeaturedProduct->price, 2) }}</a>
+                                {{ format_price($bottomFeaturedProduct->price) }}</a>
                         </div>
                     </section>
                 @endif
@@ -275,6 +275,17 @@
             @endif
         </div>
     </main>
+
+    <!-- Bottom Breadcrumb before Footer -->
+    <div class="container main-container border-top py-3">
+        <nav class="breadcrumb-nav mb-0" aria-label="breadcrumb">
+            <a href="{{ route('home') }}" class="breadcrumb-nav__link">Home</a>
+            <span class="breadcrumb-nav__separator">&gt;</span>
+            <a href="{{ route('categories') }}" class="breadcrumb-nav__link">Products</a>
+            <span class="breadcrumb-nav__separator">&gt;</span>
+            <span class="breadcrumb-nav__current">{{ $currentCategory->category_name ?? 'All Solutions' }}</span>
+        </nav>
+    </div>
 @endsection
 
 @push('scripts')

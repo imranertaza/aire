@@ -20,13 +20,13 @@
     </div>
 
     <!-- Accent: Icon -->
-    <div v-else-if="s.accentType === 'icon' && s.icon" class="mb-3">
+    <div v-else-if="s.accentType === 'icon' || (!s.accentType && s.icon)" class="mb-3">
       <div
         class="card-accent-icon-wrap rounded-circle d-inline-flex align-items-center justify-content-center"
         :class="isDarkOrGlass ? 'bg-white text-dark' : 'bg-primary text-white'"
         style="width: 44px; height: 44px; font-size: 1.15rem;"
       >
-        <i :class="s.icon"></i>
+        <i :class="s.icon || 'fas fa-shield-alt'"></i>
       </div>
     </div>
 

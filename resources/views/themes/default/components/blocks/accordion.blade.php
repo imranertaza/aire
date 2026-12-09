@@ -89,12 +89,33 @@
         content: '−';
         color: #0095DA;
     }
+    .builder-accordion-scrollable {
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 6px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+    .builder-accordion-scrollable::-webkit-scrollbar {
+        width: 5px;
+    }
+    .builder-accordion-scrollable::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .builder-accordion-scrollable::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .builder-accordion-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
 </style>
 @endonce
 
 <div {!! $customIdAttr !!} class="builder-block-accordion builder-accordion {{ $style === 'separated' ? 'builder-accordion-separated' : '' }} {{ $iconType === 'plus_minus' ? 'builder-accordion-plus-minus' : '' }} {{ $hideClassStr }} {{ $customClass }}" {!! $styleAttr !!}>
     @if (!empty($items))
-        <div class="{{ $accordionClass }}" id="{{ $accordionId }}">
+        @php $isScrollable = count($items) > 5; @endphp
+        <div class="{{ $accordionClass }} {{ $isScrollable ? 'builder-accordion-scrollable' : '' }}" id="{{ $accordionId }}" @if ($isScrollable) data-lenis-prevent @endif>
             @foreach ($items as $idx => $item)
                 @php
                     $itemId = $cleanId . '_item_' . $idx;

@@ -52,6 +52,7 @@
     }
 
     $settings = array_merge(\App\Models\Setting::allCached() ?? [], $settings ?? []);
+    $contactContent = getSection('contact_page', []);
 @endphp
 
 @include('themes.default.partials.page_schema', [
@@ -315,16 +316,12 @@
                             <i class="bi bi-house-door me-1"></i> Home
                         </a>
                     </li>
-                    @if (!empty($page->breadcrumb))
+                    @if (!empty($page->breadcrumb) && $page->breadcrumb !== $page->page_title)
                         <li class="breadcrumb-item">
                             <span class="text-muted">{{ $page->breadcrumb }}</span>
                         </li>
-                    @else
-                        <li class="breadcrumb-item">
-                            <span class="text-muted">Contact</span>
-                        </li>
                     @endif
-                    <li class="breadcrumb-item active" aria-current="page">{{ $page->page_title }}</li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ $page->page_title ?? $page->breadcrumb ?? 'Contact Us' }}</li>
                 </ol>
             </nav>
 
@@ -437,13 +434,12 @@
                         <div class="legal-support-icon">
                             <i class="bi bi-headset"></i>
                         </div>
-                        <h5>Need help?</h5>
-                        <p>Have questions regarding our air purification devices, installation, or warranty claims? Our
-                            compliance team is here to assist.</p>
+                        <h5>{{ $contactContent['help_title'] ?? 'Need help?' }}</h5>
+                        <p>{{ $contactContent['help_description'] ?? 'Have questions regarding our air purification devices, installation, or warranty claims? Our compliance team is here to assist.' }}</p>
                         <a href="{{ route('contact') }}"
                             class="btn btn-light w-100 rounded-pill fw-bold text-dark fs-13 py-2 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
                             <i class="bi bi-envelope"></i>
-                            <span>Contact Us</span>
+                            <span>{{ $contactContent['help_button'] ?? 'Contact Us' }}</span>
                         </a>
                     </div>
 
@@ -457,9 +453,8 @@
 
                 <!-- 1. Send Us a Message Card -->
                 <div class="contact-form-card mb-4">
-                    <h2 class="contact-form-title mb-1">Send Us a Message</h2>
-                    <p class="text-muted fs-14 mb-4">Fill out the inquiry form below and our air specialists will reply
-                        within 24 hours.</p>
+                    <h2 class="contact-form-title mb-1">{{ $contactContent['form_title'] ?? 'Send Us a Message' }}</h2>
+                    <p class="text-muted fs-14 mb-4">{{ $contactContent['form_description'] ?? 'Fill out the inquiry form below and our air specialists will reply within 24 hours.' }}</p>
 
                     @if (session('success'))
                         <div class="alert alert-success alert-dismissible fade show rounded-3 p-3 mb-4" role="alert">
@@ -490,7 +485,7 @@
                             <!-- Full Name -->
                             <div class="col-md-6">
                                 <div class="contact-field-group mb-0">
-                                    <label for="name" class="contact-field-label">Full Name <span
+                                    <label for="name" class="contact-field-label">{{ $contactContent['name_label'] ?? 'Full Name' }} <span
                                             class="text-danger">*</span></label>
                                     <div class="contact-input-wrap">
                                         <input type="text"
@@ -508,7 +503,7 @@
                             <!-- Email Address -->
                             <div class="col-md-6">
                                 <div class="contact-field-group mb-0">
-                                    <label for="email" class="contact-field-label">Email Address <span
+                                    <label for="email" class="contact-field-label">{{ $contactContent['email_field_label'] ?? 'Email Address' }} <span
                                             class="text-danger">*</span></label>
                                     <div class="contact-input-wrap">
                                         <input type="email"
@@ -526,7 +521,7 @@
                             <!-- Phone Number -->
                             <div class="col-md-6">
                                 <div class="contact-field-group mb-0">
-                                    <label for="phone" class="contact-field-label">Phone Number</label>
+                                    <label for="phone" class="contact-field-label">{{ $contactContent['phone_field_label'] ?? 'Phone Number' }}</label>
                                     <div class="contact-input-wrap">
                                         <input type="tel"
                                             class="contact-form-control @error('phone') is-invalid @enderror"
@@ -543,7 +538,7 @@
                             <!-- Subject -->
                             <div class="col-md-6">
                                 <div class="contact-field-group mb-0">
-                                    <label for="subject" class="contact-field-label">Subject</label>
+                                    <label for="subject" class="contact-field-label">{{ $contactContent['subject_label'] ?? 'Subject' }}</label>
                                     <div class="contact-input-wrap">
                                         <input type="text"
                                             class="contact-form-control @error('subject') is-invalid @enderror"
@@ -560,7 +555,7 @@
                             <!-- Your Message -->
                             <div class="col-12">
                                 <div class="contact-field-group mb-0">
-                                    <label for="message" class="contact-field-label">Your Message <span
+                                    <label for="message" class="contact-field-label">{{ $contactContent['message_label'] ?? 'Your Message' }} <span
                                             class="text-danger">*</span></label>
                                     <div class="contact-input-wrap">
                                         <textarea class="contact-form-control @error('message') is-invalid @enderror" id="message" name="message"
@@ -583,7 +578,7 @@
                                 <button type="submit" id="btnContactSubmit"
                                     class="contact-submit-btn w-100 py-3 rounded-pill fs-15 fw-bold">
                                     <i class="bi bi-send-fill me-2"></i>
-                                    <span>Send Message</span>
+                                    <span>{{ $contactContent['submit_label'] ?? 'Send Message' }}</span>
                                 </button>
                             </div>
 
@@ -598,13 +593,11 @@
                         class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-4 border-bottom border-white border-opacity-15 mb-4">
                         <div class="d-flex align-items-center gap-2">
                             <span class="contact-badge-pill">
-                                <i class="bi bi-geo-alt-fill"></i> GET IN TOUCH
+                                <i class="bi bi-geo-alt-fill"></i> {{ $contactContent['badge'] ?? 'GET IN TOUCH' }}
                             </span>
-                            <span class="fs-18 fw-bold text-white ms-2">Direct Channels</span>
+                        <span class="fs-18 fw-bold text-white ms-2">{{ $contactContent['direct_title'] ?? 'Direct Channels' }}</span>
                         </div>
-                        <div class="text-white-50 fs-13">
-                            Reach our global headquarters or regional support desks directly.
-                        </div>
+                        <div class="text-white-50 fs-13">{{ $contactContent['direct_description'] ?? 'Reach our global headquarters or regional support desks directly.' }}</div>
                     </div>
 
                     <!-- 2x2 Grid Information -->
@@ -616,7 +609,7 @@
                                     <i class="bi bi-geo-alt-fill"></i>
                                 </div>
                                 <div>
-                                    <span class="contact-item-label">GLOBAL HEADQUARTERS</span>
+                                    <span class="contact-item-label">{{ $contactContent['address_label'] ?? 'GLOBAL HEADQUARTERS' }}</span>
                                     <div class="contact-item-val fs-13 text-white">
                                         {{ $settings['address'] ?? 'Innovation Drive, Suite 100 Silicon Valley, CA 94025' }}
                                     </div>
@@ -631,7 +624,7 @@
                                     <i class="bi bi-telephone-fill"></i>
                                 </div>
                                 <div>
-                                    <span class="contact-item-label">TELEPHONE SUPPORT</span>
+                                    <span class="contact-item-label">{{ $contactContent['phone_label'] ?? 'TELEPHONE SUPPORT' }}</span>
                                     <a href="tel:{{ $settings['phone'] ?? '+88080000000' }}"
                                         class="contact-item-val fs-14 text-white">
                                         {{ $settings['phone'] ?? '+880 80000000' }}
@@ -647,7 +640,7 @@
                                     <i class="bi bi-envelope-fill"></i>
                                 </div>
                                 <div>
-                                    <span class="contact-item-label">EMAIL INQUIRIES</span>
+                                    <span class="contact-item-label">{{ $contactContent['email_label'] ?? 'EMAIL INQUIRIES' }}</span>
                                     <a href="mailto:{{ $settings['email'] ?? 'info@aireindustries.com' }}"
                                         class="contact-item-val fs-14 text-white">
                                         {{ $settings['email'] ?? 'info@aireindustries.com' }}
@@ -663,9 +656,9 @@
                                     <i class="bi bi-clock-history"></i>
                                 </div>
                                 <div>
-                                    <span class="contact-item-label">OPERATING HOURS</span>
+                                    <span class="contact-item-label">{{ $contactContent['hours_label'] ?? 'OPERATING HOURS' }}</span>
                                     <div class="contact-item-val fs-13 text-white">
-                                        Mon &ndash; Sat: 9:00 AM &ndash; 7:00 PM (GMT+6)
+                                        {{ $contactContent['operating_hours'] ?? 'Mon – Sat: 9:00 AM – 7:00 PM (GMT+6)' }}
                                     </div>
                                 </div>
                             </div>
@@ -676,7 +669,7 @@
                     <div
                         class="pt-3 border-top border-white border-opacity-15 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
                         <span class="text-white-50 fs-11 text-uppercase fw-bold" style="letter-spacing: 0.8px;">
-                            FOLLOW OUR COMMUNITY
+                            {{ $contactContent['social_label'] ?? 'FOLLOW OUR COMMUNITY' }}
                         </span>
                         <div class="d-flex gap-2">
                             <a href="{{ $settings['fb_url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
@@ -701,26 +694,12 @@
 
                 <!-- 3. Two Topic Cards (Commercial IAQ & Warranty Service side by side) -->
                 <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <div class="contact-topic-box">
-                            <div class="contact-topic-icon">
-                                <i class="bi bi-building-gear"></i>
-                            </div>
-                            <h4 class="fs-16 fw-bold text-dark mb-2">Commercial IAQ</h4>
-                            <p class="fs-13 text-muted mb-0">Custom facility audits and certified cleanroom airflow
-                                engineering for industrial spaces.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="contact-topic-box">
-                            <div class="contact-topic-icon">
-                                <i class="bi bi-shield-check"></i>
-                            </div>
-                            <h4 class="fs-16 fw-bold text-dark mb-2">Warranty &amp; Service</h4>
-                            <p class="fs-13 text-muted mb-0">Original replacement filters, sensor calibrations, and
-                                registered hardware warranty claims.</p>
-                        </div>
-                    </div>
+                    @foreach (($contactContent['topics'] ?? [
+                        ['icon' => 'bi-building-gear', 'title' => 'Commercial IAQ', 'description' => 'Custom facility audits and certified cleanroom airflow engineering for industrial spaces.'],
+                        ['icon' => 'bi-shield-check', 'title' => 'Warranty & Service', 'description' => 'Original replacement filters, sensor calibrations, and registered hardware warranty claims.'],
+                    ]) as $topic)
+                        <div class="col-md-6"><div class="contact-topic-box"><div class="contact-topic-icon"><i class="bi {{ $topic['icon'] ?? 'bi-chat-square-text' }}"></i></div><h4 class="fs-16 fw-bold text-dark mb-2">{{ $topic['title'] ?? '' }}</h4><p class="fs-13 text-muted mb-0">{{ $topic['description'] ?? '' }}</p></div></div>
+                    @endforeach
                 </div>
 
                 <!-- 4. Footer Bar: Share Policy & ISO Compliance Badge -->
@@ -728,15 +707,16 @@
                     @include('themes.default.partials.share_buttons', [
                         'shareUrl' => $canonicalUrl,
                         'shareTitle' => $page->page_title,
-                        'shareLabel' => 'Share Policy:',
+                        'shareLabel' => $contactContent['share_label'] ?? 'Share Policy:',
                     ])
 
                     <div class="text-muted fs-13 d-flex align-items-center gap-1">
                         <i class="bi bi-shield-check text-primary"></i>
-                        <span>ISO 9001 &amp; GDPR Compliant Documentation</span>
+                        <span>{{ $contactContent['compliance_text'] ?? 'ISO 9001 & GDPR Compliant Documentation' }}</span>
                     </div>
                 </div>
 
+                @renderPageSlot('contact', 'after:contact_form')
             </div>
 
         </div>

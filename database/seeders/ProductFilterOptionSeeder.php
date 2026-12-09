@@ -78,7 +78,7 @@ class ProductFilterOptionSeeder extends Seeder
             }
 
             foreach ($filterOptions as $fOpt) {
-                // Steps 8, 9, 10 are interactive results/spec/summary review steps, not product filters
+                // Steps 8+ are dynamic UI result/review/summary views, not product filter attributes
                 if ($fOpt->guided_step_number && $fOpt->guided_step_number >= 8) {
                     continue;
                 }
@@ -276,6 +276,8 @@ class ProductFilterOptionSeeder extends Seeder
                 []
             );
         }
+
+        Product::clearProductCache();
 
         if ($this->command) {
             $this->command->info('Successfully seeded ' . count($inserts) . ' product filter options and linked ' . count($categoryLinks) . ' industry categories across ' . $products->count() . ' products!');

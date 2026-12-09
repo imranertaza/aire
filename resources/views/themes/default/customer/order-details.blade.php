@@ -63,9 +63,9 @@
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td class="fw-medium">${{ number_format($item->price, 2) }}</td>
+                                                <td class="fw-medium">{{ format_price($item->price) }}</td>
                                                 <td class="fw-bold">{{ $item->quantity }}</td>
-                                                <td class="fw-bold text-end">${{ number_format($item->final_price ?? ($item->total_price ?? ($item->price * $item->quantity)), 2) }}</td>
+                                                <td class="fw-bold text-end">{{ format_price($item->final_price ?? ($item->total_price ?? ($item->price * $item->quantity))) }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -90,21 +90,21 @@
                             <h5 class="fw-bold text-dark mb-3 fs-16 border-bottom pb-3">Payment Breakdown</h5>
                             <div class="d-flex justify-content-between py-2 border-bottom fs-14 text-secondary">
                                 <span>Subtotal</span>
-                                <span class="fw-semibold text-dark">${{ number_format($order->subtotal ?? $order->total, 2) }}</span>
+                                <span class="fw-semibold text-dark">{{ format_price($order->subtotal ?? $order->total) }}</span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom fs-14 text-secondary">
                                 <span>Shipping Cost</span>
-                                <span class="fw-semibold text-dark">${{ number_format($order->shipping_charge ?? 0, 2) }}</span>
+                                <span class="fw-semibold text-dark">{{ format_price($order->shipping_charge ?? 0) }}</span>
                             </div>
                             @if(($order->discount ?? 0) > 0)
                                 <div class="d-flex justify-content-between py-2 border-bottom fs-14 text-danger">
                                     <span>Discount</span>
-                                    <span class="fw-semibold">-${{ number_format($order->discount, 2) }}</span>
+                                    <span class="fw-semibold">-{{ format_price($order->discount) }}</span>
                                 </div>
                             @endif
                             <div class="d-flex justify-content-between pt-3 fs-16 font-extrabold text-dark">
                                 <span>Total Paid</span>
-                                <span class="text-primary">${{ number_format($order->final_amount, 2) }}</span>
+                                <span class="text-primary">{{ format_price($order->final_amount) }}</span>
                             </div>
                         </div>
 

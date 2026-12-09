@@ -80,6 +80,7 @@
         <div class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Visual Style</label>
           <select v-model="settings.style" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="separated">Separated Cards (Modern Floating)</option>
             <option value="bordered">Bordered Box (Classic Panel)</option>
             <option value="flush">Flush Minimal (Borderless)</option>
@@ -89,6 +90,7 @@
         <div class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Indicator Icon</label>
           <select v-model="settings.icon_type" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="chevron">Chevron Arrow</option>
             <option value="plus_minus">Plus / Minus (+ / −)</option>
           </select>

@@ -33,7 +33,7 @@
     <main class=" product-filter-page__main">
         @renderPageSlot('home', 'before:slider_section')
         <!-- Hero Slider Section matching Home.png -->
-        <div class="container-fluid">
+        <div class="">
             <section class="home-hero-section">
                 <div class="swiper home-hero-swiper">
                     <div class="swiper-wrapper">
@@ -141,9 +141,10 @@
             $benefitsRawImage = $benefitsSection['image'] ?? 'themes/default/assets/img/benifits-bg.png';
             $benefitsBannerImage = getImageCacheUrl($benefitsRawImage, 1200, 400, 'webp');
             $benefitsSrcset = getImageSrcset($benefitsRawImage, [600, 1200], 0.333, 'webp');
+            $enableBenefitsBannerEffects = 0; // 1 = show parallax & overlay, 0 = hide both
         @endphp
 
-        <section class="container main-container home-benefits-section py-4 my-3">
+        <section class="{{ section_container_class($benefitsSection) }} home-benefits-section py-4 my-3">
             <div class="">
                 <!-- Header matching Home.png -->
                 <div class="home-benefits__header">
@@ -154,14 +155,25 @@
 
                 <!-- Visual Banner Box with 6 Benefit Cards -->
                 <div class="home-benefits__banner">
-                    <!-- Parallax Background Image (Dynamic) -->
-                    <div class="home-benefits__banner-bg">
-                        <img src="{{ $benefitsBannerImage }}"
-                            @if ($benefitsSrcset) srcset="{{ $benefitsSrcset }}" sizes="(max-width: 768px) 100vw, 1200px" @endif
-                            alt="{{ $benefitTitle }}" class="home-benefits__bg-img" width="1200" height="400"
-                            loading="lazy" decoding="async">
-                    </div>
-                    <div class="home-benefits__overlay"></div>
+                    @if ($enableBenefitsBannerEffects == 1)
+                        <!-- Parallax Background Image (Dynamic) -->
+                        <div class="home-benefits__banner-bg">
+                            <img src="{{ $benefitsBannerImage }}"
+                                @if ($benefitsSrcset) srcset="{{ $benefitsSrcset }}" sizes="(max-width: 768px) 100vw, 1200px" @endif
+                                alt="{{ $benefitTitle }}" class="home-benefits__bg-img" width="1200" height="400"
+                                loading="lazy" decoding="async">
+                        </div>
+                        <div class="home-benefits__overlay"></div>
+                    @else
+                        <!-- Static Background Image (No Parallax / No Overlay) -->
+                        <div
+                            style="position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;">
+                            <img src="{{ $benefitsBannerImage }}"
+                                @if ($benefitsSrcset) srcset="{{ $benefitsSrcset }}" sizes="(max-width: 768px) 100vw, 1200px" @endif
+                                alt="{{ $benefitTitle }}" class="home-benefits__bg-img" width="1200" height="400"
+                                loading="lazy" decoding="async">
+                        </div>
+                    @endif
                     <div class="home-benefits__grid">
                         @foreach ($benefitCards as $card)
                             <div class="home-benefit-card">
@@ -231,7 +243,7 @@
             }
         @endphp
 
-        <section class="container main-container home-best-selling-section py-4 my-3">
+        <section class="{{ section_container_class($bestSellingSection) }} home-best-selling-section py-4 my-3">
             <div class="">
                 <!-- Header matching Home.png -->
                 <div class="home-best-selling__header text-center mb-4">
@@ -289,7 +301,7 @@
                 ];
         @endphp
 
-        <section class="container main-container home-lifestyle-section" id="homeLifestyleSection">
+        <section class="{{ section_container_class($lifestyleSection) }} home-lifestyle-section" id="homeLifestyleSection">
             <div class="">
                 <!-- Section Header -->
                 <div class="home-lifestyle__header">
@@ -301,22 +313,38 @@
                 <!-- Lifestyle Rows -->
                 <div class="home-lifestyle__list">
                     @foreach ($lifestyleItems as $item)
+                        @php
+                            $lifestyleImage = $item['image'] ?? '';
+                            $lifestyleImageUrl = getImageUrl($lifestyleImage, 856, null, ['format' => 'webp']);
+                            $lifestyleImageSrcset = '';
+                            if (
+                                !empty($lifestyleImage) &&
+                                !preg_match('/^https?:\/\//i', $lifestyleImage) &&
+                                !str_ends_with(strtolower($lifestyleImage), '.svg')
+                            ) {
+                                $lifestyleImageSrcset =
+                                    getImageUrl($lifestyleImage, null, null, ['format' => 'webp']) .
+                                    ' 480w, ' .
+                                    getImageUrl($lifestyleImage, null, null, ['format' => 'webp']) .
+                                    ' 856w';
+                            }
+                        @endphp
                         @if ($loop->index % 2 == 0)
                             <!-- Even Row: Text Left, Image Right -->
                             <div class="row align-items-center home-lifestyle__row">
                                 <div class="col-lg-4 col-md-5 home-lifestyle__col-text">
-                                    <div class="home-lifestyle__content">
+                                    <div class="home-lifestyle__content home-lifestyle__content--right">
                                         <h3 class="home-lifestyle__item-title">{{ $item['title'] ?? '' }}</h3>
                                         <p class="home-lifestyle__item-desc">{{ $item['description'] ?? '' }}</p>
                                     </div>
                                 </div>
                                 <div class="col-lg-8 col-md-7 home-lifestyle__col-img">
                                     <div class="home-lifestyle__img-box">
-                                        <img src="{{ getImageCacheUrl($item['image'] ?? '', 856, 385, 'webp') }}"
-                                            srcset="{{ getImageSrcset($item['image'] ?? '', [480, 856], 385 / 856) }}"
+                                        <img src="{{ $lifestyleImageUrl }}"
+                                            @if ($lifestyleImageSrcset) srcset="{{ $lifestyleImageSrcset }}" @endif
                                             sizes="(max-width: 768px) 100vw, 856px"
-                                            alt="{{ $item['title'] ?? 'Lifestyle' }}" width="856" height="385"
-                                            class="home-lifestyle__img" loading="lazy" decoding="async">
+                                            alt="{{ $item['title'] ?? 'Lifestyle' }}" class="home-lifestyle__img"
+                                            loading="lazy" decoding="async">
                                     </div>
                                 </div>
                             </div>
@@ -325,15 +353,15 @@
                             <div class="row align-items-center home-lifestyle__row">
                                 <div class="col-lg-8 col-md-7 order-2 order-md-1 home-lifestyle__col-img">
                                     <div class="home-lifestyle__img-box">
-                                        <img src="{{ getImageCacheUrl($item['image'] ?? '', 856, 385, 'webp') }}"
-                                            srcset="{{ getImageSrcset($item['image'] ?? '', [480, 856], 385 / 856) }}"
+                                        <img src="{{ $lifestyleImageUrl }}"
+                                            @if ($lifestyleImageSrcset) srcset="{{ $lifestyleImageSrcset }}" @endif
                                             sizes="(max-width: 768px) 100vw, 856px"
-                                            alt="{{ $item['title'] ?? 'Lifestyle' }}" width="856" height="385"
-                                            class="home-lifestyle__img" loading="lazy" decoding="async">
+                                            alt="{{ $item['title'] ?? 'Lifestyle' }}" class="home-lifestyle__img"
+                                            loading="lazy" decoding="async">
                                     </div>
                                 </div>
-                                <div class="col-lg-4 col-md-5 order-1 order-md-2 home-lifestyle__col-text ps-md-4 ps-lg-5">
-                                    <div class="home-lifestyle__content">
+                                <div class="col-lg-4 col-md-5 order-1 order-md-2 home-lifestyle__col-text">
+                                    <div class="home-lifestyle__content home-lifestyle__content--left">
                                         <h3 class="home-lifestyle__item-title">{{ $item['title'] ?? '' }}</h3>
                                         <p class="home-lifestyle__item-desc">{{ $item['description'] ?? '' }}</p>
                                     </div>
@@ -393,7 +421,7 @@
             }
         @endphp
 
-        <section class="container main-container home-best-selling-section py-4 my-3">
+        <section class="{{ section_container_class($newArrivalSection) }} home-best-selling-section py-4 my-3">
             <div class="">
                 <!-- Header matching Home.png -->
                 <div class="home-best-selling__header text-center mb-4">
@@ -420,7 +448,7 @@
             $cardsList = $whyChooseSection['cards'] ?? [];
         @endphp
         @if (!empty($whyChooseSection))
-            <section class="container main-container">
+            <section class="{{ section_container_class($whyChooseSection) }}">
                 <section class=" why-choose-stacked-wrapper my-5" id="whyChooseStackedWrapper">
                     <div class="stacked-cards-sticky-pin">
                         <div class="why-choose-stacked__header">
@@ -500,7 +528,7 @@
             }
         @endphp
 
-        <section class="container main-container home-best-selling-section py-4 my-3">
+        <section class="{{ section_container_class($customerFavoritesSection) }} home-best-selling-section py-4 my-3">
             <div class="">
                 <!-- Header matching Home.png -->
                 <div class="home-best-selling__header text-center mb-4">
@@ -538,7 +566,8 @@
                     : getImageUrl('home/home-video.mp4'));
         @endphp
 
-        <section class="container main-container home-video-section mb-4 mb-lg-5" id="homeVideoSection">
+        <section class="{{ section_container_class($videoSection) }} home-video-section mb-4 mb-lg-5"
+            id="homeVideoSection">
             <div class="row">
                 <div class="col-12">
                     <div class="home-video__box is-paused" id="homeVideoBox" role="region"
@@ -602,7 +631,7 @@
         @endphp
 
         @if ($livingHeroEnabled && $livingProduct)
-            <section class="living-hero container main-container" id="living-hero-section">
+            <section class="living-hero {{ section_container_class($livingHeroSection) }}" id="living-hero-section">
                 <div class="living-hero__image-bg" id="living-hero-img-box">
                     <img src="{{ $livingBgImage }}" alt="Modern Living Room" class="living-hero__bg-img" width="1200"
                         height="600" loading="lazy" decoding="async">
@@ -628,7 +657,7 @@
                 <div class="mt-2">
                     <a href="{{ route('products.detail', $livingProduct->slug ?: $livingProduct->id) }}"
                         class="living-hero__button">{{ $livingBtnText }} —
-                        ${{ number_format($livingProduct->price, 2) }}</a>
+                        {{ format_price($livingProduct->price) }}</a>
                 </div>
             </section>
         @endif
@@ -671,7 +700,7 @@
                         ],
                     ];
         @endphp
-        <section id="faq container main-container" class="my-4">
+        <section id="faq" class="{{ section_container_class($faqSection, '') }} my-4">
             <div class="">
                 <div class="text-center mb-5">
                     @if (!empty($faqBadge))
@@ -684,35 +713,35 @@
                     @endif
                 </div>
                 <div class="row">
-                    <div class="col-md-3"></div>
-                    <div class="col-md-9 px-md-0 ">
-                        <div class="accordion custom-accordion" id="faqAccordion">
-                            @foreach ($faqItems as $idx => $item)
-                                @php
-                                    $collapseId = 'faq' . ($idx + 1);
-                                    $isFirst = $loop->first;
-                                @endphp
-                                <div class="accordion-item">
-                                    <h3 class="accordion-header">
-                                        <button class="accordion-button {{ $isFirst ? '' : 'collapsed' }}" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
-                                            aria-expanded="{{ $isFirst ? 'true' : 'false' }}"
-                                            aria-controls="{{ $collapseId }}">
-                                            {{ $item['question'] ?? '' }}
-                                        </button>
-                                    </h3>
-                                    <div id="{{ $collapseId }}"
-                                        class="accordion-collapse collapse {{ $isFirst ? 'show' : '' }}"
-                                        data-bs-parent="#faqAccordion">
-                                        <div class="accordion-body">
-                                            {!! nl2br(e($item['answer'] ?? '')) !!}
+                    <div class="col-md-12 px-md-0 ">
+                        <div data-lenis-prevent @if (count($faqItems) > 5) style="max-height: 320px; overflow-y: auto; padding-right: 8px;" @endif>
+                            <div class="accordion custom-accordion" id="faqAccordion">
+                                @foreach ($faqItems as $idx => $item)
+                                    @php
+                                        $collapseId = 'faq' . ($idx + 1);
+                                        $isFirst = $loop->first;
+                                    @endphp
+                                    <div class="accordion-item">
+                                        <h3 class="accordion-header">
+                                            <button class="accordion-button {{ $isFirst ? '' : 'collapsed' }}" type="button"
+                                                data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}"
+                                                aria-expanded="{{ $isFirst ? 'true' : 'false' }}"
+                                                aria-controls="{{ $collapseId }}">
+                                                {{ $item['question'] ?? '' }}
+                                            </button>
+                                        </h3>
+                                        <div id="{{ $collapseId }}"
+                                            class="accordion-collapse collapse {{ $isFirst ? 'show' : '' }}"
+                                            data-bs-parent="#faqAccordion">
+                                            <div class="accordion-body">
+                                                {!! nl2br(e($item['answer'] ?? '')) !!}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
-                    {{-- <div class="col-md-3"></div> --}}
                 </div>
 
             </div>

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ProductAttributeGroup;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ProductAttributeGroupSeeder extends Seeder
@@ -13,66 +12,33 @@ class ProductAttributeGroupSeeder extends Seeder
      */
     public function run(): void
     {
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         $groups = [
             [
-                'name'       => 'General',
+                'name'       => 'Compare',
+                'sort_order' => 0,
+                'status'     => 1,
+            ],
+            [
+                'name'       => 'General Specifications',
                 'sort_order' => 1,
                 'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
             ],
             [
-                'name'       => 'Technical Specifications',
+                'name'       => 'General',
                 'sort_order' => 2,
                 'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
-            ],
-            [
-                'name'       => 'Features',
-                'sort_order' => 3,
-                'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
-            ],
-            [
-                'name'       => 'Dimensions & Weight',
-                'sort_order' => 4,
-                'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
-            ],
-            [
-                'name'       => 'Display',
-                'sort_order' => 5,
-                'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
-            ],
-            [
-                'name'       => 'Battery & Power',
-                'sort_order' => 6,
-                'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
-            ],
-            [
-                'name'       => 'Connectivity',
-                'sort_order' => 7,
-                'status'     => 1,
-                'createdBy'  => 1,
-                'updatedBy'  => 1,
             ],
         ];
 
-        $adminId = \App\Models\User::value('id') ?: 1;
-
         foreach ($groups as $group) {
-            $group['createdBy'] = $adminId;
-            $group['updatedBy'] = $adminId;
-            ProductAttributeGroup::updateOrCreate(
+            ProductAttributeGroup::firstOrCreate(
                 ['name' => $group['name']],
-                $group
+                array_merge($group, [
+                    'createdBy' => $adminId,
+                    'updatedBy' => $adminId,
+                ])
             );
         }
 

@@ -31,6 +31,8 @@ class Menu extends Model
         Cache::forget('layout_footer_menus_v1');
         Cache::forget('layout_footer_legal_menu_v1');
         Cache::forget('layout_legal_pages_menu_v1');
+        Cache::forget('layout_contact_pages_menu_v1');
+        Cache::forget('default_contact_menu_v1');
 
         try {
             foreach (self::pluck('id') as $menuId) {

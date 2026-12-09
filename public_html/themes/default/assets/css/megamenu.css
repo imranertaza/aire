@@ -13,10 +13,10 @@
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-                visibility 0.22s;
+    transform: translateY(-16px);
+    transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.28s;
     padding-top: 8px;
     padding-bottom: 24px;
 }
@@ -512,6 +512,7 @@ body.quickview-header-open .site-header {
     z-index: 1060 !important;
 }
 
+html.quickview-modal-open,
 body.quickview-modal-open {
     overflow: hidden !important;
 }
@@ -587,6 +588,60 @@ body.quickview-modal-open .mobile-bottom-dock {
 /* Hide the hover bridge since category quickview is a true modal */
 .category-showcase-quickview-overlay::before {
     display: none !important;
+}
+
+/* Backdrop when opened from Sidebar Quick View: transparent, no blur (click outside still closes) */
+.quickview-backdrop.is-sidebar-mode {
+    top: var(--qv-backdrop-top, 0px) !important;
+    left: var(--qv-backdrop-left, 0px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.quickview-sidebar-open .site-header {
+    z-index: 1060 !important;
+}
+
+/* Sidebar-Triggered Quick View: Megamenu-style Flyout beside Left Sidebar */
+.category-showcase-quickview-overlay.sidebar-megamenu-overlay {
+    position: fixed !important;
+    top: var(--qv-sidebar-top, 80px) !important;
+    left: var(--qv-sidebar-left, 300px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--qv-sidebar-width, 720px) !important;
+    height: auto !important;
+    max-width: calc(100vw - 40px) !important;
+    padding: 0 !important;
+    display: block !important;
+    align-items: unset !important;
+    justify-content: unset !important;
+    overflow: visible !important;
+    z-index: 1065 !important;
+}
+
+.category-showcase-quickview-overlay.sidebar-megamenu-overlay .air-purifiers-quickview-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 24px 18px 24px !important;
+    max-height: calc((100vh / var(--qv-zoom, 1)) - var(--qv-sidebar-top, 80px) - 16px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(-28px);
+    transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.category-showcase-quickview-overlay.sidebar-megamenu-overlay.is-active .air-purifiers-quickview-card {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
 }
 
 /* Category Trigger Heading */

@@ -29,17 +29,97 @@
     $customId = $s['custom_id'] ?? ($block['customId'] ?? '');
     $customIdAttr = !empty($customId) ? 'id="' . e($customId) . '"' : '';
 
-    // Query active parent/top categories
-    $query = \App\Models\ProductCategory::where('status', 1)
-        ->whereNull('parent_id')
-        ->withCount(['products' => function($q) {
-            $q->where('status', 1);
-        }])
-        ->orderBy('sort_order', 'asc')
-        ->orderBy('id', 'asc');
+    $source = $s['source'] ?? 'auto';
+    $selectedIds = array_values(array_filter(array_map('intval', (array) ($s['category_ids'] ?? []))));
+    if (!isset($s['source']) && !empty($selectedIds)) {
+        $source = 'selected';
+    }
 
-    $categories = $query->take($limit)->get();
+    // Query categories: either specific selected IDs (preserving selection order) or active top-level categories
+    if ($source === 'selected') {
+        if (!empty($selectedIds)) {
+            $categories = \App\Models\ProductCategory::where('status', 1)
+                ->whereIn('id', $selectedIds)
+                ->withCount(['products' => function ($q) {
+                    $q->where('status', 1);
+                }])
+                ->get()
+                ->sortBy(function ($cat) use ($selectedIds) {
+                    $idx = array_search((int) $cat->id, $selectedIds, true);
+                    return $idx === false ? PHP_INT_MAX : $idx;
+                })
+                ->values();
+        } else {
+            $categories = collect();
+        }
+    } else {
+        $categories = \App\Models\ProductCategory::where('status', 1)
+            ->whereNull('parent_id')
+            ->withCount(['products' => function ($q) {
+                $q->where('status', 1);
+            }])
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->take($limit)
+            ->get();
+    }
 @endphp
+
+@once
+<style>
+    .builder-cat-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0 !important;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .builder-cat-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 149, 218, 0.45) !important;
+        box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14) !important;
+    }
+    .builder-cat-card__media {
+        width: 84px;
+        height: 84px;
+        background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+    }
+    .builder-cat-card:hover .builder-cat-card__media {
+        transform: scale(1.06);
+        background: #f0f9ff;
+        border-color: rgba(0, 149, 218, 0.2);
+    }
+    .builder-cat-card__title {
+        color: #0f172a;
+        font-size: 0.94rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition: color 0.2s ease;
+    }
+    .builder-cat-card:hover .builder-cat-card__title {
+        color: var(--color-primary, #0095DA);
+    }
+    .builder-cat-card__count {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background-color: #f8fafc;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1.3;
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .builder-cat-card:hover .builder-cat-card__count {
+        background-color: #f0f9ff;
+        color: var(--color-primary, #0095DA);
+        border-color: rgba(0, 149, 218, 0.25);
+    }
+</style>
+@endonce
 
 <div {!! $customIdAttr !!} class="builder-block-categories {{ $hideClassStr }} {{ $customClass }}" {!! $styleAttr !!}>
     @if ($categories->isNotEmpty())
@@ -48,11 +128,11 @@
                 @php
                     $catUrl = !empty($cat->slug) ? route('category.show', $cat->slug) : '#';
                     $catImg = !empty($cat->image) ? getImageUrl($cat->image, 300, 300) : theme_asset('img/placeholder-category.png');
-                    $bgColor = !empty($s['card_bg']) ? $s['card_bg'] : (!empty($cat->bg_color) ? $cat->bg_color : '#f8fafc');
+                    $cardBgStyle = !empty($s['card_bg']) ? 'background-color: ' . e($s['card_bg']) . ';' : '';
                 @endphp
                 <div class="{{ $columnsMobile }} col-md-4 {{ $columnsDesktop }} d-flex">
-                    <a href="{{ $catUrl }}" class="card border-0 {{ $cardRounded }} p-3 text-center text-decoration-none w-100 {{ $cardShadow }} transition-all text-dark" style="background-color: {{ $bgColor }}; transition: transform 0.25s ease, box-shadow 0.25s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px -10px rgba(0,0,0,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow=''">
-                        <div class="d-flex align-items-center justify-content-center mx-auto mb-3 rounded-circle overflow-hidden bg-white shadow-sm" style="width: 76px; height: 76px;">
+                    <a href="{{ $catUrl }}" class="builder-cat-card card {{ $cardRounded }} px-3 py-4 text-center text-decoration-none w-100 {{ $cardShadow }} d-flex flex-column align-items-center justify-content-between" @if($cardBgStyle) style="{{ $cardBgStyle }}" @endif>
+                        <div class="builder-cat-card__media d-flex align-items-center justify-content-center mx-auto mb-3 rounded-circle overflow-hidden">
                             @if (!empty($cat->image))
                                 <img src="{{ $catImg }}" alt="{{ e($cat->category_name) }}" class="w-100 h-100 object-fit-contain p-2" loading="lazy">
                             @elseif (!empty($cat->icon_class))
@@ -61,14 +141,16 @@
                                 <i class="fas fa-th-large fa-2x text-primary"></i>
                             @endif
                         </div>
-                        <h6 class="font-weight-bold mb-1 text-truncate w-100" style="font-size: 0.95rem;">
-                            {{ $cat->category_name }}
-                        </h6>
-                        @if ($showCount)
-                            <span class="small text-muted" style="font-size: 0.78rem;">
-                                {{ $cat->products_count ?? 0 }} {{ \Illuminate\Support\Str::plural('Product', $cat->products_count ?? 0) }}
-                            </span>
-                        @endif
+                        <div class="w-100">
+                            <h6 class="builder-cat-card__title mb-2 text-truncate w-100">
+                                {{ $cat->category_name }}
+                            </h6>
+                            @if ($showCount)
+                                <span class="builder-cat-card__count">
+                                    {{ $cat->products_count ?? 0 }} {{ \Illuminate\Support\Str::plural('Product', $cat->products_count ?? 0) }}
+                                </span>
+                            @endif
+                        </div>
                     </a>
                 </div>
             @endforeach

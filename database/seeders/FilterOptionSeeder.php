@@ -3,15 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\FilterOption;
+use App\Services\Product\ProductFilterService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class FilterOptionSeeder extends Seeder
 {
     /**
-     * Run the database seeds matching:
-     * 1. The 10-step Guided Product Finder mockups (guided product finder filter/)
+     * Run the database seeds for:
+     * 1. Guided Product Finder filterable steps (Steps 1-7; Steps 8-10 are dynamic UI result/summary views)
      * 2. Storefront Catalog Sidebar filters (filter.blade.php sidebar).
      */
     public function run(): void
@@ -24,7 +26,8 @@ class FilterOptionSeeder extends Seeder
 
         $options = [
             // =========================================================================
-            // PART 1: 10-STEP GUIDED PRODUCT FINDER (show_in_catalog: 0, show_in_guided_finder: 1)
+            // PART 1: GUIDED PRODUCT FINDER FILTERABLE STEPS 1-7 (show_in_catalog: 0, show_in_guided_finder: 1)
+            // Steps 8, 9, 10 (Matched Solutions, Product Result, Match Summary) are generated dynamically.
             // =========================================================================
 
             // STEP 1: Application / Environment (Mockup Page 1)
@@ -197,76 +200,7 @@ class FilterOptionSeeder extends Seeder
                     ['name' => '$500–$1,000', 'icon' => 'bi-cash-stack', 'explanation' => 'Selected: $500–$1,000. Core residential fresh air or high-efficiency air purifier.'],
                     ['name' => '$1,000–$2,500', 'icon' => 'bi-gem', 'explanation' => 'Selected: $1,000–$2,500. Premium multi-stage ERV/HRV fresh air units like BROAD FE6.'],
                     ['name' => 'Over $2,500', 'icon' => 'bi-bank', 'explanation' => 'Selected: Over $2,500. Commercial or whole-building ducted ventilation system.'],
-                    ['name' => 'Not sure', 'icon' => 'bi-question-circle', 'explanation' => 'Budget is not specified in this sample. Confirm the storefront currency and compare with live FE6 pricing rather than using an invented price.'],
-                ]
-            ],
-
-            // STEP 8: Matched Solutions (Mockup Page 8)
-            [
-                'name'                  => 'Matched Solutions',
-                'type'                  => 'radio',
-                'icon'                  => 'bi-box-seam',
-                'show_in_catalog'       => 0,
-                'show_in_filter'        => 0,
-                'show_in_guided_finder' => 1,
-                'guided_step_number'    => 8,
-                'guided_question'       => '08 YOUR MATCHED SOLUTIONS',
-                'guided_subtitle'       => 'MATCHED PRODUCT',
-                'has_unknown_option'    => 0,
-                'unknown_option_label'  => "I don't know",
-                'values' => [
-                    ['name' => 'BROAD FE6 AirPro Fresh', 'icon' => 'bi-box-seam', 'explanation' => 'Target Product matched to your exact room and ventilation profile.'],
-                    ['name' => 'Compare Products', 'icon' => 'bi-arrow-left-right', 'explanation' => 'Side-by-side technical specification comparison.'],
-                    ['name' => 'View Full Specifications', 'icon' => 'bi-file-earmark-text', 'explanation' => 'CADR, power consumption, sound level, and dimensions.'],
-                    ['name' => 'Check Coverage & Airflow', 'icon' => 'bi-aspect-ratio', 'explanation' => 'Verify m³/h ratings against your space dimensions.'],
-                    ['name' => 'View Features / Filters', 'icon' => 'bi-shield-check', 'explanation' => 'HEPA H13, electrostatic cleanable filter, and heat recovery core.'],
-                    ['name' => 'Price & Availability', 'icon' => 'bi-tag', 'explanation' => 'Direct pricing, stock status, and shipping information.'],
-                ]
-            ],
-
-            // STEP 9: Product Result (Mockup Page 9)
-            [
-                'name'                  => 'Product Result',
-                'type'                  => 'radio',
-                'icon'                  => 'bi-card-checklist',
-                'show_in_catalog'       => 0,
-                'show_in_filter'        => 0,
-                'show_in_guided_finder' => 1,
-                'guided_step_number'    => 9,
-                'guided_question'       => '09 BROAD FE6 AIRPRO FRESH',
-                'guided_subtitle'       => 'PRODUCT RESULT / REVIEW',
-                'has_unknown_option'    => 0,
-                'unknown_option_label'  => "I don't know",
-                'values' => [
-                    ['name' => 'View Product Details', 'icon' => 'bi-eye', 'explanation' => 'Open complete product datasheet and overview.'],
-                    ['name' => 'Compare Selected Products', 'icon' => 'bi-columns', 'explanation' => 'Review alternatives and related accessories.'],
-                    ['name' => 'Buy Now', 'icon' => 'bi-bag-check', 'explanation' => 'Proceed directly to checkout.'],
-                    ['name' => 'Request a Quote', 'icon' => 'bi-chat-left-dots', 'explanation' => 'Get a specialized quotation for your project.'],
-                    ['name' => 'Talk to an Expert', 'icon' => 'bi-headset', 'explanation' => 'Consult with our HVAC air quality engineers.'],
-                    ['name' => 'Change My Answers', 'icon' => 'bi-arrow-counterclockwise', 'explanation' => 'Return to earlier steps to refine criteria.'],
-                ]
-            ],
-
-            // STEP 10: Match Summary (Mockup Page 10)
-            [
-                'name'                  => 'Match Summary',
-                'type'                  => 'radio',
-                'icon'                  => 'bi-check2-circle',
-                'show_in_catalog'       => 0,
-                'show_in_filter'        => 0,
-                'show_in_guided_finder' => 1,
-                'guided_step_number'    => 10,
-                'guided_question'       => '10 WHY FE6 MATCHED',
-                'guided_subtitle'       => 'MATCH SUMMARY',
-                'has_unknown_option'    => 0,
-                'unknown_option_label'  => "I don't know",
-                'values' => [
-                    ['name' => 'Application: Single Room', 'icon' => 'bi-door-closed', 'explanation' => 'Ideal fit for single room and apartment environments.'],
-                    ['name' => 'Family: Fresh Air & Ventilation', 'icon' => 'bi-arrow-left-right', 'explanation' => 'Continuous outdoor fresh air intake with energy recovery.'],
-                    ['name' => 'Area: Not specified', 'icon' => 'bi-aspect-ratio', 'explanation' => 'Coverage matches broad residential space applications.'],
-                    ['name' => 'Airflow: Not specified', 'icon' => 'bi-fan', 'explanation' => 'Flexible multi-speed fan control accommodates diverse loads.'],
-                    ['name' => 'Needs: Fresh outdoor air + PM2.5', 'icon' => 'bi-shield-check', 'explanation' => 'Dual electrostatic and HEPA filtration with high PM2.5 efficiency.'],
-                    ['name' => 'Next: Verify specifications', 'icon' => 'bi-check2-circle', 'explanation' => 'Confirm voltage, duct dimensions, and installation accessories.'],
+                    ['name' => 'Not sure', 'icon' => 'bi-question-circle', 'explanation' => 'Budget is not specified. Compare matching solutions across all price tiers.'],
                 ]
             ],
 
@@ -472,5 +406,13 @@ class FilterOptionSeeder extends Seeder
                 ]);
             }
         }
+
+        Cache::forget('all_filter_options');
+        Cache::forget('filter_all_option_values_v1');
+        Cache::forget('filter_budget_option_v1');
+        Cache::forget('filter_active_db_options');
+        Cache::forget('filter_steps_data_v9');
+        Cache::forget(ProductFilterService::STEPS_CACHE_KEY);
+        Cache::forget('guided_finder_steps_data_v1');
     }
 }

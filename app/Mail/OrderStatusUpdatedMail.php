@@ -54,7 +54,7 @@ class OrderStatusUpdatedMail extends Mailable
         $storeName = Setting::get('brand_name', Setting::get('store_name', config('app.name', 'Aire')));
         $storeEmail = Setting::get('send_from') ?: (Setting::get('mail_address') ?: (Setting::get('email') ?: config('mail.from.address')));
         $storePhone = Setting::get('phone', '');
-        $currency = Setting::get('currency_symbol', '$');
+        $currency = currency_symbol();
 
         return new Content(
             view: 'emails.order-status-updated',

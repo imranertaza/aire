@@ -61,7 +61,7 @@
             <!-- Price & Button -->
             <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top">
               <span v-if="s.show_price !== false" class="font-weight-bold text-dark" style="font-size: 0.9rem;">
-                $349.00
+                {{ formatPrice(349) }}
               </span>
               <button
                 v-if="s.show_action_buttons !== false"
@@ -81,6 +81,10 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const props = defineProps({
   block: {

@@ -121,11 +121,11 @@ class CheckoutController extends Controller
                 'charge'             => 0.00,
                 'formatted_charge'   => 'Free',
                 'discount'           => 0.00,
-                'formatted_discount' => '$0.00',
+                'formatted_discount' => format_price(0),
                 'subtotal'           => 0.00,
-                'formatted_subtotal' => '$0.00',
+                'formatted_subtotal' => format_price(0),
                 'grand_total'        => 0.00,
-                'formatted_total'    => '$0.00',
+                'formatted_total'    => format_price(0),
             ]);
         }
     }

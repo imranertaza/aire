@@ -77,7 +77,7 @@
     $bizSolImg = $resolveUrl($catGrid['biz_solutions_image'] ?? null, 'img/home/solutions-business.webp');
 @endphp
 
-<section class="container main-container home-category-showcase-section py-4 my-2"
+<section class="{{ section_container_class($catGrid) }} home-category-showcase-section py-4 my-2"
     aria-label="Product Categories and Solutions">
     <div class="home-showcase-inner-container ">
         <!-- Top Action Button -->

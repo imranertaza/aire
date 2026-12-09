@@ -328,12 +328,12 @@
                                                                     </div>
                                                                 </td>
                                                                 <td class="py-3 text-center text-muted">
-                                                                    ${{ number_format($item->price, 2) }}
+                                                                    {{ format_price($item->price) }}
                                                                 </td>
                                                                 <td class="py-3 text-center text-dark fw-medium">
                                                                     {{ $item->quantity }}</td>
                                                                 <td class="py-3 text-end pe-3 fw-bold text-dark">
-                                                                    ${{ number_format($item->final_price ?? ($item->total_price ?? $item->price * $item->quantity), 2) }}
+                                                                    {{ format_price($item->final_price ?? ($item->total_price ?? $item->price * $item->quantity)) }}
                                                                 </td>
                                                             </tr>
                                                         @endforeach
@@ -365,7 +365,7 @@
                                                         <div class="d-flex justify-content-between fs-14 mb-2">
                                                             <span class="text-muted">Sub Total:</span>
                                                             <span
-                                                                class="fw-semibold text-dark">${{ number_format($order->total, 2) }}</span>
+                                                                class="fw-semibold text-dark">{{ format_price($order->total) }}</span>
                                                         </div>
 
                                                         @if (($order->discount ?? 0) > 0)
@@ -373,7 +373,7 @@
                                                                 class="d-flex justify-content-between fs-14 mb-2 text-danger">
                                                                 <span>Discount:</span>
                                                                 <span
-                                                                    class="fw-semibold">-${{ number_format($order->discount, 2) }}</span>
+                                                                    class="fw-semibold">-{{ format_price($order->discount) }}</span>
                                                             </div>
                                                         @endif
 
@@ -381,7 +381,7 @@
                                                             <span class="text-muted">Shipping Charge:</span>
                                                             <span class="fw-semibold text-dark">
                                                                 @if (($order->shipping_charge ?? 0) > 0)
-                                                                    ${{ number_format($order->shipping_charge, 2) }}
+                                                                    {{ format_price($order->shipping_charge) }}
                                                                 @else
                                                                     <span class="text-success fw-bold">Free</span>
                                                                 @endif
@@ -392,7 +392,7 @@
                                                             <div class="d-flex justify-content-between fs-14 mb-2">
                                                                 <span class="text-muted">VAT / Tax:</span>
                                                                 <span
-                                                                    class="fw-semibold text-dark">${{ number_format($order->vat, 2) }}</span>
+                                                                    class="fw-semibold text-dark">{{ format_price($order->vat) }}</span>
                                                             </div>
                                                         @endif
 
@@ -400,7 +400,7 @@
                                                         <div class="d-flex justify-content-between fs-16 fw-bold">
                                                             <span class="text-dark">Total Amount:</span>
                                                             <span
-                                                                style="color: var(--color-primary, #0d6efd);">${{ number_format($order->final_amount, 2) }}</span>
+                                                                style="color: var(--color-primary, #0d6efd);">{{ format_price($order->final_amount) }}</span>
                                                         </div>
                                                     </div>
                                                 </div>

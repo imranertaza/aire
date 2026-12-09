@@ -184,7 +184,7 @@
                                                 <i class="bi bi-arrow-right"></i>
                                             </button>
                                             <div class="ductless-price-wrap">
-                                                <div class="ductless-price">${{ formData.price || '0.00' }}</div>
+                                                <div class="ductless-price">{{ formatPrice(formData.price || 0) }}</div>
                                                 <span class="ductless-learn-more">
                                                     <span>Learn more</span>
                                                     <i class="bi bi-chevron-right"></i>
@@ -408,7 +408,7 @@
                                                     <i class="bi bi-arrow-right"></i>
                                                 </button>
                                                 <div class="ductless-price-wrap">
-                                                    <div class="ductless-price">${{ formData.price || '0.00' }}</div>
+                                                    <div class="ductless-price">{{ formatPrice(formData.price || 0) }}</div>
                                                     <span class="ductless-learn-more">
                                                         <span>Learn more</span>
                                                         <i class="bi bi-chevron-right"></i>
@@ -830,6 +830,10 @@
 import { ref, computed } from 'vue';
 import Vue3Dropzone from '@jaxtheprime/vue3-dropzone';
 import { getImagePath, getImageCacheUrl } from '@/layouts/helpers/helpers';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const heroImage = defineModel('heroImage', { default: null });
 const heroPreviews = defineModel('heroPreviews', { default: () => [] });

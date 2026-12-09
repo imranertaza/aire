@@ -13,9 +13,9 @@
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Main Layout & Page Container - Enforce Inter Font Everywhere */
+/* Main Layout & Page Container - Enforce Inter Font Everywhere (excluding icon fonts) */
 .product-filter-page,
-.product-filter-page * {
+.product-filter-page *:not(.fa):not(.fas):not(.far):not(.fab):not(.fal):not(.fad):not([class*="fa-"]):not(.bi):not([class*="bi-"]) {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -82,12 +82,29 @@
 .sticky-sidebar,
 .protocol-sidebar {
     position: sticky;
-    top: 95px;
-    max-height: calc(100vh - 50px);
+    top: var(--sticky-sidebar-top, 85px);
+    max-height: calc((100dvh / var(--site-zoom-xxl, 0.92)) - var(--sticky-sidebar-top, 85px) - var(--sticky-sidebar-gap, 10px));
     overflow-y: auto;
     padding-right: 6px;
+    padding-bottom: 28px;
+    box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .filter-sidebar,
+    .sticky-sidebar,
+    .protocol-sidebar {
+        max-height: calc((100dvh / var(--site-zoom-lg, 0.94)) - var(--sticky-sidebar-top, 85px) - var(--sticky-sidebar-gap, 10px));
+    }
+}
+
+.sticky-sidebar > .filter-sidebar {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
 }
 
 .step-tracker {
@@ -169,7 +186,7 @@
 /* Accordion Filter Groups */
 .filter-group {
     border-top: 1px solid #f1f5f9;
-    padding: 0.85rem 0;
+    padding: 10px 0;
 }
 
 .filter-group__header {
@@ -256,7 +273,7 @@
     font-size: 13px;
     font-weight: 500;
     color: var(--color-muted);
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     text-decoration: none;
     cursor: pointer;
     transition: color 0.2s ease;
@@ -266,6 +283,85 @@
 .filter-sidebar__subtitle--link:hover {
     color: var(--color-primary);
     text-decoration: underline;
+}
+
+/* All Products Filter Dropdown */
+.filter-all-dropdown {
+    margin-bottom: 10px;
+}
+
+.filter-all-dropdown__trigger {
+    width: 100%;
+    background: var(--color-white, #ffffff);
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 0;
+    letter-spacing: 0.04em;
+}
+
+.filter-all-dropdown__icon {
+    font-size: 13px;
+    color: var(--color-dark);
+    margin-left: auto;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: rotate(180deg);
+}
+
+.filter-all-dropdown.collapsed .filter-all-dropdown__icon {
+    transform: rotate(0deg);
+}
+
+.filter-all-dropdown__collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+    margin: 8px 0 4px 18px;
+    visibility: visible;
+    transition:
+        grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        margin 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
+}
+
+.filter-all-dropdown.collapsed .filter-all-dropdown__collapse {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateY(-6px);
+    margin-top: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+        grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        margin 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.32s;
+}
+
+.filter-all-dropdown__inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.filter-all-dropdown__panel {
+    background: #eef2f6;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: 4px 12px;
+}
+
+.filter-all-dropdown__panel .filter-group {
+    border-top: 1px solid #dce3eb;
+    padding: 10px 0;
+}
+
+.filter-all-dropdown__panel .filter-group:first-child {
+    border-top: none;
 }
 
 .breadcrumb-nav__link {
@@ -2279,6 +2375,16 @@ h2.step-title-text,
     border-bottom: 1px solid #f1f5f9;
     padding-bottom: 0.75rem;
     margin-bottom: 0.75rem;
+}
+
+.mobile-filter-drawer .filter-all-dropdown__collapse {
+    margin-left: 10px;
+}
+
+.mobile-filter-drawer .filter-all-dropdown__panel .filter-group {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 10px;
 }
 
 .mobile-filter-drawer .filter-group:last-child {

@@ -130,7 +130,7 @@
                                                     {{ selectedLivingProduct.name }}
                                                 </div>
                                                 <span class="badge badge-success px-2 py-1">
-                                                    ${{ Number(selectedLivingProduct.price || 0).toFixed(2) }}
+                                                    {{ formatPrice(selectedLivingProduct.price || 0) }}
                                                 </span>
                                             </div>
                                             <div class="small text-muted mb-1">
@@ -160,7 +160,7 @@
                                             placeholder="e.g. Buy Now" />
                                         <div class="input-group-append">
                                             <span class="input-group-text bg-light text-muted font-weight-bold">
-                                                — ${{ selectedLivingProduct ? Number(selectedLivingProduct.price || 0).toFixed(2) : '0.00' }}
+                                                — {{ formatPrice(selectedLivingProduct ? selectedLivingProduct.price || 0 : 0) }}
                                             </span>
                                         </div>
                                     </div>
@@ -233,7 +233,7 @@
                                 </p>
 
                                 <div class="btn btn-outline-light btn-sm rounded-pill px-4 font-weight-bold disabled" style="pointer-events: none; opacity: 0.95;">
-                                    {{ form.button_text || 'Buy Now' }} — ${{ selectedLivingProduct ? Number(selectedLivingProduct.price || 0).toFixed(2) : '0.00' }}
+                                    {{ form.button_text || 'Buy Now' }} — {{ formatPrice(selectedLivingProduct ? selectedLivingProduct.price || 0 : 0) }}
                                 </div>
                             </div>
                         </div>
@@ -265,6 +265,10 @@ import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 import { useToast } from '@/composables/useToast';
 import { getImageUrl } from '@/layouts/helpers/helpers';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const props = defineProps({
     form: {

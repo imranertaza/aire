@@ -108,13 +108,13 @@ class ShippingCalculatorService
 
         return [
             'charge'             => $charge,
-            'formatted_charge'   => $charge > 0 ? '$' . number_format($charge, 2) : 'Free',
+            'formatted_charge'   => $charge > 0 ? format_price($charge) : 'Free',
             'discount'           => $totalDiscount,
-            'formatted_discount' => '$' . number_format($totalDiscount, 2),
+            'formatted_discount' => format_price($totalDiscount),
             'subtotal'           => $subtotal,
-            'formatted_subtotal' => '$' . number_format($subtotal, 2),
+            'formatted_subtotal' => format_price($subtotal),
             'grand_total'        => $grandTotal,
-            'formatted_total'    => '$' . number_format($grandTotal, 2),
+            'formatted_total'    => format_price($grandTotal),
         ];
     }
 

@@ -167,7 +167,7 @@
 
         .brochure-preview-box {
             position: relative;
-            height: 200px;
+            aspect-ratio: 16 / 10;
             background: #f1f5f9;
             padding: 0;
             overflow: hidden;
@@ -176,13 +176,26 @@
         .brochure-preview-img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
             display: block;
-            transition: transform 0.35s ease;
         }
 
-        .brochure-card:hover .brochure-preview-img {
-            transform: scale(1.04);
+        .brochure-preview-trigger {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .brochure-preview-trigger:focus-visible,
+        .brochure-title-preview-trigger:focus-visible {
+            outline: 3px solid var(--color-primary, #0095DA);
+            outline-offset: -3px;
         }
 
         .brochure-float-badge,
@@ -240,6 +253,16 @@
             margin-bottom: 6px;
             letter-spacing: -0.2px;
             line-height: 1.35;
+        }
+
+        .brochure-title-preview-trigger {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
         }
 
         .brochure-card-desc {
@@ -812,6 +835,8 @@
             </div>
         </div>
     </div>
+
+    @include('themes.default.partials.resource_pdf_preview_modal')
 
     <!-- Download Notification Toast -->
     <div id="resourceToast" class="resource-toast" role="alert" aria-live="assertive" aria-atomic="true">

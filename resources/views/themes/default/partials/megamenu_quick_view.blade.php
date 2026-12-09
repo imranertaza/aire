@@ -19,15 +19,54 @@
 
         // Move modal showcase overlays to document.body so they are not trapped inside containers or affected by ancestor styling
         document.querySelectorAll('.category-showcase-quickview-overlay').forEach(ov => {
+            ov.setAttribute('data-lenis-prevent', '');
             if (ov.parentElement !== document.body) {
                 document.body.appendChild(ov);
             }
         });
 
         let activeOverlay = null;
+        let activeTrigger = null;
         let hideTimer = null;
         let isManuallyClosed = false;
         let isPinnedByClick = false;
+
+        function positionSidebarOverlay(overlay, trigger) {
+            if (!overlay || !trigger) return;
+            const mainContainer = trigger.closest('.main-container, main.container') || document.querySelector('.main-container');
+            const aside = trigger.closest('aside') || (mainContainer ? mainContainer.querySelector('aside') : document.querySelector('aside'));
+            const header = document.querySelector('.site-header');
+            const centerFeed = mainContainer ? mainContainer.querySelector('.center-feed') : document.querySelector('.center-feed');
+
+            const htmlZoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+            const headerRect = header ? header.getBoundingClientRect() : { bottom: 0 };
+            const triggerRect = trigger.getBoundingClientRect();
+            const asideRect = aside ? aside.getBoundingClientRect() : triggerRect;
+            const targetAreaRect = centerFeed ? centerFeed.getBoundingClientRect() : (mainContainer ? mainContainer.getBoundingClientRect() : null);
+
+            const leftPos = Math.round((asideRect.right / htmlZoom) + 12);
+            const minTop = Math.round((headerRect.bottom / htmlZoom) + 8);
+            let topPos = Math.round(Math.max(minTop, (triggerRect.top / htmlZoom) - 4));
+            const widthPx = targetAreaRect ? Math.max(320, Math.round((targetAreaRect.width / htmlZoom) - 24)) : 720;
+
+            const viewportCssHeight = Math.round(window.innerHeight / htmlZoom);
+            const cardEl = overlay.querySelector('.air-purifiers-quickview-card');
+            const naturalCardHeight = cardEl ? cardEl.scrollHeight : 520;
+            if (topPos + naturalCardHeight > viewportCssHeight - 16) {
+                topPos = Math.max(minTop, viewportCssHeight - naturalCardHeight - 16);
+            }
+
+            overlay.style.setProperty('--qv-zoom', htmlZoom);
+            overlay.style.setProperty('--qv-sidebar-left', leftPos + 'px');
+            overlay.style.setProperty('--qv-sidebar-top', topPos + 'px');
+            overlay.style.setProperty('--qv-sidebar-width', widthPx + 'px');
+
+            if (backdrop) {
+                backdrop.classList.add('is-sidebar-mode');
+                backdrop.style.setProperty('--qv-backdrop-top', Math.max(0, Math.round(headerRect.bottom / htmlZoom)) + 'px');
+                backdrop.style.setProperty('--qv-backdrop-left', Math.round(asideRect.right / htmlZoom) + 'px');
+            }
+        }
 
         function openOverlay(overlay, trigger) {
             if (isManuallyClosed && activeOverlay === overlay) return;
@@ -39,7 +78,27 @@
             }
 
             activeOverlay = overlay;
+            activeTrigger = trigger || null;
             isManuallyClosed = false;
+
+            const isCategoryFlyoutTrigger = !!(trigger && (
+                trigger.classList.contains('sidebar-quickview-btn') ||
+                trigger.classList.contains('category-quickview-trigger') ||
+                trigger.closest('.sidebar-quickview-wrapper')
+            ));
+            if (isCategoryFlyoutTrigger) {
+                overlay.classList.add('sidebar-megamenu-overlay');
+                document.body.classList.add('quickview-sidebar-open');
+                positionSidebarOverlay(overlay, trigger);
+                void overlay.offsetHeight; // Force reflow so slide-down transition plays smoothly
+            } else {
+                overlay.classList.remove('sidebar-megamenu-overlay');
+                document.body.classList.remove('quickview-sidebar-open');
+                if (backdrop) {
+                    backdrop.classList.remove('is-sidebar-mode');
+                }
+            }
+
             overlay.classList.add('is-active');
             overlay.setAttribute('aria-hidden', 'false');
             overlay.closest('.category-section-header')?.classList.add('quickview-open');
@@ -52,7 +111,11 @@
             if (backdrop) {
                 backdrop.classList.add('is-active');
             }
+            document.documentElement.classList.add('quickview-modal-open');
             document.body.classList.add('quickview-modal-open');
+            if (window.lenisInstance && typeof window.lenisInstance.stop === 'function') {
+                window.lenisInstance.stop();
+            }
         }
 
         function scheduleClose(delay = 180) {
@@ -69,21 +132,37 @@
             if (!overlay) return;
             clearTimeout(hideTimer);
             isPinnedByClick = false;
-            overlay.classList.remove('is-active');
+            overlay.classList.remove('is-active', 'sidebar-megamenu-overlay');
+            overlay.style.removeProperty('--qv-sidebar-left');
+            overlay.style.removeProperty('--qv-sidebar-top');
+            overlay.style.removeProperty('--qv-sidebar-width');
             overlay.setAttribute('aria-hidden', 'true');
             overlay.closest('.category-section-header')?.classList.remove('quickview-open');
-            document.body.classList.remove('quickview-header-open');
+            document.body.classList.remove('quickview-header-open', 'quickview-sidebar-open');
             const targetId = overlay.id;
             const triggers = document.querySelectorAll('[data-megamenu-target="' + targetId + '"]');
             triggers.forEach(t => t.setAttribute('aria-expanded', 'false'));
             if (activeOverlay === overlay) {
                 activeOverlay = null;
+                activeTrigger = null;
             }
             if (backdrop) {
-                backdrop.classList.remove('is-active');
+                backdrop.classList.remove('is-active', 'is-sidebar-mode');
+                backdrop.style.removeProperty('--qv-backdrop-top');
+                backdrop.style.removeProperty('--qv-backdrop-left');
             }
+            document.documentElement.classList.remove('quickview-modal-open');
             document.body.classList.remove('quickview-modal-open');
+            if (window.lenisInstance && typeof window.lenisInstance.start === 'function') {
+                window.lenisInstance.start();
+            }
         }
+
+        window.addEventListener('resize', function() {
+            if (activeOverlay && activeTrigger && activeOverlay.classList.contains('sidebar-megamenu-overlay')) {
+                positionSidebarOverlay(activeOverlay, activeTrigger);
+            }
+        });
 
         // Backdrop click closes the active modal
         if (backdrop) {
@@ -142,11 +221,6 @@
                     isManuallyClosed = false;
                     isPinnedByClick = true;
                     openOverlay(targetOverlay, trigger);
-                    if (trigger.classList.contains('sidebar-quickview-btn') || trigger.closest('.sidebar-quickview-wrapper')) {
-                        setTimeout(() => {
-                            targetOverlay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        }, 50);
-                    }
                 }
             });
         });

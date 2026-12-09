@@ -108,6 +108,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Corner Radius</label>
               <select v-model="settings.card_rounded" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="rounded-0">Square (0)</option>
                 <option value="rounded-2">Subtle (6px)</option>
                 <option value="rounded-3">Rounded (12px)</option>
@@ -134,6 +135,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Card Height</label>
               <select v-model="settings.card_height" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="72px">Compact (72px)</option>
                 <option value="90px">Standard (90px)</option>
                 <option value="110px">Spacious (110px)</option>
@@ -144,6 +146,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Logo Max Height</label>
               <select v-model="settings.logo_height" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="40px">Small (40px)</option>
                 <option value="55px">Standard (55px)</option>
                 <option value="70px">Large (70px)</option>
@@ -174,6 +177,7 @@
         <div v-if="settings.grayscale !== false" class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Inactive Logo Opacity</label>
           <select v-model="settings.opacity" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="0.5">50% Subtle</option>
             <option value="0.65">65% Standard</option>
             <option value="0.8">80% Prominent</option>

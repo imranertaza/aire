@@ -24,10 +24,18 @@ class MediaController extends Controller
     public function index(Request $request)
     {
         $folder = $request->input('folder', 'uploads');
+        $files = Storage::disk('public')->files($folder);
+        $fileDetails = array_map(function ($path) {
+            return [
+                'path' => $path,
+                'last_modified' => Storage::disk('public')->lastModified($path),
+            ];
+        }, $files);
 
         return response()->json([
             'folders' => Storage::disk('public')->directories($folder),
-            'files'   => Storage::disk('public')->files($folder),
+            'files'   => $files,
+            'file_details' => $fileDetails,
         ]);
     }
 
@@ -140,7 +148,8 @@ class MediaController extends Controller
             'url'           => Storage::url($path),
             'original_name' => $request->file('file')->getClientOriginalName(),
             'stored_name'   => $newFileName,
-            'type'          => $extension
+            'type'          => $extension,
+            'last_modified' => Storage::disk('public')->lastModified($path),
         ]);
     }
 

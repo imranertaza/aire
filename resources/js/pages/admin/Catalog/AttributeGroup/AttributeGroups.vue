@@ -35,10 +35,14 @@
                             <tbody>
                                 <tr v-for="(group, index) in groups?.data" :key="group.id">
                                     <td class="align-middle">{{ index + 1 }}</td>
-                                    <td class="align-middle">{{ group.name }}</td>
+                                    <td class="align-middle">
+                                        {{ group.name }}
+                                        <span v-if="isProtectedGroup(group)" class="badge badge-primary ml-2">System</span>
+                                    </td>
                                     <td class="align-middle">{{ group.sort_order }}</td>
                                     <td v-if="authStore.hasPermission('edit-attribute-groups')" class="align-middle">
                                         <select v-model="group.status" @change="updateStatus(group)"
+                                            :disabled="isProtectedGroup(group)"
                                             class="custom-select"
                                             :class="group.status == 1 ? 'bg-success text-white' : 'bg-transparent text-dark'">
                                             <option :value="1">Active</option>
@@ -53,11 +57,16 @@
                                                 class="btn btn-sm btn-outline-info">
                                                 <i class="fas fa-pencil-alt"></i>
                                             </button>
-                                            <button v-if="authStore.hasPermission('delete-attribute-groups')"
+                                            <button v-if="authStore.hasPermission('delete-attribute-groups') && !isProtectedGroup(group)"
                                                 class="ml-2 btn btn-sm btn-outline-danger"
                                                 @click="confirmDelete(group)">
                                                 <i class="fas fa-trash-alt"></i>
                                             </button>
+                                            <span v-else-if="isProtectedGroup(group)"
+                                                class="ml-2 btn btn-sm btn-outline-secondary disabled"
+                                                title="System group cannot be deleted">
+                                                <i class="fas fa-lock"></i>
+                                            </span>
                                         </div>
                                     </td>
                                 </tr>
@@ -83,7 +92,8 @@
                         <div class="modal-body">
                             <div class="form-group">
                                 <label>Group Name <span class="text-danger">*</span></label>
-                                <input v-model="form.name" type="text" class="form-control" required />
+                                <input v-model="form.name" type="text" class="form-control" :disabled="isProtectedName(form.name) && isEditing" required />
+                                <small v-if="isProtectedName(form.name) && isEditing" class="text-muted">System group name cannot be renamed.</small>
                             </div>
                             <div class="form-group">
                                 <label>Sort Order</label>
@@ -129,6 +139,9 @@ const toast = useToast();
 const $swal = inject('$swal');
 const currentSearchTerm = ref("");
 const perPage = ref(10);
+
+const isProtectedName = (name) => ['compare', 'general specifications'].includes(String(name || '').trim().toLowerCase());
+const isProtectedGroup = (group) => isProtectedName(group?.name);
 
 // Modal state
 const isEditing = ref(false);

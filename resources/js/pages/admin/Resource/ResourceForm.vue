@@ -190,7 +190,7 @@
                                         <div v-if="errors.thumbnail_file || errors.thumbnail" class="text-danger small mt-2 d-flex align-items-center">
                                             <i class="fas fa-exclamation-circle mr-1"></i> {{ (errors.thumbnail_file || errors.thumbnail)[0] }}
                                         </div>
-                                        <small class="text-muted d-block mt-1">Recommended: 600 × 400px or 800 × 500px (~16:9)</small>
+                                        <small class="text-muted d-block mt-1">Recommended: 800 × 500px (16:10 landscape) for the best card fit. Other image sizes are supported; images are shown uncropped.</small>
                                     </div>
 
                                     <!-- Badge Row -->

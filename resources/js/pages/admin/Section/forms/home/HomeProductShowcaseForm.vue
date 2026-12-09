@@ -135,7 +135,7 @@
                                             <code>{{ prod.model }}</code>
                                         </div>
                                         <div class="font-weight-bold text-primary">
-                                            ${{ Number(prod.price || 0).toLocaleString() }}
+                                            {{ formatPrice(prod.price || 0, 0) }}
                                         </div>
                                     </div>
                                 </div>
@@ -178,6 +178,10 @@ import axios from 'axios';
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 import { getImageUrl } from '@/layouts/helpers/helpers';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const props = defineProps({
     form: {

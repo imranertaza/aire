@@ -21,12 +21,24 @@
 .sticky-sidebar {
     position: -webkit-sticky;
     position: sticky;
-    top: 100px;
+    top: var(--sticky-sidebar-top, 85px);
     z-index: 90;
-    max-height: calc(100vh - 120px);
+    max-height: calc((100dvh / var(--site-zoom-xxl, 0.92)) - var(--sticky-sidebar-top, 85px) - var(--sticky-sidebar-gap, 10px));
     overflow-y: auto !important;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sticky-sidebar::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .sticky-sidebar {
+        max-height: calc((100dvh / var(--site-zoom-lg, 0.94)) - var(--sticky-sidebar-top, 85px) - var(--sticky-sidebar-gap, 10px));
+    }
 }
 
 .right-sidebar,
@@ -36,7 +48,7 @@
 
 .sticky-sidebar.left {
     padding-right: 4px;
-    max-height: calc(100vh - 120px);
+    max-height: calc((100dvh / var(--site-zoom-xxl, 0.92)) - var(--sticky-sidebar-top, 85px) - var(--sticky-sidebar-gap, 10px));
 }
 
 /* ── Global Custom Thin Scrollbar ────────────────────────── */

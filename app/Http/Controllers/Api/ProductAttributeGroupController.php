@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Models\ProductAttribute;
 use App\Models\ProductAttributeGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,9 +36,64 @@ class ProductAttributeGroupController extends Controller
     public function allAttributeGroups()
     {
         $groups = Cache::rememberForever('all_attribute_groups', function () {
-            return ProductAttributeGroup::select('id', 'name')->orderBy('sort_order', 'asc')->get();
+            return ProductAttributeGroup::select('id', 'name')->where('status', 1)->orderBy('sort_order', 'asc')->get();
         });
         return ApiResponse::success($groups, 'All attribute groups retrieved successfully');
+    }
+
+    /**
+     * Retrieve distinct existing attribute names grouped by attribute_group_id for editor suggestions.
+     */
+    public function suggestions()
+    {
+        $rows = ProductAttribute::query()
+            ->select('attribute_group_id', 'name')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $grouped = [];
+
+        $compareGroup = ProductAttributeGroup::whereRaw('LOWER(TRIM(name)) = ?', ['compare'])->first();
+        if ($compareGroup) {
+            $grouped[(string) $compareGroup->id] = [
+                'Product Identity & Classification',
+                'Application & Intended Use',
+                'Technical Design & Technology',
+                'Airflow, Ventilation & Capacity',
+                'Filtration & Particle Removal',
+                'Air Quality Treatment & Contaminant Control',
+                'Heat Recovery & Thermal Performance',
+                'Sensors & Air Quality Monitoring',
+                'Controls, Modes & Automation',
+                'Connectivity & Software',
+                'Display & User Interface',
+                'Electrical, Power & Energy',
+                'Acoustics & Operating Comfort',
+                'Dimensions, Weight & Construction',
+                'Installation & Operating Conditions',
+                'Maintenance, Filters & Consumables',
+                'Safety, Certifications & Compliance',
+                'Warranty & Technical Documentation',
+                'Cooling, Heating & Water Connections',
+            ];
+        }
+
+        foreach ($rows as $row) {
+            $gid = (string) $row->attribute_group_id;
+            $trimmed = trim((string) $row->name);
+            if ($trimmed === '') {
+                continue;
+            }
+            $grouped[$gid] ??= [];
+            if (!in_array($trimmed, $grouped[$gid], true)) {
+                $grouped[$gid][] = $trimmed;
+            }
+        }
+
+        return ApiResponse::success($grouped, 'Attribute name suggestions retrieved successfully');
     }
 
     /**
@@ -98,6 +154,11 @@ class ProductAttributeGroupController extends Controller
             $validated['sort_order'] = 0;
         }
 
+        if ($group->isSystemProtected()) {
+            $validated['name'] = $group->name;
+            $validated['status'] = 1;
+        }
+
         $group->update($validated);
 
         return ApiResponse::success($group, 'Attribute group updated successfully');
@@ -109,6 +170,10 @@ class ProductAttributeGroupController extends Controller
     public function toggleStatus($id)
     {
         $group = ProductAttributeGroup::findOrFail($id);
+        if ($group->isSystemProtected()) {
+            return ApiResponse::error("The system '{$group->name}' attribute group cannot be deactivated.", 422);
+        }
+
         $group->status = $group->status == 1 ? 0 : 1;
         $group->updatedBy = Auth::id();
         $group->save();
@@ -124,6 +189,10 @@ class ProductAttributeGroupController extends Controller
     public function destroy($id)
     {
         $group = ProductAttributeGroup::findOrFail($id);
+        if ($group->isSystemProtected()) {
+            return ApiResponse::error("The system '{$group->name}' attribute group cannot be deleted.", 422);
+        }
+
         $group->delete();
 
         return ApiResponse::success(null, 'Attribute group deleted successfully');

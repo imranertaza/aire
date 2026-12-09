@@ -6,8 +6,10 @@ use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\Mail\OrderMailService;
+use App\Services\UnitDisplayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -19,6 +21,28 @@ use Illuminate\Support\Facades\Storage;
  */
 class SettingsController extends Controller
 {
+    /** Clear Laravel and storefront generated caches from the admin dashboard. */
+    public function clearCache()
+    {
+        Artisan::call('optimize:clear');
+
+        $deletedImages = class_exists(\App\Services\ImageService::class)
+            ? \App\Services\ImageService::clearCache()
+            : 0;
+        $cssBundleBytes = function_exists('rebuild_theme_css_bundle')
+            ? rebuild_theme_css_bundle()
+            : 0;
+
+        return ApiResponse::success([
+            'config_cache' => true,
+            'route_cache' => true,
+            'view_cache' => true,
+            'application_cache' => true,
+            'image_cache_files' => $deletedImages,
+            'theme_css_bundle_kb' => round($cssBundleBytes / 1024, 2),
+        ], 'Application, view, route, config, image, and theme CSS caches cleared successfully.');
+    }
+
     /**
      * Retrieve all application settings.
      *
@@ -110,12 +134,16 @@ class SettingsController extends Controller
 
             // Storefront Appearance
             'show_category_features_globally' => 'sometimes|in:0,1',
+            'show_back_to_top'                => 'sometimes|in:0,1',
             'popular_searches'                => 'sometimes|nullable|string|max:1000',
 
             // reCAPTCHA (these will update .env)
             'use_recaptcha'       => 'sometimes|in:0,1',
             'nocaptcha_sitekey'   => 'sometimes|string|max:255',
             'nocaptcha_secret'    => 'sometimes|string|max:255',
+
+            // Units & Display Standards
+            'display_units'       => 'sometimes|nullable|json',
         ]);
 
         $removableImages = [
@@ -196,6 +224,10 @@ class SettingsController extends Controller
             $updated[$label] = $newValue;
         }
 
+        if (array_key_exists('display_units', $validated)) {
+            \Illuminate\Support\Facades\Cache::forget(\App\Services\Admin\AdminDashboardService::CACHE_KEY);
+        }
+
         return ApiResponse::success($updated, 'Settings updated successfully');
     }
 
@@ -237,6 +269,14 @@ class SettingsController extends Controller
             'nocaptcha_sitekey' => config('services.sitekey'),
             'nocaptcha_secret'  => config('services.secret'),
         ]);
+    }
+
+    /**
+     * Retrieve All Units - Default Display Standards configuration and active selections.
+     */
+    public function unitStandards(UnitDisplayService $unitService)
+    {
+        return ApiResponse::success($unitService->getStandards(), 'Unit display standards retrieved successfully');
     }
 
     /**

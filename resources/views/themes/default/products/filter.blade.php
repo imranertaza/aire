@@ -4,7 +4,8 @@
 
 @push('styles')
     <!-- BEM Product Filter Page CSS -->
-    <link rel="stylesheet" href="{{ theme_asset('css/product-filter.min.css') }}">
+    <link rel="stylesheet"
+        href="{{ theme_asset('css/product-filter.min.css') }}?v={{ file_exists(public_path('themes/default/assets/css/product-filter.min.css')) ? filemtime(public_path('themes/default/assets/css/product-filter.min.css')) : time() }}">
 @endpush
 
 @section('content')
@@ -51,14 +52,16 @@
             <!-- Left Column: Filters Sidebar (col-lg-3, hidden on mobile/tablet < 992px) -->
             <aside class="col-12 col-lg-3 d-none d-lg-block border-right1px pe-lg-4">
 
-                <!-- Breadcrumb Navigation (Outside of scrollable filter sidebar) -->
-                <nav class="breadcrumb-nav mb-3 py-3" aria-label="breadcrumb">
-                    <a href="{{ route('categories') }}" class="breadcrumb-nav__link">Products</a>
-                    <span class="breadcrumb-nav__separator">&gt;</span>
-                    <span class="breadcrumb-nav__current">{{ $currentCategory->category_name ?? 'All Solutions' }}</span>
-                </nav>
-                <div class="filter-sidebar sticky-sidebar left" data-lenis-prevent id="filterSidebarContainer">
-                    @include('themes.default.products.partials.filter_sidebar')
+                <div class="sticky-sidebar left" data-lenis-prevent>
+                    <!-- Breadcrumb Navigation -->
+                    <nav class="breadcrumb-nav mb-2 py-2" aria-label="breadcrumb">
+                        <a href="{{ route('products.filter', [], false) }}" class="breadcrumb-nav__link">Products</a>
+                        <span class="breadcrumb-nav__separator">&gt;</span>
+                        <span class="breadcrumb-nav__current">{{ $currentCategory->category_name ?? 'All Solutions' }}</span>
+                    </nav>
+                    <div class="filter-sidebar" id="filterSidebarContainer">
+                        @include('themes.default.products.partials.filter_sidebar')
+                    </div>
                 </div>
             </aside>
 
@@ -69,7 +72,7 @@
                 <!-- Mobile Breadcrumb & Filter Bar (Visible only on < 992px screens) -->
                 <div class="d-lg-none mb-3">
                     <nav class="breadcrumb-nav mb-2 py-2" aria-label="breadcrumb">
-                        <a href="{{ route('categories') }}" class="breadcrumb-nav__link">Products</a>
+                        <a href="{{ route('products.filter', [], false) }}" class="breadcrumb-nav__link">Products</a>
                         <span class="breadcrumb-nav__separator">&gt;</span>
                         <span
                             class="breadcrumb-nav__current">{{ $currentCategory->category_name ?? 'All Solutions' }}</span>
@@ -157,7 +160,7 @@
                             </div>
                             <a href="{{ route('products.detail', $middleFeaturedProduct->slug ?: $middleFeaturedProduct->id) }}"
                                 class="amazon-banner__button">EXPLORE PRODUCT —
-                                ${{ number_format($middleFeaturedProduct->price, 2) }}</a>
+                                {{ format_price($middleFeaturedProduct->price) }}</a>
                         </div>
                     </section>
                 @endif
@@ -289,7 +292,7 @@
                         <div class="mt-2">
                             <a href="{{ route('products.detail', $bottomFeaturedProduct->slug ?: $bottomFeaturedProduct->id) }}"
                                 class="living-hero__button">Buy Now —
-                                ${{ number_format($bottomFeaturedProduct->price, 2) }}</a>
+                                {{ format_price($bottomFeaturedProduct->price) }}</a>
                         </div>
                     </section>
                 @endif
@@ -320,6 +323,13 @@
                     setTimeout(initFilterNavigation, 50);
                     return;
                 }
+
+                // 0. Toggle All Products dropdown panel
+                $(document).on('click', '.filter-all-dropdown__trigger', function() {
+                    const $dropdown = $(this).closest('.filter-all-dropdown');
+                    $dropdown.toggleClass('collapsed');
+                    $(this).attr('aria-expanded', !$dropdown.hasClass('collapsed') ? 'true' : 'false');
+                });
 
                 // 1. Accordion collapse/expand toggle on filter group header
                 $(document).on('click', '.filter-group__header', function() {

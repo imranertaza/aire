@@ -25,7 +25,7 @@
       <!-- Accent Type: None, Number, Badge, Icon -->
       <div class="form-group mb-2">
         <label class="small font-weight-bold text-dark">Card Accent Type</label>
-        <select v-model="settings.accentType" class="form-control form-control-sm">
+        <select v-model="settings.accentType" @change="onAccentTypeChange" class="form-control form-control-sm">
           <option value="none">None</option>
           <option value="number">Numeric Step (e.g. 01)</option>
           <option value="badge">Badge Pill (e.g. PRO / NEW)</option>
@@ -124,6 +124,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Padding</label>
               <select v-model="settings.padding" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="p-3">Compact (p-3)</option>
                 <option value="p-4">Standard (p-4)</option>
                 <option value="p-5">Spacious (p-5)</option>
@@ -134,6 +135,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Corner Radius</label>
               <select v-model="settings.rounded" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="rounded-2">Subtle (6px)</option>
                 <option value="rounded-3">Rounded (12px)</option>
                 <option value="rounded-4">Soft (16px)</option>
@@ -159,7 +161,7 @@
 <script setup>
 import ColorPickerControl from '../common/ColorPickerControl.vue';
 
-defineProps({
+const props = defineProps({
   block: {
     type: Object,
     required: true
@@ -173,4 +175,10 @@ defineProps({
     default: 'content'
   }
 });
+
+function onAccentTypeChange() {
+  if (props.settings.accentType === 'icon' && !props.settings.icon) {
+    props.settings.icon = 'fas fa-shield-alt';
+  }
+}
 </script>

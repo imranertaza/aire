@@ -153,6 +153,7 @@ Route::controller(\App\Http\Controllers\StorefrontController::class)->group(func
     Route::get('/about', 'about')->name('about');
     Route::get('/resources', 'resources')->name('resources');
     Route::get('/resources/category/{slug}', 'resourceCategory')->name('resources.category');
+    Route::get('/resources/preview/{id}', 'previewResource')->name('resources.preview');
     Route::get('/resources/download/{id}', 'downloadResource')->name('resources.download');
     Route::get('/contact', 'contact')->name('contact');
     Route::post('/contact', 'submitContact')->name('contact.submit');

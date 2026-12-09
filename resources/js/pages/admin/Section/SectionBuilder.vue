@@ -1034,6 +1034,7 @@
                       <select v-model="form.container_type" class="form-control form-control-sm">
                         <option value="container">Standard Container (1200px)</option>
                         <option value="container-fluid">Full Width Fluid (container-fluid)</option>
+                        <option value="w-100">Full Width (No Container)</option>
                       </select>
                     </div>
                   </div>

@@ -142,10 +142,10 @@
                 data-product-id="{{ $product->id }}">Buy</button>
             <div class="d-flex flex-column gap-0">
                 @if ($hasSpecial)
-                    <span class="product-card__price pre">${{ number_format($price, 2) }}</span>
-                    <span class="product-card__price">${{ number_format($specialPrice, 2) }}</span>
+                    <span class="product-card__price pre">{{ format_price($price) }}</span>
+                    <span class="product-card__price">{{ format_price($specialPrice) }}</span>
                 @else
-                    <span class="product-card__price">${{ number_format($price, 2) }}</span>
+                    <span class="product-card__price">{{ format_price($price) }}</span>
                 @endif
             </div>
         </div>

@@ -65,7 +65,11 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-filter-options" data-toggle="pill" href="#custom-tabs-filter-options"
-                                    role="tab" aria-controls="custom-tabs-filter-options" aria-selected="false">Filter Options</a>
+                                    role="tab" aria-controls="custom-tabs-filter-options" aria-selected="false">Filter</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="tab-step-filter-options" data-toggle="pill" href="#custom-tabs-step-filter-options"
+                                    role="tab" aria-controls="custom-tabs-step-filter-options" aria-selected="false">Step Filter</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" id="tab-options" data-toggle="pill" href="#custom-tabs-options"
@@ -174,22 +178,22 @@
                                                 required />
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>Weight</label>
+                                            <label>Weight <span class="badge badge-light border ml-1">{{ getUnit('weight', 'kg') }}</span></label>
                                             <input min="0" type="number" step="0.0001" class="form-control"
                                                 v-model="form.weight" />
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>Length</label>
+                                            <label>Length <span class="badge badge-light border ml-1">{{ getUnit('length', 'inch') }}</span></label>
                                             <input min="0" type="number" step="0.0001" class="form-control"
                                                 v-model="form.length" />
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>Width</label>
+                                            <label>Width <span class="badge badge-light border ml-1">{{ getUnit('length', 'inch') }}</span></label>
                                             <input min="0" type="number" step="0.0001" class="form-control"
                                                 v-model="form.width" />
                                         </div>
                                         <div class="col-md-3 form-group">
-                                            <label>Height</label>
+                                            <label>Height <span class="badge badge-light border ml-1">{{ getUnit('length', 'inch') }}</span></label>
                                             <input min="0" type="number" step="0.0001" class="form-control"
                                                 v-model="form.height" />
                                         </div>
@@ -550,11 +554,10 @@
                                     <div v-else class="alert alert-info">No options added yet.</div>
                                 </div>
 
-                                <!-- Filter Options Tab -->
+                                <!-- Filter Options Tab (Catalog Filters) -->
                                 <div class="tab-pane fade" id="custom-tabs-filter-options" role="tabpanel"
                                     aria-labelledby="tab-filter-options">
                                     <div class="row mb-3">
-                                        <!-- 1. Storefront Catalog Filter Dropdown -->
                                         <div class="col-md-6 mb-2">
                                             <label class="font-weight-bold text-primary">
                                                 <i class="fas fa-filter mr-1"></i> Add Storefront Catalog Filter
@@ -568,23 +571,8 @@
                                             </select>
                                             <small class="text-muted">Shown in storefront sidebar on /products-filter</small>
                                         </div>
-
-                                        <!-- 2. Guided Product Finder Dropdown -->
-                                        <div class="col-md-6 mb-2">
-                                            <label class="font-weight-bold text-info">
-                                                <i class="fas fa-magic mr-1"></i> Add Guided Product Finder Option
-                                            </label>
-                                            <select class="form-control" v-model="selectedGuidedFilterOptionToAdd"
-                                                @change="addGuidedFilterOptionRow">
-                                                <option value="">-- Select Guided Finder Step --</option>
-                                                <option v-for="opt in guidedFilterOptions" :key="opt.id" :value="opt">
-                                                    Step {{ opt.guided_step_number || '•' }}: {{ opt.name }}
-                                                </option>
-                                            </select>
-                                            <small class="text-muted">Shown in 10-step wizard journey on /product-finder</small>
-                                        </div>
                                     </div>
-                                    <div class="table-responsive" v-if="form.filter_options.length > 0">
+                                    <div class="table-responsive" v-if="form.filter_options.some(fOpt => !isGuidedOption(fOpt))">
                                         <table class="table table-bordered">
                                             <thead class="bg-light">
                                                 <tr>
@@ -594,13 +582,10 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(fOpt, index) in form.filter_options" :key="index">
+                                                <tr v-for="(fOpt, index) in form.filter_options" :key="index" v-show="!isGuidedOption(fOpt)">
                                                     <td>
                                                         <div class="d-flex align-items-center">
-                                                            <span v-if="isGuidedOption(fOpt)" class="badge badge-info text-uppercase mr-2 px-2 py-1">
-                                                                <i class="fas fa-magic mr-1"></i> Step {{ getGuidedStepNum(fOpt) || '•' }}
-                                                            </span>
-                                                            <span v-else class="badge badge-primary text-uppercase mr-2 px-2 py-1">
+                                                            <span class="badge badge-primary text-uppercase mr-2 px-2 py-1">
                                                                 <i class="fas fa-filter mr-1"></i> Catalog
                                                             </span>
                                                             <span class="font-weight-bold">{{ fOpt.filter_option_name }}</span>
@@ -614,7 +599,7 @@
                                                                 :key="val.id" :value="val.id">{{ val.name }}</option>
                                                         </select>
                                                     </td>
-                                                    <td>
+                                                    <td class="text-center">
                                                         <button type="button" class="btn btn-sm btn-danger"
                                                             @click="removeFilterOptionRow(index)">
                                                             <i class="fas fa-trash"></i>
@@ -624,67 +609,70 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div v-else class="alert alert-info">No filter options added yet.</div>
+                                    <div v-else class="alert alert-info">No catalog filter options added yet.</div>
                                 </div>
 
-                                <!-- Attributes Tab -->
-                                <div class="tab-pane fade" id="custom-tabs-attributes" role="tabpanel"
-                                    aria-labelledby="tab-attributes">
-                                    <div class="table-responsive">
+                                <!-- Step Filter Options Tab (Guided Product Finder) -->
+                                <div class="tab-pane fade" id="custom-tabs-step-filter-options" role="tabpanel"
+                                    aria-labelledby="tab-step-filter-options">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="font-weight-bold text-info">
+                                                <i class="fas fa-magic mr-1"></i> Add Guided Product Finder Option
+                                            </label>
+                                            <select class="form-control" v-model="selectedGuidedFilterOptionToAdd"
+                                                @change="addGuidedFilterOptionRow">
+                                                <option value="">-- Select Guided Finder Step --</option>
+                                                <option v-for="opt in guidedFilterOptions" :key="opt.id" :value="opt">
+                                                    Step {{ opt.guided_step_number || '•' }}: {{ opt.name }}
+                                                </option>
+                                            </select>
+                                            <small class="text-muted">Filterable steps (1–7) of the 10-step wizard on /product-finder</small>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive" v-if="form.filter_options.some(fOpt => isGuidedOption(fOpt))">
                                         <table class="table table-bordered">
                                             <thead class="bg-light">
                                                 <tr>
-                                                    <th>Attribute Group</th>
-                                                    <th>Attribute Name</th>
-                                                    <th>Details / Text</th>
-                                                    <th>Sort Order</th>
-                                                    <th>Action</th>
+                                                    <th style="width: 35%;">Step Filter Option</th>
+                                                    <th style="width: 50%;">Step Filter Option Value</th>
+                                                    <th style="width: 15%;" class="text-center">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(attr, index) in form.attributes" :key="index">
+                                                <tr v-for="(fOpt, index) in form.filter_options" :key="index" v-show="isGuidedOption(fOpt)">
                                                     <td>
-                                                        <select class="form-control" v-model="attr.attribute_group_id"
+                                                        <div class="d-flex align-items-center">
+                                                            <span class="badge badge-info text-uppercase mr-2 px-2 py-1">
+                                                                <i class="fas fa-magic mr-1"></i> Step {{ getGuidedStepNum(fOpt) || '•' }}
+                                                            </span>
+                                                            <span class="font-weight-bold">{{ fOpt.filter_option_name }}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-control" v-model="fOpt.filter_option_value_id"
                                                             required>
-                                                            <option value="">-- Select Group --</option>
-                                                            <option v-for="g in attributeGroups" :key="g.id"
-                                                                :value="g.id">{{ g.name }}</option>
+                                                            <option value="">-- Select Value --</option>
+                                                            <option v-for="val in fOpt.available_values"
+                                                                :key="val.id" :value="val.id">{{ val.name }}</option>
                                                         </select>
                                                     </td>
-                                                    <td>
-                                                        <input type="text" class="form-control" v-model="attr.name"
-                                                            required />
-                                                    </td>
-                                                    <td>
-                                                        <textarea class="form-control" v-model="attr.details"
-                                                            rows="2"></textarea>
-                                                    </td>
-                                                    <td>
-                                                        <input min="0" type="number" class="form-control"
-                                                            v-model="attr.sort_order" />
-                                                    </td>
-                                                    <td>
+                                                    <td class="text-center">
                                                         <button type="button" class="btn btn-sm btn-danger"
-                                                            @click="removeAttributeRow(index)">
+                                                            @click="removeFilterOptionRow(index)">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </td>
                                                 </tr>
                                             </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <td colspan="4"></td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-sm btn-primary"
-                                                            @click="addAttributeRow">
-                                                            <i class="fas fa-plus"></i> Add
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            </tfoot>
                                         </table>
                                     </div>
+                                    <div v-else class="alert alert-info">No step filter options added yet.</div>
                                 </div>
+
+                                <!-- Attributes Tab -->
+                                <AttributesTab :form="form" :attribute-groups="attributeGroups"
+                                    :current-product-id="route.params.id" />
 
                                 <!-- Specials Tab -->
                                 <div class="tab-pane fade" id="custom-tabs-specials" role="tabpanel"
@@ -1961,7 +1949,7 @@
                                                                             <i class="bi bi-arrow-right"></i>
                                                                         </button>
                                                                         <div class="ductless-price-wrap">
-                                                                            <div class="ductless-price">${{ form.price || '0.00' }}</div>
+                                                                            <div class="ductless-price">{{ formatPrice(form.price || 0) }}</div>
                                                                             <span class="ductless-learn-more">
                                                                                 <span>Learn more</span>
                                                                                 <i class="bi bi-chevron-right"></i>
@@ -2185,7 +2173,7 @@
                                                                             <i class="bi bi-arrow-right"></i>
                                                                         </button>
                                                                         <div class="ductless-price-wrap">
-                                                                            <div class="ductless-price">${{ form.price || '0.00' }}</div>
+                                                                            <div class="ductless-price">{{ formatPrice(form.price || 0) }}</div>
                                                                             <span class="ductless-learn-more">
                                                                                 <span>Learn more</span>
                                                                                 <i class="bi bi-chevron-right"></i>
@@ -2751,11 +2739,13 @@ import DashboardHeader from '@/components/DashboardHeader.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useToast } from '@/composables/useToast';
+import { useUnitStandards } from '@/composables/useUnitStandards';
 import '@jaxtheprime/vue3-dropzone/dist/style.css';
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 import { getImageCacheUrl, getImagePath, generateSlug, getImageUrl } from '../../../../layouts/helpers/helpers';
 import MediaGalleryModal from '@/components/MediaGalleryModal.vue';
+import AttributesTab from './components/AttributesTab.vue';
 import {
     extractYouTubeId,
     extractVimeoId,
@@ -2769,6 +2759,8 @@ import {
 const router = useRouter();
 const route = useRoute();
 const toast = useToast();
+const { loadUnits, getUnit, formatPrice } = useUnitStandards();
+loadUnits();
 const loading = ref(false);
 const initialLoading = ref(true);
 

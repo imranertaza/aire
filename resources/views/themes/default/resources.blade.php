@@ -183,7 +183,7 @@
 
             .brochure-preview-box {
                 position: relative;
-                height: 200px;
+                aspect-ratio: 16 / 10;
                 background: #f1f5f9;
                 padding: 0;
                 overflow: hidden;
@@ -192,13 +192,26 @@
             .brochure-preview-img {
                 width: 100%;
                 height: 100%;
-                object-fit: cover;
+                object-fit: contain;
                 display: block;
-                transition: transform 0.35s ease;
             }
 
-            .brochure-card:hover .brochure-preview-img {
-                transform: scale(1.04);
+            .brochure-preview-trigger {
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                width: 100%;
+                height: 100%;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                cursor: pointer;
+            }
+
+            .brochure-preview-trigger:focus-visible,
+            .brochure-title-preview-trigger:focus-visible {
+                outline: 3px solid var(--color-primary, #0095DA);
+                outline-offset: -3px;
             }
 
             .brochure-float-badge,
@@ -256,6 +269,16 @@
                 margin-bottom: 6px;
                 letter-spacing: -0.2px;
                 line-height: 1.35;
+            }
+
+            .brochure-title-preview-trigger {
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
             }
 
             .brochure-card-desc {
@@ -825,6 +848,8 @@
         </div>
     </div>
 
+    @include('themes.default.partials.resource_pdf_preview_modal')
+
     <!-- Download Feedback Toast -->
     <div id="resourceToast" class="resource-toast">
         <i class="bi bi-check-circle-fill text-success fs-5"></i>
@@ -838,69 +863,149 @@
             // 1. Sidebar and Mobile Navigation Smooth Scroll & Active State
             const sidebarLinks = document.querySelectorAll('#resourcesSidebar .menu-item');
             const mobilePills = document.querySelectorAll('.mobile-category-scroll-track .mobile-cat-pill');
-            const sections = document.querySelectorAll('.content-section');
+            const sections = Array.from(document.querySelectorAll('.content-section'));
+
+            let isClickScrolling = false;
+            let clickScrollTimer = null;
+            let scrollRafId = null;
+            let lastActiveId = null;
+
+            function getHeaderOffset() {
+                const siteHeader = document.querySelector('.site-header');
+                const headerHeight = siteHeader ? Math.round(siteHeader.getBoundingClientRect().height) : 76;
+                return Math.max(85, headerHeight + 16);
+            }
 
             function setActiveLink(targetId) {
+                if (!targetId || targetId === lastActiveId) return;
+                const shouldScrollPill = lastActiveId !== null;
+                lastActiveId = targetId;
+
                 sidebarLinks.forEach(link => {
-                    if (link.getAttribute('href') === '#' + targetId || link.getAttribute('data-target') ===
-                        targetId) {
-                        link.classList.add('active');
-                    } else {
-                        link.classList.remove('active');
-                    }
+                    const isMatch = link.getAttribute('href') === '#' + targetId ||
+                        link.getAttribute('data-target') === targetId;
+                    link.classList.toggle('active', isMatch);
                 });
 
                 mobilePills.forEach(pill => {
-                    if (pill.getAttribute('href') === '#' + targetId) {
-                        pill.classList.add('active');
-                    } else {
-                        pill.classList.remove('active');
+                    const isMatch = pill.getAttribute('href') === '#' + targetId;
+                    pill.classList.toggle('active', isMatch);
+                    if (isMatch && shouldScrollPill) {
+                        pill.scrollIntoView({
+                            behavior: 'smooth',
+                            inline: 'center',
+                            block: 'nearest'
+                        });
                     }
                 });
+            }
+
+            function unlockClickScroll() {
+                clearTimeout(clickScrollTimer);
+                clickScrollTimer = setTimeout(() => {
+                    isClickScrolling = false;
+                }, 80);
+            }
+
+            function scrollToTarget(targetElem, targetId) {
+                if (!targetElem) return;
+
+                isClickScrolling = true;
+                clearTimeout(clickScrollTimer);
+                clickScrollTimer = setTimeout(unlockClickScroll, 1050);
+
+                setActiveLink(targetId);
+
+                const headerOffset = getHeaderOffset();
+
+                if (window.lenisInstance && typeof window.lenisInstance.scrollTo === 'function') {
+                    window.lenisInstance.scrollTo(targetElem, {
+                        offset: -headerOffset,
+                        duration: 0.9,
+                        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                        onComplete: unlockClickScroll
+                    });
+                } else {
+                    const offsetPosition = targetElem.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                    window.scrollTo({
+                        top: Math.max(0, offsetPosition),
+                        behavior: 'smooth'
+                    });
+                }
             }
 
             [...sidebarLinks, ...mobilePills].forEach(link => {
                 link.addEventListener('click', function(e) {
                     const href = this.getAttribute('href');
-                    if (href && href.startsWith('#')) {
-                        e.preventDefault();
+                    if (href && href.startsWith('#') && href.length > 1) {
                         const targetElem = document.querySelector(href);
                         if (targetElem) {
-                            const headerOffset = 100;
-                            const elementPosition = targetElem.getBoundingClientRect().top;
-                            const offsetPosition = elementPosition + window.pageYOffset -
-                                headerOffset;
-
-                            window.scrollTo({
-                                top: offsetPosition,
-                                behavior: 'smooth'
-                            });
-
-                            setActiveLink(href.replace('#', ''));
+                            e.preventDefault();
+                            // Prevent global main.js a[href^="#"] listener from double-scrolling with a conflicting offset
+                            e.stopPropagation();
+                            scrollToTarget(targetElem, href.slice(1));
                         }
                     }
                 });
             });
 
-            // 2. ScrollSpy highlight
-            window.addEventListener('scroll', function() {
-                let currentSectionId = '';
-                const scrollPos = window.pageYOffset + 140;
+            // 2. Zoom-safe ScrollSpy highlight using viewport coordinates (getBoundingClientRect)
+            function updateActiveSectionOnScroll() {
+                if (isClickScrolling || sections.length === 0) return;
 
-                sections.forEach(section => {
-                    const sectionTop = section.offsetTop;
-                    const sectionHeight = section.offsetHeight;
-                    if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
-                        currentSectionId = section.getAttribute('id');
+                const activationLine = getHeaderOffset() + 45;
+                let currentSectionId = '';
+
+                // Pick the last section whose top edge has reached or passed the activation line
+                for (let i = 0; i < sections.length; i++) {
+                    const section = sections[i];
+                    if (section.offsetParent === null) continue;
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= activationLine) {
+                        currentSectionId = section.getAttribute('id') || '';
                     }
-                });
+                }
+
+                // When scrolled above the first section, highlight #cat-all ("Resources All")
+                if (!currentSectionId) {
+                    currentSectionId = 'cat-all';
+                } else {
+                    // When scrolled to the very bottom of the page, ensure a short last section can activate
+                    const lastSection = sections[sections.length - 1];
+                    const bodyBottom = document.body.getBoundingClientRect().bottom;
+                    if (
+                        lastSection &&
+                        window.scrollY > 50 &&
+                        bodyBottom <= window.innerHeight + 6 &&
+                        lastSection.getBoundingClientRect().top < window.innerHeight * 0.45
+                    ) {
+                        currentSectionId = lastSection.getAttribute('id') || currentSectionId;
+                    }
+                }
 
                 if (currentSectionId) {
                     setActiveLink(currentSectionId);
                 }
+            }
+
+            window.addEventListener('scroll', function() {
+                if (isClickScrolling || scrollRafId !== null) return;
+                scrollRafId = requestAnimationFrame(function() {
+                    scrollRafId = null;
+                    updateActiveSectionOnScroll();
+                });
             }, {
                 passive: true
             });
+
+            if (window.location.hash && window.location.hash.length > 1) {
+                const initialTarget = document.querySelector(window.location.hash);
+                if (initialTarget) {
+                    setTimeout(() => scrollToTarget(initialTarget, window.location.hash.slice(1)), 250);
+                }
+            } else {
+                updateActiveSectionOnScroll();
+            }
 
             // 3. Global & Section Live Search Filtering
             const globalSearch = document.getElementById('globalResourceSearch');

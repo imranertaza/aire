@@ -28,6 +28,7 @@
       <div class="form-group mb-2" v-if="settings.isDivider">
         <label class="small font-weight-bold text-dark">Divider Style</label>
         <select v-model="settings.dividerStyle" class="form-control form-control-sm">
+          <option value="">None</option>
           <option value="solid">Solid Line</option>
           <option value="dashed">Dashed Line</option>
           <option value="dotted">Dotted Line</option>

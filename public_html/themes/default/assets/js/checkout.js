@@ -105,8 +105,8 @@ $(document).ready(function () {
                                 $('.checkout-discount-row').show();
                                 $('.checkout-discount-val').text(res.formatted_discount);
                             }
-                            $('.checkout-subtotal-val').text(res.formatted_subtotal.replace('$', ''));
-                            $('.checkout-total-val, .checkout-total-btn-val').text(res.formatted_total.replace('$', ''));
+                            $('.checkout-subtotal-val').text(Number(res.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                            $('.checkout-total-val, .checkout-total-btn-val').text(Number(res.grand_total || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
                         }
                     }
                 }
@@ -253,7 +253,7 @@ $(document).ready(function () {
                                 <i class="bi bi-tag-fill fs-15" style="color: var(--color-primary);"></i>
                                 <div>
                                     <span class="fw-bold fs-14" style="color: var(--color-primary);">${code.toUpperCase()}</span>
-                                    <p class="mb-0 fs-12 text-muted">Coupon applied &mdash; saving $${saving}</p>
+                                    <p class="mb-0 fs-12 text-muted">Coupon applied &mdash; saving ${window.CURRENCY_SYMBOL || ''}${saving}</p>
                                 </div>
                             </div>
                             <button type="button" id="btnRemoveCoupon"

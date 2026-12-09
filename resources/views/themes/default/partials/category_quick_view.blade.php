@@ -3,7 +3,7 @@
     $trackId = 'megamenuProductsTrack-cat-' . $cat->id;
     $prevBtnId = 'megamenuScrollPrev-cat-' . $cat->id;
     $nextBtnId = 'megamenuScrollNext-cat-' . $cat->id;
-    $currencySymbol = '$';
+    $currencySymbol = currency_symbol();
     $childCategories = $cat->children ?? collect();
     $hasChildren = $childCategories->isNotEmpty();
 @endphp

@@ -4,7 +4,7 @@
     $sku = $product->product_code ?? ($product->model ?? 'AIRE-' . $product->id);
     $currentPrice = (float) ($product->special && $product->special->price > 0 ? $product->special->price : ($product->price ?? 0));
     $inStock = ($product->quantity ?? 0) > 0;
-    $currency = 'USD';
+    $currency = currency_code();
     $productImgUrl = getImageUrl($product->main_image ?: ($product->image ?: null), null, null, ['raw' => true]);
     $canonicalUrl = route('products.detail', $product->slug ?? $product->id);
     $primaryCat = $product->categories->first() ?? null;

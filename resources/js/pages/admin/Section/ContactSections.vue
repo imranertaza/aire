@@ -51,6 +51,14 @@
       </div>
 
       <!-- Unified Layout Pipeline Component -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div><h5 class="mb-1">Native contact content</h5><p class="text-muted mb-0">Edit form labels, contact hours, topic cards, sidebar support and footer copy.</p></div>
+          <router-link v-if="contactSection" :to="{ name: 'UpdateSection', params: { id: contactSection.id } }" class="btn btn-primary"><i class="fas fa-edit mr-1"></i>Edit contact page content</router-link>
+          <span v-else class="text-muted">Contact content section is being initialized. Refresh this page in a moment.</span>
+        </div>
+      </div>
+
       <PageSectionPipeline
         page-key="contact"
         page-title="Contact Us Page Flow"
@@ -107,7 +115,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+import axios from 'axios';
 import DashboardHeader from '@/components/DashboardHeader.vue';
 import PageSectionPipeline from './builder/PageSectionPipeline.vue';
 
@@ -135,6 +144,14 @@ const contactNativeList = [
     desc: 'Global headquarters information card, operating hours, social community links, commercial IAQ topic boxes, and inquiry message form.'
   }
 ];
+const contactSection = ref(null);
+onMounted(async () => {
+  try {
+    const response = await axios.get('/api/sections', { params: { per_page: 100 } });
+    const sections = response.data.data?.data || response.data.data || [];
+    contactSection.value = sections.find(section => section.name === 'contact_page') || null;
+  } catch (error) { console.error('Could not load contact page section', error); }
+});
 
 function onPipelineSaved() {
   console.log('Contact Us page layout pipeline updated and cached.');

@@ -38,6 +38,8 @@ class DatabaseSeeder extends Seeder
             $this->call(SettingsSeeder::class);
             $this->call(SectionSeeder::class);
             $this->call(ResourceSeeder::class);
+            $this->call(FilterOptionSeeder::class);
+            $this->call(ProductFilterOptionSeeder::class);
             if (DB::getDriverName() === 'mysql') {
                 DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             }

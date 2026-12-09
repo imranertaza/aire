@@ -5,7 +5,7 @@
     $accentType = $s['accentType'] ?? (!empty($s['number']) ? 'number' : (!empty($s['badge']) ? 'badge' : (!empty($s['icon']) ? 'icon' : 'none')));
     $number = $s['number'] ?? '';
     $badge = $s['badge'] ?? '';
-    $icon = $s['icon'] ?? '';
+    $icon = !empty($s['icon']) ? $s['icon'] : ($accentType === 'icon' ? 'fas fa-shield-alt' : '');
     $preset = $s['cardStylePreset'] ?? (!empty($s['isGlass']) ? 'glass' : 'white');
     $pad = $s['padding'] ?? 'p-4';
     $rounded = $s['rounded'] ?? 'rounded-4';

@@ -147,7 +147,7 @@
                                                         {{ $order->shipping_city }} {{ $order->shipping_postcode }}
                                                     </div>
                                                 </td>
-                                                <td class="fw-bold text-dark fs-15">${{ number_format($order->total, 2) }}</td>
+                                                <td class="fw-bold text-dark fs-15">{{ format_price($order->total) }}</td>
                                                 <td>
                                                     @php
                                                         $statusLower = strtolower($order->status_name ?? '');

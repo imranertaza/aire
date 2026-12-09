@@ -19,7 +19,7 @@
 
 .home-hero-swiper {
     position: relative;
-    border-radius: 20px;
+    /* border-radius: 20px; */
     overflow: hidden;
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
 }
@@ -27,7 +27,8 @@
 .home-hero-slide {
     position: relative;
     width: 100%;
-    height: 520px;
+    height: calc((100dvh / var(--site-zoom-xxl, 0.92)) - 105px);
+    min-height: 520px;
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -175,9 +176,17 @@
     transform: scale(1.35);
 }
 
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .home-hero-slide {
+        height: calc((100dvh / var(--site-zoom-lg, 0.94)) - 105px);
+        min-height: 480px;
+    }
+}
+
 @media (max-width: 991.98px) {
     .home-hero-slide {
-        height: 440px;
+        height: calc(100dvh - 96px);
+        min-height: 440px;
         padding-bottom: 48px;
     }
 
@@ -192,7 +201,8 @@
     }
 
     .home-hero-slide {
-        height: 380px;
+        height: calc(100dvh - 88px);
+        min-height: 380px;
         padding-bottom: 40px;
     }
 
@@ -1288,6 +1298,37 @@
     padding: 15px 0;
 }
 
+@media (min-width: 768px) {
+    .home-lifestyle__content--right {
+        text-align: right;
+    }
+
+    .home-lifestyle__content--right .home-lifestyle__item-desc {
+        margin-left: auto;
+    }
+
+    .home-lifestyle__content--left {
+        text-align: left;
+    }
+
+    .home-lifestyle__content--left .home-lifestyle__item-desc {
+        margin-right: auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .home-lifestyle__content--right,
+    .home-lifestyle__content--left {
+        text-align: left;
+    }
+
+    .home-lifestyle__content--right .home-lifestyle__item-desc,
+    .home-lifestyle__content--left .home-lifestyle__item-desc {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
 .home-lifestyle__item-title {
     font-size: 20px;
     font-weight: 700;
@@ -1312,12 +1353,8 @@
     box-shadow: 0 14px 35px -8px rgba(0, 0, 0, 0.08);
     transition: box-shadow 0.4s ease;
     background: #f8fafc;
-    /* transform-style: preserve-3d; */
-    perspective: 1000px;
-    will-change: transform;
     width: 100%;
-    aspect-ratio: 856 / 385;
-    min-height: 280px;
+    max-height: 350px;
 }
 
 .home-lifestyle__img-box:hover {
@@ -1326,11 +1363,11 @@
 
 .home-lifestyle__img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    max-height: 350px;
     display: block;
     object-fit: cover;
     object-position: center;
-    will-change: transform;
     pointer-events: none;
 }
 
@@ -1393,8 +1430,6 @@
 
     .home-lifestyle__img-box {
         border-radius: 14px;
-        min-height: 200px;
-        aspect-ratio: 16 / 10;
     }
 }
 
@@ -1695,10 +1730,7 @@ div.pin-spacer {
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
 }
 
-.home-video__box.is-paused:hover,
-.home-video__box:not(.has-started):hover {
-    transform: translateY(-4px);
-}
+
 
 /* HTML5 Video Element */
 .home-video__player {

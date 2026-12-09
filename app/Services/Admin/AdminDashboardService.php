@@ -87,7 +87,7 @@ class AdminDashboardService
         $stats = [
             'totalProducts'       => number_format($totalProducts),
             'totalProductsRaw'    => $totalProducts,
-            'totalRevenue'        => '$' . number_format($totalRevenue, 2),
+            'totalRevenue'        => format_price($totalRevenue),
             'totalRevenueRaw'     => $totalRevenue,
             'newOrders'           => number_format($newOrdersCount),
             'newOrdersRaw'        => $newOrdersCount,
@@ -174,7 +174,7 @@ class AdminDashboardService
                     'id'          => $order->id,
                     'customer'    => $customerName,
                     'product'     => $productName,
-                    'amount'      => '$' . number_format((float) ($order->final_amount ?: $order->total), 2),
+                    'amount'      => format_price((float) ($order->final_amount ?: $order->total)),
                     'status'      => $statusName,
                     'statusClass' => $statusClass,
                     'date'        => $order->created_at ? $order->created_at->format('M d, Y') : 'N/A',
@@ -206,7 +206,7 @@ class AdminDashboardService
                 'name'     => $item->product?->name ?? ('Product #' . $item->product_id),
                 'category' => $catName,
                 'sold'     => (int) $item->total_sold,
-                'revenue'  => '$' . number_format((float) ($item->total_revenue ?: 0), 2),
+                'revenue'  => format_price((float) ($item->total_revenue ?: 0)),
             ];
         });
 
@@ -226,7 +226,7 @@ class AdminDashboardService
                         'name'     => $p->name,
                         'category' => $p->categories->first()?->category_name ?? 'General',
                         'sold'     => 0,
-                        'revenue'  => '$' . number_format((float) $p->price, 2),
+                        'revenue'  => format_price((float) $p->price),
                     ];
                 });
 

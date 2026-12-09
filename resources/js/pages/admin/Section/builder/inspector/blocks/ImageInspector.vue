@@ -111,6 +111,7 @@
         <div class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Max Width</label>
           <select v-model="settings.maxWidth" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="100%">100% Full Column</option>
             <option value="85%">85% Column Width</option>
             <option value="70%">70% Column Width</option>
@@ -137,6 +138,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Object Fit</label>
               <select v-model="settings.objectFit" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="cover">Cover (Crop)</option>
                 <option value="contain">Contain (Fit)</option>
                 <option value="fill">Fill</option>
@@ -150,6 +152,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Border Radius</label>
               <select v-model="settings.rounded" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="rounded-0">Square (0)</option>
                 <option value="rounded-2">Subtle (6px)</option>
                 <option value="rounded-3">Rounded (12px)</option>

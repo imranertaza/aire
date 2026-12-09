@@ -8,6 +8,7 @@
     <div class="form-group mb-2">
       <label class="small font-weight-bold text-dark">Font Size Preset</label>
       <select v-model="settings.fontSize" class="form-control form-control-sm">
+        <option value="">None (Default)</option>
         <option value="display-3 font-weight-bold">Display 3 (Extra Large Hero)</option>
         <option value="display-4 font-weight-bold">Display 4 (Large Hero)</option>
         <option value="title-2">Title 2 (Standard Section Header)</option>

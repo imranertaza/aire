@@ -21,7 +21,7 @@
                                 <p class="text-muted fs-13 mb-0">Detailed transaction statement and debit/credit history</p>
                             </div>
                             <div class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-13 fw-semibold">
-                                Balance: ${{ number_format($customer->balance ?? 0.0, 2) }}
+                                Balance: {{ format_price($customer->balance ?? 0.0) }}
                             </div>
                         </div>
 
@@ -69,10 +69,10 @@
                                                 </td>
                                                 <td
                                                     class="fw-semibold {{ $item->transaction_type == 'Dr.' ? 'text-danger' : 'text-success' }}">
-                                                    {{ $item->transaction_type == 'Dr.' ? '-' : '+' }}${{ number_format($item->amount, 2) }}
+                                                    {{ $item->transaction_type == 'Dr.' ? '-' : '+' }}{{ format_price($item->amount) }}
                                                 </td>
                                                 <td class="fw-bold text-dark">
-                                                    ${{ number_format($item->rest_balance ?? 0.0, 2) }}</td>
+                                                    {{ format_price($item->rest_balance ?? 0.0) }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>

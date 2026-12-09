@@ -59,7 +59,7 @@
                                                 <td class="text-secondary fs-13">
                                                     {{ $order->created_at ? $order->created_at->format('M d, Y') : 'N/A' }}
                                                 </td>
-                                                <td class="fw-semibold">${{ number_format($order->total, 2) }}</td>
+                                                <td class="fw-semibold">{{ format_price($order->total) }}</td>
                                                 <td>
                                                     <span
                                                         class="badge bg-primary-subtle text-primary rounded-pill fs-12 px-2.5 py-1">

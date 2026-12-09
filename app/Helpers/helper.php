@@ -424,3 +424,71 @@ if (! function_exists('render_page_slot')) {
         }
     }
 }
+
+if (! function_exists('section_container_class')) {
+    /**
+     * Resolve the container class for a home section.
+     * Full-width sections avoid Bootstrap container gutters and section borders.
+     */
+    function section_container_class(?array $sectionData, string $default = 'container main-container'): string
+    {
+        $type = $sectionData['container_type'] ?? '';
+        if ($type === 'container-fluid') {
+            return 'w-100 px-0 border-0';
+        }
+        if ($type === 'container') {
+            return 'container main-container';
+        }
+        return $default;
+    }
+}
+
+if (! function_exists('display_unit')) {
+    /**
+     * Get the configured Default Display unit for a given unit category.
+     */
+    function display_unit(string $category): string
+    {
+        return app(\App\Services\UnitDisplayService::class)->getDisplayUnit($category);
+    }
+}
+
+if (! function_exists('currency_code')) {
+    /**
+     * Get the active storefront currency code (e.g. 'BDT' or 'USD').
+     */
+    function currency_code(): string
+    {
+        return app(\App\Services\UnitDisplayService::class)->getCurrencyCode();
+    }
+}
+
+if (! function_exists('currency_symbol')) {
+    /**
+     * Get the active storefront currency symbol (e.g. '৳' or '$').
+     */
+    function currency_symbol(): string
+    {
+        return app(\App\Services\UnitDisplayService::class)->getCurrencySymbol();
+    }
+}
+
+if (! function_exists('format_price')) {
+    /**
+     * Format a price amount using the configured currency symbol (no FX conversion).
+     */
+    function format_price(float|int|string|null $amount, int $decimals = 2): string
+    {
+        return app(\App\Services\UnitDisplayService::class)->formatPrice($amount, $decimals);
+    }
+}
+
+if (! function_exists('format_unit')) {
+    /**
+     * Convert and format a measurement value/range into the configured Default Display unit.
+     */
+    function format_unit(string $category, mixed $value, ?string $sourceUnit = null): string
+    {
+        return app(\App\Services\UnitDisplayService::class)->formatUnit($category, $value, $sourceUnit);
+    }
+}

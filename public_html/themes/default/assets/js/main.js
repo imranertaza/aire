@@ -1024,3 +1024,39 @@ $(document).ready(function () {
         });
     });
 })();
+
+// Dynamic Sticky Sidebar Top & Max-Height Synchronization
+(function () {
+    function syncStickySidebarTop() {
+        const header = document.querySelector('.site-header');
+        if (!header) return;
+        const headerHeight = header.offsetHeight || header.getBoundingClientRect().height;
+        if (headerHeight > 0) {
+            const topPx = Math.ceil(headerHeight + 12);
+            document.documentElement.style.setProperty('--sticky-sidebar-top', topPx + 'px');
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncStickySidebarTop);
+    } else {
+        syncStickySidebarTop();
+    }
+
+    window.addEventListener('load', syncStickySidebarTop, { once: true });
+    window.addEventListener('resize', syncStickySidebarTop, { passive: true });
+
+    if ('ResizeObserver' in window) {
+        const attachHeaderObserver = function () {
+            const header = document.querySelector('.site-header');
+            if (!header) return;
+            const ro = new ResizeObserver(syncStickySidebarTop);
+            ro.observe(header);
+        };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', attachHeaderObserver);
+        } else {
+            attachHeaderObserver();
+        }
+    }
+})();

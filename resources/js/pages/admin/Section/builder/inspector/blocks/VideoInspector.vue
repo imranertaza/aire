@@ -158,6 +158,7 @@
         <div class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Max Width</label>
           <select v-model="settings.maxWidth" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="100%">100% Full Column</option>
             <option value="900px">Wide (900px)</option>
             <option value="800px">Standard Video (800px)</option>
@@ -169,6 +170,7 @@
         <div class="form-group mb-2">
           <label class="small font-weight-bold text-dark">Aspect Ratio</label>
           <select v-model="settings.aspectRatio" class="form-control form-control-sm">
+            <option value="">None</option>
             <option value="16:9">16:9 (Standard Widescreen HD)</option>
             <option value="4:3">4:3 (Classic TV)</option>
             <option value="1:1">1:1 (Square / Reel)</option>
@@ -182,6 +184,7 @@
             <div class="form-group mb-2">
               <label class="small font-weight-bold text-dark">Border Radius</label>
               <select v-model="settings.rounded" class="form-control form-control-sm">
+                <option value="">None</option>
                 <option value="rounded-0">Square (0)</option>
                 <option value="rounded-2">Subtle (6px)</option>
                 <option value="rounded-3">Rounded (12px)</option>

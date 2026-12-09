@@ -29,7 +29,7 @@
     $currentPrice =
         (float) ($product->special && $product->special->price > 0 ? $product->special->price : $product->price ?? 0);
     $inStock = ($product->quantity ?? 0) > 0;
-    $currency = 'USD';
+    $currency = currency_code();
     $primaryCat = $product->categories->first();
 
     // Control parallax effects and dark/gradient overlays (0 = Off, 1 = On)
@@ -170,12 +170,10 @@
                     <div class="fw-bold text-dark sticky-price me-1 me-sm-2 text-nowrap" id="stickyProductPrice">
                         @if ($product->special_price)
                             <span
-                                class="text-muted text-decoration-line-through me-1 fs-6 fw-normal sticky-original-price">${{ number_format((float) $product->price, 2) }}</span>
-                            <span
-                                class="sticky-active-price">${{ number_format((float) $product->special_price, 2) }}</span>
+                                class="text-muted text-decoration-line-through me-1 fs-6 fw-normal sticky-original-price">{{ format_price($product->price) }}</span>
+                            <span class="sticky-active-price">{{ format_price($product->special_price) }}</span>
                         @else
-                            <span
-                                class="sticky-active-price">${{ number_format((float) ($product->price ?? 249), 2) }}</span>
+                            <span class="sticky-active-price">{{ format_price($product->price ?? 249) }}</span>
                         @endif
                     </div>
                     <div class="input-group border border-secondary-subtle rounded d-none d-md-flex sticky-qty-group"
@@ -227,13 +225,14 @@
                 <li><a href="{{ route('home') }}" class="text-decoration-none text-muted">Home</a></li>
                 <li class="text-muted px-1">&gt;</li>
                 @if ($primaryCat)
-                    @if ($primaryCat->parent)
-                        <li><a href="{{ route('category.show', $primaryCat->parent->slug ?? $primaryCat->parent->id) }}"
-                                class="text-decoration-none text-muted">{{ $primaryCat->parent->category_name }}</a></li>
-                        <li class="text-muted px-1">&gt;</li>
-                    @endif
-                    <li><a href="{{ route('category.show', $primaryCat->slug ?? $primaryCat->id) }}"
-                            class="text-decoration-none text-muted">{{ $primaryCat->category_name }}</a></li>
+                    @php
+                        $topParentCat = $primaryCat;
+                        while ($topParentCat && $topParentCat->parent) {
+                            $topParentCat = $topParentCat->parent;
+                        }
+                    @endphp
+                    <li><a href="{{ route('category.show', $topParentCat->slug ?? $topParentCat->id) }}"
+                            class="text-decoration-none text-muted">{{ $topParentCat->category_name }}</a></li>
                     <li class="text-muted px-1">&gt;</li>
                 @else
                     <li><a href="{{ route('products.index') }}" class="text-decoration-none text-muted">Products</a></li>
@@ -473,12 +472,12 @@
                         data-has-special="{{ $product->special_price !== null ? '1' : '0' }}">
                         @if ($product->special_price)
                             <span
-                                class="text-muted text-decoration-line-through fs-5 d-block main-original-price">${{ number_format((float) $product->price, 2) }}</span>
+                                class="text-muted text-decoration-line-through fs-5 d-block main-original-price">{{ format_price($product->price) }}</span>
                             <h2 class="text-dark fw-bold mb-0 title-2 main-active-price">
-                                ${{ number_format((float) $product->special_price, 2) }}</h2>
+                                {{ format_price($product->special_price) }}</h2>
                         @else
                             <h2 class="text-dark fw-bold mb-0 title-2 main-active-price">
-                                ${{ number_format((float) $product->price, 2) }}
+                                {{ format_price($product->price) }}
                             </h2>
                         @endif
                     </div>
@@ -506,10 +505,19 @@
                         {{ $product->description->description ?? 'Engineered for precision and protection. The AIRE Airpro Mask FB2 combines industrial-grade H13 HEPA filtration with intelligent airflow sensors to deliver laboratory-clean air in a sophisticated, ergonomic form factor.' }}
                     </p>
 
-                    <!-- 2x2 Feature Check Cards -->
-                    @if ($product->productAttributes && $product->productAttributes->count() > 0)
+                    <!-- Feature Check Cards (General Group Attributes) -->
+                    @php
+                        $generalAttributes = ($product->productAttributes ?? collect())
+                            ->filter(function ($attr) {
+                                $groupName = strtolower(trim((string) ($attr->attributeGroup->name ?? '')));
+                                return in_array($groupName, ['general', 'general specifications'], true);
+                            })
+                            ->sortBy('sort_order')
+                            ->values();
+                    @endphp
+                    @if ($generalAttributes->count() > 0)
                         <div class="row g-2 mb-3">
-                            @foreach ($product->productAttributes->take(4) as $attr)
+                            @foreach ($generalAttributes as $attr)
                                 @php
                                     $label = $attr->details ?? $attr->name;
                                     if (
@@ -601,9 +609,7 @@
                                                 ? $po->price_prefix
                                                 : '+';
                                             $priceAdd =
-                                                $poPrice > 0
-                                                    ? ' (' . $poPrefix . '$' . number_format($poPrice, 2) . ')'
-                                                    : '';
+                                                $poPrice > 0 ? ' (' . $poPrefix . format_price($poPrice) . ')' : '';
                                         @endphp
 
                                         @if ($isHexColor || $isColorOption)
@@ -739,13 +745,6 @@
             $overview?->image ?: 'themes/default/assets/img/products/AIRE Airpro Mask FB2 Technical Visualization.png';
         $overviewImage = getImageCacheUrl($overviewImgPath, 800, 600, 'webp');
 
-        // Dynamic attribute lookups
-        $cadrAttr =
-            $product->productAttributes->firstWhere('name', 'CADR Rating')?->details ??
-            ($product->productAttributes->firstWhere('name', 'CADR')?->details ?? null);
-        $filterAttr =
-            $product->productAttributes->firstWhere('name', 'Filter Grade')?->details ??
-            ($product->productAttributes->firstWhere('name', 'Filter')?->details ?? null);
         $firstCategory = $product->categories->first();
 
         // Feature 1
@@ -754,9 +753,7 @@
         $feat1Desc =
             $overview?->feature1_desc ?:
             ($desc?->feature1_desc ?:
-            ($cadrAttr
-                ? 'Certified Output: ' . $cadrAttr . '. Engineered for high-purity air delivery.'
-                : 'Engineered for cleanrooms, laboratories, and precision fabrication facilities.'));
+            'Engineered for cleanrooms, laboratories, and precision fabrication facilities.');
 
         // Feature 2
         $feat2Icon = $overview?->feature2_icon ?: ($desc?->feature2_icon ?: 'bi bi-buildings');
@@ -764,9 +761,7 @@
         $feat2Desc =
             $overview?->feature2_desc ?:
             ($desc?->feature2_desc ?:
-            ($filterAttr
-                ? 'Filter Grade: ' . $filterAttr . '. High efficiency protection against particulate matter.'
-                : 'Protection against high-density metropolitan particulate and allergens.'));
+            'Protection against high-density metropolitan particulate and allergens.');
     @endphp
 
     <section id="overview" class="container py-5 my-4">
@@ -1125,7 +1120,8 @@
                         @endif
                     @endif
                     @if ($cardCount > 0)
-                        <div class="row g-4 w-100 pb-2 {{ $enableParallaxOverlay ? 'parallax-content' : 'position-relative z-2' }}">
+                        <div
+                            class="row g-4 w-100 pb-2 {{ $enableParallaxOverlay ? 'parallax-content' : 'position-relative z-2' }}">
                             @if ($hasCard1)
                                 <div class="{{ $cardColClass }}">
                                     <div class="precision-card-item h-100">
@@ -1195,7 +1191,65 @@
                         </div>
                     @endif
                 </div>
+
             @endif
+        </section>
+    @endif
+
+    @php
+        $compareAttributes = ($product->productAttributes ?? collect())
+            ->filter(function ($attr) {
+                $groupName = strtolower(trim((string) ($attr->attributeGroup?->name ?? '')));
+                return $groupName === 'compare' && (!empty($attr->name) || !empty($attr->details));
+            })
+            ->sortBy('sort_order')
+            ->values();
+    @endphp
+
+    @if ($compareAttributes->isNotEmpty())
+        <section id="compare-attributes" class="content-visibility-auto container my-4">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="text-center">
+                            <button type="button"
+                                class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold"
+                                id="toggleCompareAttributesBtn"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#compareAttributesWrap"
+                                aria-expanded="false"
+                                aria-controls="compareAttributesWrap"
+                                onclick="this.textContent = this.getAttribute('aria-expanded') === 'true' ? 'Show Less' : 'Show More';">
+                                Show More
+                            </button>
+                        </div>
+                        <div class="collapse mt-4" id="compareAttributesWrap">
+                            <div class="accordion custom-accordion" id="compareAttributesAccordion">
+                                @foreach ($compareAttributes as $index => $attr)
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="headingCompareAttr{{ $attr->id ?? $index }}">
+                                            <button class="accordion-button {{ $index === 0 ? '' : 'collapsed' }}"
+                                                type="button" data-bs-toggle="collapse"
+                                                data-bs-target="#compareAttrCollapse{{ $attr->id ?? $index }}"
+                                                aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
+                                                aria-controls="compareAttrCollapse{{ $attr->id ?? $index }}">
+                                                {{ $attr->name }}
+                                            </button>
+                                        </h2>
+                                        <div id="compareAttrCollapse{{ $attr->id ?? $index }}"
+                                            class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}"
+                                            data-bs-parent="#compareAttributesAccordion">
+                                            <div class="accordion-body">
+                                                {!! nl2br(e($attr->details ?? '')) !!}
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
     @endif
 
@@ -1265,7 +1319,8 @@
                         @endif
                     @endif
                     @if ($hasCard)
-                        <div class="position-relative z-1 {{ $enableParallaxOverlay ? 'parallax-content' : '' }}" style="max-width: 420px;">
+                        <div class="position-relative z-1 {{ $enableParallaxOverlay ? 'parallax-content' : '' }}"
+                            style="max-width: 420px;">
                             <div
                                 style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 16px; padding: 24px; color: #fff;">
                                 @if ($desc->technology_card_title)
@@ -1483,7 +1538,8 @@
                         @if ($enableParallaxOverlay)
                             <div class="app-card parallax-window"
                                 style="min-height: {{ $gridCol === 'col-12' ? '300px' : '280px' }};">
-                                <div class="parallax-slider" data-parallax-speed="6" data-bg="{{ $bgImage }}"></div>
+                                <div class="parallax-slider" data-parallax-speed="6" data-bg="{{ $bgImage }}">
+                                </div>
                                 <div class="parallax-overlay"
                                     style="background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.8) 100%);">
                                 </div>
@@ -1562,7 +1618,7 @@
                                         {{ strtoupper($relProduct->name) }}
                                     </h3>
                                     <span class="text-primary small fw-bold box-item-price">
-                                        ${{ number_format($relProduct->price, 2) }}
+                                        {{ format_price($relProduct->price) }}
                                     </span>
                                 </div>
                             </a>
@@ -1589,29 +1645,30 @@
                     <h2 class="fw-bold text-dark title-2">Frequently Asked Questions</h2>
                 </div>
                 <div class="row">
-                    <div class="col-md-3"></div>
-                    <div class="col-md-9">
-                        <div class="accordion custom-accordion" id="faqAccordion">
-                            @foreach ($product->faqs as $index => $faq)
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header" id="headingFaq{{ $faq->id ?? $index }}">
-                                        <button class="accordion-button {{ $index === 0 ? '' : 'collapsed' }}"
-                                            type="button" data-bs-toggle="collapse"
-                                            data-bs-target="#faqCollapse{{ $faq->id ?? $index }}"
-                                            aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
-                                            aria-controls="faqCollapse{{ $faq->id ?? $index }}">
-                                            {{ $faq->question }}
-                                        </button>
-                                    </h2>
-                                    <div id="faqCollapse{{ $faq->id ?? $index }}"
-                                        class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}"
-                                        data-bs-parent="#faqAccordion">
-                                        <div class="accordion-body">
-                                            {!! nl2br(e($faq->answer)) !!}
+                    <div class="col-12">
+                        <div data-lenis-prevent @if ($product->faqs->count() > 5) style="max-height: 320px; overflow-y: auto; padding-right: 8px;" @endif>
+                            <div class="accordion custom-accordion" id="faqAccordion">
+                                @foreach ($product->faqs as $index => $faq)
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="headingFaq{{ $faq->id ?? $index }}">
+                                            <button class="accordion-button {{ $index === 0 ? '' : 'collapsed' }}"
+                                                type="button" data-bs-toggle="collapse"
+                                                data-bs-target="#faqCollapse{{ $faq->id ?? $index }}"
+                                                aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
+                                                aria-controls="faqCollapse{{ $faq->id ?? $index }}">
+                                                {{ $faq->question }}
+                                            </button>
+                                        </h2>
+                                        <div id="faqCollapse{{ $faq->id ?? $index }}"
+                                            class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}"
+                                            data-bs-parent="#faqAccordion">
+                                            <div class="accordion-body">
+                                                {!! nl2br(e($faq->answer)) !!}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2122,14 +2179,18 @@
                     const newActivePrice = Math.max(0, basePrice + totalOptionDiff);
                     const newOriginalPrice = Math.max(0, originalBasePrice + totalOptionDiff);
 
-                    const formattedActive = '$' + newActivePrice.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    });
-                    const formattedOriginal = '$' + newOriginalPrice.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    });
+                    const formattedActive = window.formatPrice ?
+                        window.formatPrice(newActivePrice) :
+                        ((window.CURRENCY_SYMBOL || '') + newActivePrice.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }));
+                    const formattedOriginal = window.formatPrice ?
+                        window.formatPrice(newOriginalPrice) :
+                        ((window.CURRENCY_SYMBOL || '') + newOriginalPrice.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }));
 
                     // Update main product price elements
                     $('.main-active-price').text(formattedActive);

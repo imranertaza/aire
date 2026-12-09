@@ -77,6 +77,7 @@ class Product extends Model
         Cache::forget('site_default_featured_products');
         Cache::forget('total_active_products_count');
         Cache::forget('filter_steps_data_v9');
+        Cache::forget(\App\Services\Product\ProductFilterService::STEPS_CACHE_KEY);
         Cache::forget('filter_all_option_values_v1');
         Cache::forget('filter_active_db_options');
         Cache::forget(\App\Services\Admin\AdminDashboardService::CACHE_KEY);

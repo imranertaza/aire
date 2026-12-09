@@ -266,7 +266,7 @@ class ProductController extends Controller
         ])->where('status', 1);
 
         $query = $this->filterService->applyFilters($query, $filterParams);
-        $products = $query->latest()->paginate(50)->withQueryString();
+        $products = $query->orderBy('sort_order', 'asc')->latest()->paginate(50)->withQueryString();
 
         $cleanParams = array_filter($request->query(), function ($val) {
             if (is_array($val)) {
@@ -364,6 +364,7 @@ class ProductController extends Controller
             'problem'         => (array) $request->input('problem', []),
             'solution_needed' => (array) $request->input('solution_needed', []),
             'budget'          => $request->input('budget'),
+            'selections'      => (array) $request->input('selections', []),
         ];
 
         $query = Product::where('status', 1)
@@ -449,8 +450,16 @@ class ProductController extends Controller
     {
         $comparedProducts = $this->compareService->getComparedProducts();
         $adSliders = $this->productService->getSliders('compare');
+        $matrix = $this->compareService->getCompareMatrixData($comparedProducts);
+        $compareGroupId = $matrix['compareGroupId'];
+        $compareAttributeNames = $matrix['attributeNames'];
 
-        return \theme_view('compare', compact('comparedProducts', 'adSliders'));
+        return \theme_view('compare', compact(
+            'comparedProducts',
+            'adSliders',
+            'compareGroupId',
+            'compareAttributeNames'
+        ));
     }
 
     /**

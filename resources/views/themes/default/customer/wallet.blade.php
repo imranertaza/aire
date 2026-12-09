@@ -35,7 +35,7 @@
                                 <span class="fs-13 text-uppercase tracking-wider opacity-75 fw-semibold">Current Wallet Balance</span>
                                 <i class="bi bi-wallet2 fs-24"></i>
                             </div>
-                            <h1 class="fw-extrabold mb-3 fs-36">${{ number_format($customer->balance ?? 0.00, 2) }}</h1>
+                            <h1 class="fw-extrabold mb-3 fs-36">{{ format_price($customer->balance ?? 0.00) }}</h1>
                             <div class="d-flex align-items-center justify-content-between pt-3 border-top border-white border-opacity-25 fs-13">
                                 <span>Account Holder: <strong>{{ $customer->firstname }} {{ $customer->lastname }}</strong></span>
                                 <button type="button" class="btn btn-light btn-sm rounded-pill fw-bold text-primary px-3 fs-12 shadow-sm" data-bs-toggle="modal" data-bs-target="#addFundsModal">
@@ -107,7 +107,7 @@
                                                     {{ $req->paymentMethod->name ?? 'Online Payment' }}
                                                 </span>
                                             </td>
-                                            <td class="fw-bold text-dark">${{ number_format($req->amount, 2) }}</td>
+                                            <td class="fw-bold text-dark">{{ format_price($req->amount) }}</td>
                                             <td>
                                                 @if(($req->status ?? 0) == 1)
                                                     <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fs-12 fw-semibold">Approved</span>
@@ -149,9 +149,9 @@
                 @csrf
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fs-13 fw-semibold text-secondary">Deposit Amount ($) <span class="text-danger">*</span></label>
+                        <label class="form-label fs-13 fw-semibold text-secondary">Deposit Amount ({{ currency_symbol() }}) <span class="text-danger">*</span></label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light">$</span>
+                            <span class="input-group-text bg-light">{{ currency_symbol() }}</span>
                             <input type="number" step="0.01" min="1" name="amount" class="form-control" placeholder="50.00" required>
                         </div>
                     </div>

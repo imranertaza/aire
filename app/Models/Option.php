@@ -17,6 +17,7 @@ class Option extends Model
             Cache::forget('filter_budget_option_v1');
             Cache::forget('filter_active_db_options');
             Cache::forget('filter_steps_data_v9');
+            Cache::forget(\App\Services\Product\ProductFilterService::STEPS_CACHE_KEY);
         });
 
         static::deleted(function ($option) {
@@ -25,6 +26,7 @@ class Option extends Model
             Cache::forget('filter_budget_option_v1');
             Cache::forget('filter_active_db_options');
             Cache::forget('filter_steps_data_v9');
+            Cache::forget(\App\Services\Product\ProductFilterService::STEPS_CACHE_KEY);
         });
     }
 

@@ -19,6 +19,10 @@ class WizardFilterRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        if ($this->has('selections')) {
+            return;
+        }
+
         $categorySlugs = (array) $this->input('category_slugs', []);
 
         $this->merge([
@@ -51,6 +55,7 @@ class WizardFilterRequest extends FormRequest
             'problem'         => ['nullable', 'array'],
             'solution_needed' => ['nullable', 'array'],
             'budget'          => ['nullable', 'string', 'max:64'],
+            'selections'      => ['nullable', 'array'],
         ];
     }
 }
