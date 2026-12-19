@@ -49,6 +49,9 @@ return [
 
     'expiration' => null,
 
+    // Mobile admin tokens have a per-token expiry and do not alter SPA sessions.
+    'mobile_token_ttl_days' => (int) env('SANCTUM_MOBILE_TOKEN_TTL_DAYS', 30),
+
     /*
     |--------------------------------------------------------------------------
     | Token Prefix

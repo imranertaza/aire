@@ -12,6 +12,57 @@ use Intervention\Image\ImageManager;
 
 class ImageService
 {
+    /** @var array<string, ImageManager> */
+    protected static array $managers = [];
+
+    /**
+     * Get or create a shared Intervention ImageManager instance for the driver.
+     */
+    protected static function getManager(string $driver): ImageManager
+    {
+        return static::$managers[$driver] ??= new ImageManager(['driver' => $driver]);
+    }
+
+    /**
+     * Parse PHP ini memory_limit string into bytes (-1 for unlimited).
+     */
+    protected static function parseMemoryLimitBytes(string $limit): int
+    {
+        $limit = trim($limit);
+        if ($limit === '' || $limit === '-1') {
+            return -1;
+        }
+        $unit = strtolower(substr($limit, -1));
+        $bytes = (int) $limit;
+        return match ($unit) {
+            'g' => $bytes * 1024 * 1024 * 1024,
+            'm' => $bytes * 1024 * 1024,
+            'k' => $bytes * 1024,
+            default => $bytes,
+        };
+    }
+
+    /**
+     * Estimate uncompressed GD bitmap RAM before decoding to prevent fatal OOM crashes.
+     */
+    protected static function hasEnoughMemoryForImage(string $sourcePath): bool
+    {
+        $info = @getimagesize($sourcePath);
+        if (!$info || empty($info[0]) || empty($info[1])) {
+            return true;
+        }
+
+        $limitBytes = static::parseMemoryLimitBytes((string) ini_get('memory_limit'));
+        if ($limitBytes <= 0) {
+            return true;
+        }
+
+        // Uncompressed RGBA (4 bytes/pixel) + ~2.5x buffer for resize/WebP encoder copy
+        $estimatedBytes = (int) ($info[0] * $info[1] * 4 * 2.5);
+        $availableBytes = ($limitBytes * 0.9) - memory_get_usage(true);
+
+        return $estimatedBytes < $availableBytes;
+    }
     /**
      * Proportional resize maintaining aspect ratio without upscaling.
      *
@@ -153,7 +204,13 @@ class ImageService
         }
 
         // 7. Process image via Intervention Image with safety boundaries
+        $image = null;
         try {
+            if (!static::hasEnoughMemoryForImage($sourcePath)) {
+                Log::warning("ImageService skipped [{$path}] to avoid memory exhaustion.");
+                return static::getBypassUrl($path);
+            }
+
             if (!File::exists($cachedDir)) {
                 File::makeDirectory($cachedDir, 0755, true);
             }
@@ -165,7 +222,7 @@ class ImageService
             if ($h > $maxHeight) $h = $maxHeight;
 
             $driver  = config('imagecache.driver', 'gd');
-            $manager = new ImageManager(['driver' => $driver]);
+            $manager = static::getManager($driver);
             $image   = $manager->make($sourcePath);
 
             switch ($operation) {
@@ -187,7 +244,15 @@ class ImageService
 
                 case 'optimize':
                 default:
-                    // Preserve original dimensions, purely optimize & convert format
+                    // Downscale overly large originals safely while preserving aspect ratio
+                    $optMaxW = min($maxWidth, 2400);
+                    $optMaxH = min($maxHeight, 2400);
+                    if ($image->width() > $optMaxW || $image->height() > $optMaxH) {
+                        $image->resize($optMaxW, $optMaxH, function ($constraint) {
+                            $constraint->aspectRatio();
+                            $constraint->upsize();
+                        });
+                    }
                     break;
             }
 
@@ -201,6 +266,11 @@ class ImageService
         } catch (\Throwable $e) {
             Log::warning("ImageService processing failed for [{$path}]: " . $e->getMessage());
             return static::getBypassUrl($path);
+        } finally {
+            if ($image) {
+                $image->destroy();
+                unset($image);
+            }
         }
     }
 

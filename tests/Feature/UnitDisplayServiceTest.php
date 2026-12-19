@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\UnitDisplayService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class UnitDisplayServiceTest extends TestCase
@@ -31,6 +32,7 @@ class UnitDisplayServiceTest extends TestCase
     public function test_updates_display_units_and_formats_price_directly_without_fx(): void
     {
         $user = User::factory()->create();
+        $user->givePermissionTo(Permission::findOrCreate('update-settings', 'user'));
 
         $payload = [
             'display_units' => json_encode([

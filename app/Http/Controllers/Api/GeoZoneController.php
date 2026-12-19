@@ -50,11 +50,11 @@ class GeoZoneController extends Controller
             'status' => 'nullable|integer|in:0,1',
             'details' => 'nullable|array',
             'details.*.country_id' => 'required|exists:countries,id',
-            'details.*.zone_id' => 'required' // Can be 0
+            'details.*.zone_id' => 'required|integer|min:0' // Can be 0
         ]);
 
         if ($validator->fails()) {
-            return ApiResponse::error('Validation Error', $validator->errors()->toArray());
+            return ApiResponse::error('Validation Error', 422, $validator->errors()->toArray());
         }
 
         $data = $validator->validated();
@@ -102,11 +102,11 @@ class GeoZoneController extends Controller
             'details' => 'nullable|array',
             'details.*.id' => 'nullable|exists:geo_zone_details,id',
             'details.*.country_id' => 'required|exists:countries,id',
-            'details.*.zone_id' => 'required'
+            'details.*.zone_id' => 'required|integer|min:0'
         ]);
 
         if ($validator->fails()) {
-            return ApiResponse::error('Validation Error', $validator->errors()->toArray());
+            return ApiResponse::error('Validation Error', 422, $validator->errors()->toArray());
         }
 
         $data = $validator->validated();

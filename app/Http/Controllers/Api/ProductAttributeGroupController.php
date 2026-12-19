@@ -107,7 +107,7 @@ class ProductAttributeGroupController extends Controller
 
 
     /**
-     * Display a specific attribute group.
+     * Store a newly created attribute group.
      */
     public function store(Request $request)
     {

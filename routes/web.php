@@ -179,7 +179,6 @@ Route::controller(\App\Http\Controllers\ProductController::class)->group(functio
     Route::get('/filter', 'filter')->name('products.filter-step');
     Route::get('/product-finder', 'filter')->name('products.finder');
     Route::get('/finder', 'filter')->name('products.finder-short');
-    Route::match(['get', 'post'], '/api/filter-wizard/query', 'filterStepApi')->name('api.filter-step.query');
     Route::get('/products/{slug}', 'productDetail')->name('products.detail');
     Route::get('/favorite', 'favorite')->name('favorite');
     Route::post('/favorite/toggle', 'toggleFavorite')->name('favorite.toggle');

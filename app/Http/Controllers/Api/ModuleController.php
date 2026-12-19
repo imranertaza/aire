@@ -44,7 +44,7 @@ class ModuleController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return ApiResponse::error('Validation Error', $validator->errors()->toArray());
+            return ApiResponse::error('Validation Error', 422, $validator->errors()->toArray());
         }
 
         DB::beginTransaction();
@@ -69,5 +69,13 @@ class ModuleController extends Controller
         $module->save();
 
         return ApiResponse::success($module, 'Status updated successfully');
+    }
+
+    /**
+     * Alias for updateStatus to support POST /api/modules/{module}/toggle.
+     */
+    public function toggle(Request $request, $module)
+    {
+        return $this->updateStatus($request, $module);
     }
 }

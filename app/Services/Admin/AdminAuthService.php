@@ -11,6 +11,36 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminAuthService
 {
+    /** Authenticate an admin and issue a Sanctum token for one mobile device. */
+    public function issueMobileToken(array $credentials, string $deviceName): array
+    {
+        /** @var User|null $admin */
+        $admin = User::query()->where('email', $credentials['email'])->first();
+
+        if (!$admin || !Hash::check($credentials['password'], $admin->password)) {
+            return [
+                'success' => false,
+                'message' => 'Invalid credentials',
+                'data' => null,
+            ];
+        }
+
+        $expiresAt = now()->addDays((int) config('sanctum.mobile_token_ttl_days', 30));
+        $token = $admin->createToken('mobile:' . $deviceName, ['*'], $expiresAt);
+
+        return [
+            'success' => true,
+            'message' => 'Token issued successfully',
+            'data' => [
+                'token' => $token->plainTextToken,
+                'token_type' => 'Bearer',
+                'expires_at' => $expiresAt->toIso8601String(),
+                'device_name' => $deviceName,
+                'admin' => $admin,
+            ],
+        ];
+    }
+
     /**
      * Attempt admin authentication and return result with token/user details.
      *

@@ -21,9 +21,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\GzipEncodeResponse::class,
         ]);
 
-        $middleware->api(prepend: [
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-        ]);
+        $middleware->api(
+            prepend: [
+                \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            ],
+            append: [
+                'throttle:api',
+            ],
+        );
 
         $middleware->validateCsrfTokens(except: [
             'compare/*',

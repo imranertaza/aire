@@ -291,11 +291,11 @@
                     @endif
 
                     <!-- Sidebar Bottom Breadcrumb -->
-                    <nav class="breadcrumb-nav mt-2 py-2 mb-0 d-flex align-items-center gap-2 fs-12" aria-label="breadcrumb">
+                    {{-- <nav class="breadcrumb-nav mt-2 py-2 mb-0 d-flex align-items-center gap-2 fs-12" aria-label="breadcrumb">
                         <a href="{{ route('home') }}" class="breadcrumb-nav__link text-muted text-decoration-none">Home</a>
                         <span class="breadcrumb-nav__separator text-muted">&gt;</span>
                         <span class="breadcrumb-nav__current fw-semibold text-dark">{{ $currentCategory->category_name ?? 'Products' }}</span>
-                    </nav>
+                    </nav> --}}
                 </nav>
             </aside>
 

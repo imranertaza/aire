@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AdminLoginRequest;
+use App\Http\Requests\Auth\AdminTokenRequest;
 use App\Services\Admin\AdminAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * API Controller for admin authentication.
@@ -49,6 +51,40 @@ class AdminAuthController extends Controller
         $request->clearRateLimiter();
 
         return ApiResponse::success($result['data'], $result['message']);
+    }
+
+    /** Issue a mobile API token without changing the browser's session login flow. */
+    public function issueToken(AdminTokenRequest $request): JsonResponse
+    {
+        $request->ensureIsNotRateLimited();
+
+        $result = $this->authService->issueMobileToken(
+            $request->only('email', 'password'),
+            $request->string('device_name')->toString()
+        );
+
+        if (!$result['success']) {
+            $request->hitRateLimiter();
+            return ApiResponse::error($result['message'], 401);
+        }
+
+        $request->clearRateLimiter();
+
+        return ApiResponse::success($result['data'], $result['message']);
+    }
+
+    /** Revoke only the token used by the current device. */
+    public function revokeCurrentToken(Request $request): JsonResponse
+    {
+        $token = $request->user()->currentAccessToken();
+
+        if (!$token instanceof PersonalAccessToken) {
+            return ApiResponse::error('This request is not authenticated with an API token.', 400);
+        }
+
+        $token->delete();
+
+        return ApiResponse::success([], 'This device has been logged out.');
     }
 
     /**
