@@ -12,10 +12,15 @@ use App\Models\OrderCardDetail;
 use App\Models\OrderHistory;
 use App\Models\OrderItem;
 use App\Models\OrderOption;
+use App\Events\OrderStatusUpdated;
 use App\Models\OrderStatus;
+use App\Services\Mail\OrderMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
@@ -28,13 +33,17 @@ class OrderController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
+            $concat = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite'
+                ? "payment_firstname || ' ' || payment_lastname"
+                : "CONCAT(payment_firstname, ' ', payment_lastname)";
+
+            $query->where(function ($q) use ($search, $concat) {
                 $q->where('id', 'like', "%{$search}%")
                     ->orWhere('payment_firstname', 'like', "%{$search}%")
                     ->orWhere('payment_lastname', 'like', "%{$search}%")
                     ->orWhere('shipping_firstname', 'like', "%{$search}%")
                     ->orWhere('shipping_lastname', 'like', "%{$search}%")
-                    ->orWhereRaw("CONCAT(payment_firstname, ' ', payment_lastname) like ?", ["%{$search}%"])
+                    ->orWhereRaw("{$concat} like ?", ["%{$search}%"])
                     ->orWhere('payment_email', 'like', "%{$search}%")
                     ->orWhere('payment_phone', 'like', "%{$search}%");
             });
@@ -52,16 +61,18 @@ class OrderController extends Controller
     public function show($id)
     {
         $order = Order::with([
-            'orderStatus', 
-            'items.product', 
+            'orderStatus',
+            'items.product',
             'items.options',
-            'options', 
-            'histories.orderStatus', 
+            'options',
+            'histories.orderStatus',
             'cardDetail',
             'customer'
         ])->findOrFail($id);
 
-        $statuses = OrderStatus::all();
+        $statuses = Cache::rememberForever('all_order_statuses', function () {
+            return OrderStatus::all();
+        });
 
         return ApiResponse::success([
             'order' => $order,
@@ -128,6 +139,16 @@ class OrderController extends Controller
             }
         });
 
+        // Dispatch OrderStatusUpdated event (Listeners handle customer notifications, etc.)
+        $status = OrderStatus::find($validated['order_status_id']);
+        $statusName = $status ? $status->name : 'Updated';
+        OrderStatusUpdated::dispatch(
+            $order,
+            $statusName,
+            $validated['comment'] ?? null,
+            (bool) ($validated['notify'] ?? false)
+        );
+
         return ApiResponse::success(null, 'Order history status updated successfully');
     }
 
@@ -151,7 +172,7 @@ class OrderController extends Controller
                     $pointModule = Module::with('settings')->where('module_key', 'point')->first();
                     if ($pointModule && $pointModule->status == 1) {
                         $setting = $pointModule->settings->where('setting_key', 'point_par_doller')->first();
-                        $multiplier = $setting ? (double)$setting->value : 1.0;
+                        $multiplier = $setting ? (float)$setting->value : 1.0;
 
                         $customer = Customer::find($order->customer_id);
                         if ($customer) {

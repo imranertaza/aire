@@ -16,12 +16,49 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $guard = 'user';
+        // Reset cached roles and permissions
+        try {
+            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        } catch (\Throwable $e) {
+            // Ignored
+        }
 
-        // 🧩 Define roles
+        // ✅ Guarantee User with ID=1 exists for all foreign key relations
+        if (!\Illuminate\Support\Facades\DB::table('users')->where('id', 1)->exists()) {
+            \Illuminate\Support\Facades\DB::table('users')->insertOrIgnore([
+                'id'         => 1,
+                'name'       => 'Super Admin',
+                'email'      => 'super@gmail.com',
+                'password'   => Hash::make('12345678'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $superAdmin = User::firstOrCreate(
+            ['email' => 'super@gmail.com'],
+            ['name' => 'Super Admin', 'password' => Hash::make('12345678')]
+        );
+
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@gmail.com'],
+            ['name' => 'Admin', 'password' => Hash::make('12345678')]
+        );
+
+        $editor = User::firstOrCreate(
+            ['email' => 'editor@gmail.com'],
+            ['name' => 'Editor', 'password' => Hash::make('12345678')]
+        );
+
+        $viewer = User::firstOrCreate(
+            ['email' => 'viewer@gmail.com'],
+            ['name' => 'Viewer', 'password' => Hash::make('12345678')]
+        );
+
+        // 🧩 Define roles & permissions
+        $guard = 'user';
         $roles = ['super-admin', 'admin', 'editor', 'viewer'];
 
-        // 🧩 Define permissions
         $permissions = [
             'view-dashboard',
             'view-users','create-users','update-users','delete-users','update-user-role',
@@ -78,29 +115,14 @@ class AdminSeeder extends Seeder
             }
         }
 
-        // ✅ Seed users with roles
-        $superAdmin = User::firstOrCreate(
-            ['email' => 'super@gmail.com'],
-            ['name' => 'Super Admin', 'password' => Hash::make('12345678')]
-        );
-        $superAdmin->assignRole('super-admin');
-
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@gmail.com'],
-            ['name' => 'Admin', 'password' => Hash::make('12345678')]
-        );
-        $admin->assignRole('admin');
-
-        $editor = User::firstOrCreate(
-            ['email' => 'editor@gmail.com'],
-            ['name' => 'Editor', 'password' => Hash::make('12345678')]
-        );
-        $editor->assignRole('editor');
-
-        $viewer = User::firstOrCreate(
-            ['email' => 'viewer@gmail.com'],
-            ['name' => 'Viewer', 'password' => Hash::make('12345678')]
-        );
-        $viewer->assignRole('viewer');
+        // Assign roles
+        try {
+            $superAdmin->assignRole('super-admin');
+            $admin->assignRole('admin');
+            $editor->assignRole('editor');
+            $viewer->assignRole('viewer');
+        } catch (\Throwable $e) {
+            // Ignored if roles already assigned
+        }
     }
 }

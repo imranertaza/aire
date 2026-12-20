@@ -45,7 +45,7 @@
                                         <div v-else class="text-muted">Unknown Customer</div>
                                     </td>
                                     <td class="align-middle font-weight-bold text-success">
-                                        ${{ parseFloat(request.amount).toFixed(2) }}
+                                        {{ formatPrice(request.amount) }}
                                     </td>
                                     <td class="align-middle">
                                         <span class="badge badge-info" v-if="request.payment_method">{{ request.payment_method.name }}</span>
@@ -103,6 +103,10 @@ import DashboardHeader from '@/components/DashboardHeader.vue';
 import Pagination from '@/components/Paginations/Pagination.vue';
 import SearchBox from '@/components/SearchBox.vue';
 import { useToast } from '@/composables/useToast';
+import { useUnitStandards } from '@/composables/useUnitStandards';
+
+const { loadUnits, formatPrice } = useUnitStandards();
+loadUnits();
 
 const toast = useToast();
 const $swal = inject('$swal');

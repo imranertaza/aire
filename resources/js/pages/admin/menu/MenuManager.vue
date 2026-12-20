@@ -63,6 +63,7 @@
                 <label for="edit-link-type">Link Type</label>
                 <select id="edit-link-type" v-model="editForm.link_type" class="form-control form-control-sm">
                   <option value="">-- Select Type --</option>
+                  <option value="product_category">Product Category</option>
                   <option value="page">Page</option>
                   <option value="category">Post Category</option>
                   <option value="url">URL</option>
@@ -70,22 +71,42 @@
               </div>
 
               <!-- Conditional fields -->
+              <div v-if="editForm.link_type === 'product_category'" class="form-group">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label for="edit-product-category" class="mb-0">Product Category</label>
+                  <button type="button" class="btn btn-link btn-xs p-0 text-muted" @click="fetchProductCategories(true)" title="Refresh category list">
+                    <i class="fas fa-sync-alt mr-1"></i>Refresh
+                  </button>
+                </div>
+                <Multiselect v-model="editForm.product_category_id" :options="productCategoriesOptions"
+                  :searchable="true" placeholder="Select product category" />
+
+                <!-- Quick View Checkbox -->
+                <div class="icheck-primary mt-2">
+                  <input id="edit-has-quick-view" v-model="editForm.has_quick_view" type="checkbox" class="form-check-input" />
+                  <label for="edit-has-quick-view" class="form-check-label font-weight-bold">Quick View</label>
+                  <small class="form-text text-muted d-block">
+                    When checked, hovering on this menu item will display its child categories and products in a Quick View MegaMenu.
+                  </small>
+                </div>
+              </div>
+
               <div v-if="editForm.link_type === 'page'" class="form-group">
                 <label for="edit-page">Page</label>
-                <Multiselect v-model="editForm.page_id" :options="pagesOptions" :reduce="option => option.value"
-                  placeholder="Select page" searchable />
+                <Multiselect v-model="editForm.page_id" :options="pagesOptions" :searchable="true"
+                  placeholder="Select page" />
               </div>
 
               <div v-if="editForm.link_type === 'category'" class="form-group">
                 <label for="edit-category">Category</label>
                 <Multiselect v-model="editForm.category_id" :options="categoriesOptions"
-                  :reduce="option => option.value" placeholder="Select category" searchable />
+                  :searchable="true" placeholder="Select category" />
               </div>
 
               <div v-if="editForm.link_type === 'url'" class="form-group">
                 <label for="edit-url">URL</label>
                 <input id="edit-url" v-model="editForm.url" type="text" class="form-control form-control-sm"
-                  placeholder="https://example.com" />
+                  placeholder="https://example.com or /page-path" />
               </div>
 
               <!-- Enabled -->
@@ -178,12 +199,14 @@ const updateName = async (item) => {
   try {
     const payload = {
       name: item.name,
-      icon: item.icon,
-      link_type: item.link_type,
-      page_id: item.page_id || null,
-      category_id: item.category_id || null,
-      url: item.url || null,
-      enabled: item.enabled
+      icon: item.icon || '',
+      link_type: item.link_type || 'url',
+      product_category_id: item.link_type === 'product_category' && item.product_category_id ? Number(item.product_category_id) : null,
+      has_quick_view: item.link_type === 'product_category' ? Boolean(item.has_quick_view) : false,
+      page_id: item.link_type === 'page' && item.page_id ? Number(item.page_id) : null,
+      category_id: item.link_type === 'category' && item.category_id ? Number(item.category_id) : null,
+      url: item.link_type === 'url' ? (item.url || '') : null,
+      enabled: item.enabled !== false
     }
 
     const { data } = await axios.put(`/api/menu-items/${item.id}`, payload)
@@ -249,6 +272,35 @@ const onReorder = async () => {
   }
 }
 
+// Product Categories for link_type = product_category
+const productCategories = ref([]);
+
+/**
+ * Fetch product categories for dropdown
+ */
+const fetchProductCategories = async (forceRefresh = false) => {
+  try {
+    const params = forceRefresh ? { refresh: 1 } : {};
+    const res = await axios.get('/api/product-categories/all', { params });
+    productCategories.value = res.data.data || [];
+    if (forceRefresh) {
+      toast.info('Product categories refreshed.');
+    }
+  } catch (error) {
+    console.error('Failed to load product categories', error);
+  }
+};
+
+/**
+ * Product Category options for multiselect
+ */
+const productCategoriesOptions = computed(() => {
+  return productCategories.value.map(cat => ({
+    label: cat.category_name,
+    value: Number(cat.id)
+  }));
+});
+
 /**
  * Fetch categories for dropdown
  */
@@ -265,24 +317,21 @@ const fetchCategories = async () => {
  * Category options for multiselect
  */
 const categoriesOptions = computed(() => {
-  return [
-    { label: '-- None --', value: '' },
-    ...categories.value.map(cat => ({
-      label: cat.category_name,
-      value: cat.id
-    }))
-  ];
+  return categories.value.map(cat => ({
+    label: cat.category_name,
+    value: Number(cat.id)
+  }));
 });
 
 /**
  * Fetch pages for dropdown
  */
-const fetchPages = async (page = 1, searchTerm = "") => {
+const fetchPages = async () => {
   try {
     const res = await axios.get(`/api/pages?all=1`);
-    pages.value = res.data.data;
+    pages.value = res.data.data || [];
   } catch (error) {
-    console.error(error);
+    console.error('Error fetching pages', error);
   }
 };
 
@@ -290,13 +339,10 @@ const fetchPages = async (page = 1, searchTerm = "") => {
  * Page options for multiselect
  */
 const pagesOptions = computed(() => {
-  return [
-    { label: '-- None --', value: '' },
-    ...pages.value.map(page => ({
-      label: page.page_title,
-      value: page.id
-    }))
-  ];
+  return pages.value.map(page => ({
+    label: page.page_title,
+    value: Number(page.id)
+  }));
 });
 
 /**
@@ -304,6 +350,7 @@ const pagesOptions = computed(() => {
  */
 onMounted(async () => {
   menuItems.value = await fetchMenuItems(menuId)
+  fetchProductCategories()
   fetchCategories()
   fetchPages()
 })
@@ -315,8 +362,10 @@ const editForm = ref({
   icon: '',
   url: '',
   link_type: '',
-  page_id: '',
-  category_id: '',
+  product_category_id: null,
+  has_quick_view: false,
+  page_id: null,
+  category_id: null,
   enabled: true
 })
 
@@ -431,15 +480,18 @@ const deleteItem = async (id, name = 'this item') => {
  * Open edit modal and populate form
  */
 const openEditPanel = (item) => {
+  fetchProductCategories();
   editModal.value.open = true
   editModal.value.target = item
   editForm.value = {
     name: item.name || '',
     icon: item.icon || '',
-    link_type: item.link_type || '',
-    url: item.url || '',
-    category_id: item.category_id || '',
-    page_id: item.page_id || '',
+    link_type: item.link_type || 'url',
+    url: item.url || item.link || '',
+    product_category_id: item.product_category_id ? Number(item.product_category_id) : null,
+    has_quick_view: Boolean(item.has_quick_view),
+    category_id: item.category_id ? Number(item.category_id) : null,
+    page_id: item.page_id ? Number(item.page_id) : null,
     enabled: item.enabled !== false
   }
 }
@@ -461,11 +513,13 @@ const applyEdit = async () => {
   try {
     const payload = {
       name: editForm.value.name,
-      icon: editForm.value.icon,
-      link_type: editForm.value.link_type,
-      page_id: editForm.value.page_id || null,
-      category_id: editForm.value.category_id || null,
-      url: editForm.value.url || null,
+      icon: editForm.value.icon || '',
+      link_type: editForm.value.link_type || 'url',
+      product_category_id: editForm.value.link_type === 'product_category' && editForm.value.product_category_id ? Number(editForm.value.product_category_id) : null,
+      has_quick_view: editForm.value.link_type === 'product_category' ? Boolean(editForm.value.has_quick_view) : false,
+      page_id: editForm.value.link_type === 'page' && editForm.value.page_id ? Number(editForm.value.page_id) : null,
+      category_id: editForm.value.link_type === 'category' && editForm.value.category_id ? Number(editForm.value.category_id) : null,
+      url: editForm.value.link_type === 'url' ? (editForm.value.url || '') : null,
       enabled: editForm.value.enabled
     }
     const { data } = await axios.put(`/api/menu-items/${target.id}`, payload)
@@ -480,6 +534,8 @@ const applyEdit = async () => {
 }
 </script>
 <style>
+@import "@vueform/multiselect/themes/default.css";
+
 .menu-item {
   background: #f9f9f9;
   border: 1px solid #dee2e6;

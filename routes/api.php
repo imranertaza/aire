@@ -28,6 +28,8 @@ use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\SliderController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductCategoryController;
+use App\Http\Controllers\Api\ResourceCategoryController;
+use App\Http\Controllers\Api\ResourceController;
 use App\Http\Controllers\Api\EventCategoryController;
 use App\Http\Controllers\Api\AdvancedProductController;
 use Illuminate\Support\Facades\File;
@@ -37,51 +39,68 @@ use Illuminate\Support\Str;
 /* Admin Authentication Routes */
 
 Route::prefix('admin')->controller(AdminAuthController::class)->group(function () {
-    Route::post('login', 'login')->name('admin.login');
+    Route::post('login', 'login')->name('admin.login')->middleware('throttle:5,1');
+    Route::post('token', 'issueToken')->name('admin.token.issue')->middleware('throttle:5,1');
 
     Route::middleware('auth:user')->group(function () {
         Route::get('me', 'me')->name('admin.me');
         Route::get('profile', 'profile')->name('admin.profile');
+        Route::delete('token', 'revokeCurrentToken')->name('admin.token.revoke');
         Route::post('logout', 'logout')->name('admin.logout');
     });
 });
-Route::get('/dashboard', [AdminDashboardController::class, 'index'])->middleware('auth:user');
+Route::get('/dashboard', [AdminDashboardController::class, 'index'])->middleware(['auth:user', 'permission:view-dashboard']);
 /* Admin Users & Role/Permission Management */
 Route::middleware(['auth:user'])->controller(AdminRoleController::class)->group(function () {
-    Route::get('admins', 'index');
-    Route::get('admins/{admin}', 'show');
+    Route::get('admins', 'index')->middleware('permission:view-users');
+    Route::get('admins/{admin}', 'show')->middleware('permission:view-users');
     Route::put('admins/{admin}', 'updateUser')->middleware('permission:update-users');
     Route::put('admins/{admin}/role', 'updateUserRole')->middleware('permission:update-users');
     Route::post('admins', 'store')->middleware('permission:create-users');
     Route::delete('admins/{admin}', 'destroy')->middleware('permission:delete-users');
 
     // Role & Permissions
-    Route::get('roles', 'roles');
-    Route::get('roles-with-permissions', 'rolesWithPermissions');
+    Route::get('roles', 'roles')->middleware('permission:view-users|update-permissions');
+    Route::get('roles-with-permissions', 'rolesWithPermissions')->middleware('permission:view-users|update-permissions');
     Route::put('roles/{role}/permissions', 'updatePermissions')->middleware('permission:update-permissions');
-    Route::get('permissions', 'permissions');
+    Route::get('permissions', 'permissions')->middleware('permission:view-users|update-permissions');
 });
 
 Route::middleware(['auth:user'])->group(function () {
-    Route::get('modules', [\App\Http\Controllers\Api\ModuleController::class, 'index']);
-    Route::post('modules/{module}/toggle', [\App\Http\Controllers\Api\ModuleController::class, 'toggle']);
-    
     // Newsletters
-    Route::apiResource('newsletters', \App\Http\Controllers\Api\NewsletterController::class);
-    Route::post('newsletters/{newsletter}/toggle', [\App\Http\Controllers\Api\NewsletterController::class, 'toggleStatus']);
+    Route::prefix('newsletters')->controller(\App\Http\Controllers\Api\NewsletterController::class)->group(function () {
+        Route::get('/', 'index')->name('newsletters.index')->middleware('permission:view-newsletters');
+        Route::post('/', 'store')->name('newsletters.store')->middleware('permission:create-newsletters');
+        Route::get('{newsletter}', 'show')->name('newsletters.show')->middleware('permission:view-newsletters');
+        Route::match(['put', 'patch'], '{newsletter}', 'update')->name('newsletters.update')->middleware('permission:edit-newsletters');
+        Route::delete('{newsletter}', 'destroy')->name('newsletters.destroy')->middleware('permission:delete-newsletters');
+        Route::post('{newsletter}/toggle', 'toggleStatus')->middleware('permission:edit-newsletters');
+    });
 
     // Email Send
-    Route::get('email-send/recipients', [\App\Http\Controllers\Api\EmailSendController::class, 'getRecipients']);
-    Route::post('email-send', [EmailSendController::class, 'send']);
-    
+    Route::get('email-send/recipients', [\App\Http\Controllers\Api\EmailSendController::class, 'getRecipients'])->middleware('permission:send-emails');
+    Route::post('email-send', [EmailSendController::class, 'send'])->middleware('permission:send-emails');
+
     // Email Campaigns
-    Route::get('email-campaigns', [EmailCampaignController::class, 'index']);
+    Route::get('email-campaigns', [EmailCampaignController::class, 'index'])->middleware('permission:send-emails');
 
     // Fund Requests
-    Route::apiResource('fund-requests', \App\Http\Controllers\Api\FundRequestController::class);
+    Route::prefix('fund-requests')->controller(\App\Http\Controllers\Api\FundRequestController::class)->group(function () {
+        Route::get('/', 'index')->name('fund-requests.index')->middleware('permission:view-fund-requests');
+        Route::post('/', 'store')->name('fund-requests.store')->middleware('permission:create-fund-requests');
+        Route::get('{fund_request}', 'show')->name('fund-requests.show')->middleware('permission:view-fund-requests');
+        Route::match(['put', 'patch'], '{fund_request}', 'update')->name('fund-requests.update')->middleware('permission:edit-fund-requests');
+        Route::delete('{fund_request}', 'destroy')->name('fund-requests.destroy')->middleware('permission:delete-fund-requests');
+    });
 
     // Color Families
-    Route::apiResource('color-families', \App\Http\Controllers\Api\ColorFamilyController::class);
+    Route::prefix('color-families')->controller(\App\Http\Controllers\Api\ColorFamilyController::class)->group(function () {
+        Route::get('/', 'index')->name('color-families.index')->middleware('permission:view-color-families');
+        Route::post('/', 'store')->name('color-families.store')->middleware('permission:create-color-families');
+        Route::get('{color_family}', 'show')->name('color-families.show')->middleware('permission:view-color-families');
+        Route::match(['put', 'patch'], '{color_family}', 'update')->name('color-families.update')->middleware('permission:edit-color-families');
+        Route::delete('{color_family}', 'destroy')->name('color-families.destroy')->middleware('permission:delete-color-families');
+    });
 });
 
 /* Posts Management */
@@ -107,12 +126,22 @@ Route::middleware('auth:user')->prefix('pages')->controller(PageController::clas
 /* Frontend Sections & Sliders */
 Route::prefix('sections')->middleware(['auth:user', 'permission:manage-frontend'])->controller(SectionController::class)->group(function () {
     Route::get('/', 'index');
+    Route::post('/', 'store')->name('sections.store');
+    Route::post('upload-image', 'uploadImage')->name('sections.upload-image');
+    Route::get('home-sections', 'homeSections')->name('sections.home-sections');
+    Route::get('about-sections', 'aboutSections')->name('sections.about-sections');
+    Route::get('available-blocks', 'availableBlocks')->name('sections.available-blocks');
+    Route::get('layout/{page}', 'getPageLayout')->name('sections.get-page-layout');
+    Route::post('layout/{page}', 'savePageLayout')->name('sections.save-page-layout');
+    Route::get('by-name/{name}', 'getByName')->name('sections.by-name');
+    Route::post('by-name/{name}', 'updateByName')->name('sections.update-by-name');
+    Route::put('by-name/{name}', 'updateByName');
     Route::get('{id}', 'show')->name('sections.show');
     Route::put('{id}', 'update')->name('sections.update');
 });
 
 Route::prefix('sliders')->middleware(['auth:user', 'permission:manage-frontend'])->controller(SliderController::class)->group(function () {
-    Route::get('/{key}', 'bannerSliders');
+    Route::get('/{key?}', 'bannerSliders');
     Route::get('/{id}/show', 'show');
     Route::post('/', 'store');
     Route::post('/{id}', 'update');
@@ -122,9 +151,12 @@ Route::prefix('sliders')->middleware(['auth:user', 'permission:manage-frontend']
 
 /* Global Settings */
 Route::middleware('auth:user')->prefix('settings')->controller(SettingsController::class)->group(function () {
-    Route::get('/', 'index');
-    Route::post('/update', 'update');
-    Route::get('/security', 'getSecuritySettings');
+    Route::get('/', 'index')->middleware('permission:view-settings');
+    Route::post('/update', 'update')->middleware('permission:update-settings');
+    Route::post('/clear-cache', 'clearCache')->middleware('permission:update-settings');
+    Route::get('/security', 'getSecuritySettings')->middleware('permission:view-settings');
+    Route::get('/unit-standards', 'unitStandards');
+    Route::post('/test-mail', 'sendTestEmail')->middleware('permission:update-settings');
 });
 
 /* Categories */
@@ -206,9 +238,9 @@ Route::prefix('menu-items')->middleware(['auth:user', 'permission:manage-menus']
 
 /* Media Management */
 Route::middleware(['auth:user'])->prefix('media')->controller(MediaController::class)->group(function () {
-    Route::get('/', 'index');
-    Route::post('/upload', 'upload');
-    Route::delete('/file', 'deleteFile');
+    Route::get('/', 'index')->middleware('permission:view-media');
+    Route::post('/upload', 'upload')->middleware('permission:upload-media');
+    Route::delete('/file', 'deleteFile')->middleware('permission:delete-media');
 });
 
 /* Gallery Management */
@@ -339,19 +371,6 @@ Route::prefix('payment-methods')->middleware(['auth:user'])->controller(\App\Htt
     Route::post('{id}/settings', 'updateSettings')->name('payment.update-settings')->middleware('permission:edit-payment-methods');
 });
 
-/* Geo Zones */
-Route::prefix('geo-zones')->middleware(['auth:user'])->controller(\App\Http\Controllers\Api\GeoZoneController::class)->group(function () {
-    Route::get('/countries', 'getCountries');
-    Route::get('/countries/{countryId}/zones', 'getZones');
-    Route::get('', 'index')->middleware('permission:view-geo-zones');
-    Route::post('', 'store')->middleware('permission:edit-geo-zones');
-    Route::get('{id}', 'show')->middleware('permission:view-geo-zones');
-    Route::put('{id}', 'update')->middleware('permission:edit-geo-zones');
-    Route::delete('{id}', 'destroy')->middleware('permission:delete-geo-zones');
-    Route::patch('{id}/status', 'updateStatus')->middleware('permission:edit-geo-zones');
-    Route::delete('details/{id}', 'removeDetail')->middleware('permission:edit-geo-zones');
-});
-
 /* Icons */
 Route::middleware(['auth:user'])->get('icons', [\App\Http\Controllers\Api\IconController::class, 'index']);
 
@@ -363,13 +382,36 @@ Route::prefix('product-categories')->middleware(['auth:user'])->controller(Produ
     Route::get('{id}', 'show')->name('product-categories.show')->middleware('permission:view-product-categories');
     Route::put('{id}', 'update')->name('product-categories.update')->middleware('permission:edit-product-categories');
     Route::patch('{id}/toggle-status', 'toggleStatus')->name('product-categories.toggle')->middleware('permission:edit-product-categories');
+    Route::patch('{id}/toggle-show-in-filter', 'toggleShowInFilter')->name('product-categories.toggle-show-in-filter')->middleware('permission:edit-product-categories');
     Route::delete('{id}', 'destroy')->name('product-categories.destroy')->middleware('permission:delete-product-categories');
+});
+
+/* Resource Categories */
+Route::prefix('resource-categories')->middleware(['auth:user'])->controller(ResourceCategoryController::class)->group(function () {
+    Route::get('/', 'index')->name('resource-categories.index')->middleware('permission:view-resource-categories');
+    Route::post('/', 'store')->name('resource-categories.store')->middleware('permission:create-resource-categories');
+    Route::get('{id}', 'show')->name('resource-categories.show')->middleware('permission:view-resource-categories');
+    Route::put('{id}', 'update')->name('resource-categories.update')->middleware('permission:edit-resource-categories');
+    Route::match(['post', 'patch'], '{id}/toggle', 'toggleStatus')->name('resource-categories.toggle')->middleware('permission:edit-resource-categories');
+    Route::delete('{id}', 'destroy')->name('resource-categories.destroy')->middleware('permission:delete-resource-categories');
+});
+
+/* Resources */
+Route::prefix('resources')->middleware(['auth:user'])->controller(ResourceController::class)->group(function () {
+    Route::get('/', 'index')->name('resources.index')->middleware('permission:view-resources');
+    Route::post('/', 'store')->name('resources.store')->middleware('permission:create-resources');
+    Route::get('{id}', 'show')->name('resources.show')->middleware('permission:view-resources');
+    Route::post('{id}', 'update')->name('resources.update-post')->middleware('permission:edit-resources');
+    Route::put('{id}', 'update')->name('resources.update')->middleware('permission:edit-resources');
+    Route::match(['post', 'patch'], '{id}/toggle', 'toggleStatus')->name('resources.toggle')->middleware('permission:edit-resources');
+    Route::delete('{id}', 'destroy')->name('resources.destroy')->middleware('permission:delete-resources');
 });
 
 /* Product Attribute Groups */
 Route::prefix('product-attribute-groups')->middleware(['auth:user'])->controller(\App\Http\Controllers\Api\ProductAttributeGroupController::class)->group(function () {
     Route::get('/', 'index')->name('product-attribute-groups.index')->middleware('permission:view-attribute-groups');
     Route::get('all', 'allAttributeGroups')->name('product-attribute-groups.all')->middleware('permission:view-attribute-groups');
+    Route::get('suggestions', 'suggestions')->name('product-attribute-groups.suggestions')->middleware('permission:view-attribute-groups|view-products|create-products|edit-products');
     Route::post('/', 'store')->name('product-attribute-groups.store')->middleware('permission:create-attribute-groups');
     Route::get('{id}', 'show')->name('product-attribute-groups.show')->middleware('permission:view-attribute-groups');
     Route::put('{id}', 'update')->name('product-attribute-groups.update')->middleware('permission:edit-attribute-groups');
@@ -388,10 +430,24 @@ Route::prefix('options')->middleware(['auth:user'])->controller(\App\Http\Contro
     Route::delete('{id}', 'destroy')->name('options.destroy')->middleware('permission:delete-options');
 });
 
+/* Filter Options */
+Route::prefix('filter-options')->middleware(['auth:user'])->controller(\App\Http\Controllers\Api\FilterOptionController::class)->group(function () {
+    Route::get('/', 'index')->name('filter-options.index')->middleware('permission:view-options');
+    Route::get('all', 'allOptions')->name('filter-options.all')->middleware('permission:view-options');
+    Route::post('/', 'store')->name('filter-options.store')->middleware('permission:create-options');
+    Route::get('{id}', 'show')->name('filter-options.show')->middleware('permission:view-options');
+    Route::put('{id}', 'update')->name('filter-options.update')->middleware('permission:edit-options');
+    Route::patch('{id}/toggle-status', 'toggleStatus')->name('filter-options.toggle')->middleware('permission:edit-options');
+    Route::patch('{id}/toggle-show-in-filter', 'toggleShowInFilter')->name('filter-options.toggle-show-in-filter')->middleware('permission:edit-options');
+    Route::patch('{id}/toggle-show-in-catalog', 'toggleShowInCatalog')->name('filter-options.toggle-show-in-catalog')->middleware('permission:edit-options');
+    Route::patch('{id}/toggle-show-in-guided-finder', 'toggleShowInGuidedFinder')->name('filter-options.toggle-show-in-guided-finder')->middleware('permission:edit-options');
+    Route::delete('{id}', 'destroy')->name('filter-options.destroy')->middleware('permission:delete-options');
+});
+
 /* Products */
 Route::prefix('products')->middleware(['auth:user'])->controller(\App\Http\Controllers\Api\ProductController::class)->group(function () {
-    Route::get('all-dropdown', 'dropdownList')->name('products.dropdown');
-    Route::get('/', 'index')->name('products.index')->middleware('permission:view-products');
+    Route::get('all-dropdown', 'dropdownList')->name('api.products.dropdown');
+    Route::get('/', 'index')->name('api.products.index')->middleware('permission:view-products');
     Route::post('/', 'store')->name('products.store')->middleware('permission:create-products');
     Route::post('/copy', 'copy')->name('products.copy')->middleware('permission:create-products');
     Route::post('/bulk-status', 'bulkStatus')->name('products.bulk-status')->middleware('permission:edit-products');
@@ -409,6 +465,7 @@ Route::prefix('advanced-products')->middleware(['auth:user', 'permission:edit-pr
     Route::post('update-description', 'updateDescription')->name('advanced-products.update-description');
     Route::post('update-field', 'updateField')->name('advanced-products.update-field');
     Route::post('bulk/options', 'bulkUpdateOptions')->name('advanced-products.bulk.options');
+    Route::post('bulk/filter-options', 'bulkUpdateFilterOptions')->name('advanced-products.bulk.filter-options');
     Route::post('bulk/attributes', 'bulkUpdateAttributes')->name('advanced-products.bulk.attributes');
     Route::post('bulk/categories', 'bulkUpdateCategories')->name('advanced-products.bulk.categories');
     Route::post('bulk/status', 'bulkUpdateStatus')->name('advanced-products.bulk.status');
@@ -466,20 +523,51 @@ Route::prefix('modules')->middleware(['auth:user'])->controller(\App\Http\Contro
     Route::get('{id}', 'show')->middleware('permission:view-modules');
     Route::put('{id}/settings', 'updateSettings')->middleware('permission:edit-modules');
     Route::patch('{id}/status', 'updateStatus')->middleware('permission:edit-modules');
+    Route::post('{module}/toggle', 'toggle')->middleware('permission:edit-modules');
 });
 
-/* Utility: List available frontend template files */
+/* Utility: List available theme template files for page builder */
 Route::middleware(['auth:user'])->get('templates', function () {
-    $path  = resource_path('views/layouts/frontend');
-    $files = [];
+    $activeTheme = function_exists('active_theme') ? active_theme() : 'default';
 
-    if (File::exists($path)) {
-        $files = collect(File::files($path))
-            ->filter(fn($file) => Str::endsWith($file->getFilename(), '.blade.php'))
-            ->map(fn($file) => Str::replaceLast('.blade', '', pathinfo($file->getFilename(), PATHINFO_FILENAME)))
-            ->values()
-            ->toArray();
+    // Scan paths in order: active theme templates, default theme templates
+    $searchPaths = [
+        resource_path("views/themes/{$activeTheme}/pages/templates"),
+        resource_path("views/themes/default/pages/templates"),
+    ];
+
+    $templateNames = collect();
+
+    foreach ($searchPaths as $path) {
+        if (File::isDirectory($path)) {
+            $found = collect(File::files($path))
+                ->filter(fn($file) => Str::endsWith($file->getFilename(), '.blade.php'))
+                ->map(fn($file) => Str::replaceLast('.blade', '', pathinfo($file->getFilename(), PATHINFO_FILENAME)));
+
+            $templateNames = $templateNames->merge($found);
+        }
     }
 
-    return response()->json($files);
+    $templates = $templateNames->unique()->values()->toArray();
+
+    // Ensure default, legal and contact templates are always present
+    if (empty($templates)) {
+        $templates = ['default', 'legal', 'contact'];
+    } else {
+        if (!in_array('default', $templates)) {
+            array_unshift($templates, 'default');
+        }
+        if (!in_array('legal', $templates)) {
+            $templates[] = 'legal';
+        }
+        if (!in_array('contact', $templates)) {
+            $templates[] = 'contact';
+        }
+    }
+
+    return response()->json(array_values(array_unique($templates)));
 });
+
+Route::match(['get', 'post'], 'filter-wizard/query', [\App\Http\Controllers\ProductController::class, 'filterStepApi'])
+    ->name('api.filter-step.query')
+    ->middleware('throttle:60,1');

@@ -11,17 +11,19 @@
     "require": {
         "php": "^8.2",
         "anhskohbo/no-captcha": "^3.7",
+        "dedoc/scramble": "^0.13.55",
         "devrabiul/laravel-toaster-magic": "^1.5",
         "intervention/image": "^2.7",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
         "phpmailer/phpmailer": "^7.0",
+        "predis/predis": "^3.6",
         "spatie/laravel-permission": "^6.21"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^4.4",
         "fakerphp/faker": "^1.23",
+        "fruitcake/laravel-debugbar": "^4.4",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.24",
         "laravel/sail": "^1.41",
@@ -37,7 +39,8 @@
         },
         "files": [
             "app/Helpers/ApiResponse.php",
-            "app/Helpers/helper.php"
+            "app/Helpers/helper.php",
+            "app/Helpers/ThemeHelper.php"
         ]
     },
     "autoload-dev": {

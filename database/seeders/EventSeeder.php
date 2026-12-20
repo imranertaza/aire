@@ -21,6 +21,8 @@ class EventSeeder extends Seeder
         Schema::enableForeignKeyConstraints();
         $now = Carbon::now();
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         for ($i = 1; $i <= 10; $i++) {
             $title = "Type0 Event {$i}";
             Event::updateOrCreate(
@@ -36,8 +38,8 @@ class EventSeeder extends Seeder
                     'status'            => 1,
                     'type'              => 0,
                     'event_scope'      => rand(0, 1),
-                    'createdBy'         => 1,
-                    'updatedBy'         => 1,
+                    'createdBy'         => $adminId,
+                    'updatedBy'         => $adminId,
                     'created_at'        => $now,
                     'updated_at'        => $now,
                 ]
@@ -60,8 +62,8 @@ class EventSeeder extends Seeder
                     'status'            => 1,
                     'type'              => 1,
                     'event_scope'       => rand(0, 2),
-                    'createdBy'         => 1,
-                    'updatedBy'         => 1,
+                    'createdBy'         => $adminId,
+                    'updatedBy'         => $adminId,
                     'created_at'        => $now,
                     'updated_at'        => $now,
                 ]

@@ -13,12 +13,15 @@ class StoreSeeder extends Seeder
      */
     public function run(): void
     {
-        Store::create([
-            'name'        => 'Main Store',
-            'description' => 'Primary store location and default store for the system.',
-            'is_default'  => 1,
-            'createdBy'   => 1,
-            'updatedBy'   => 1,
-        ]);
+        Store::firstOrCreate(
+            ['id' => 1],
+            [
+                'name'        => 'Main Store',
+                'description' => 'Primary store location and default store for the system.',
+                'is_default'  => 1,
+                'createdBy'   => 1,
+                'updatedBy'   => 1,
+            ]
+        );
     }
 }

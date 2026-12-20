@@ -4,10 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Blog;
 use App\Models\BlogCategory;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Faker\Factory as Faker;
 
 class BlogSeeder extends Seeder
 {
@@ -16,124 +16,127 @@ class BlogSeeder extends Seeder
      */
     public function run(): void
     {
-        // -----------------------------------
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+        DB::table('blog_category_maps')->truncate();
+        DB::table('blogs')->truncate();
+        DB::table('blog_categories')->truncate();
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
+
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         // 1. Create Categories
-        // -----------------------------------
         $categories = [
-            ['category_name' => 'Paralympic Sports', 'parent_id' => null, 'status' => 1],
-            ['category_name' => 'Athlete Stories', 'parent_id' => null, 'status' => 1],
-            ['category_name' => 'Training & Development', 'parent_id' => null, 'status' => 1],
-            ['category_name' => 'International Events', 'parent_id' => null, 'status' => 1],
-            ['category_name' => 'Bangladesh Achievements', 'parent_id' => null, 'status' => 1],
+            ['id' => 1, 'category_name' => 'Air Quality & Health', 'slug' => 'air-quality-health', 'parent_id' => null, 'status' => 1],
+            ['id' => 2, 'category_name' => 'Filtration Technology', 'slug' => 'filtration-technology', 'parent_id' => null, 'status' => 1],
+            ['id' => 3, 'category_name' => 'Smart Cleanrooms', 'slug' => 'smart-cleanrooms', 'parent_id' => null, 'status' => 1],
+            ['id' => 4, 'category_name' => 'HVAC & Ventilation', 'slug' => 'hvac-ventilation', 'parent_id' => null, 'status' => 1],
+            ['id' => 5, 'category_name' => 'Guides & Maintenance', 'slug' => 'guides-maintenance', 'parent_id' => null, 'status' => 1],
         ];
 
         foreach ($categories as $cat) {
-            $cat['slug'] = Str::slug($cat['category_name']);
             BlogCategory::create($cat);
         }
 
-        // -----------------------------------
         // 2. Create Blogs
-        // -----------------------------------
         $blogs = [
             [
-                'title'       => 'Bangladesh Prepares for the 2025 Asian Para Games',
-                'short_des'   => 'NPC Bangladesh begins an intensive training program ahead of the 2025 Asian Para Games.',
-                'description' => '<p>The National Paralympic Committee of Bangladesh has launched a nationwide talent development and
-            training program to prepare athletes for the 2025 Asian Para Games. The initiative includes
-            centralized training camps, coaching upgrades, and medical support...</p>',
-                'meta_title'       => 'Asian Para Games 2025 Bangladesh Preparation',
-                'meta_keyword'     => 'Asian Para Games, Paralympic Bangladesh, Para Sports',
-                'meta_description' => 'NPC Bangladesh begins preparation for the 2025 Asian Para Games with new training programs.',
-                'image'            => 'https://placehold.co/1400x400?text=Asian+Para+Games+2025',
-                'f_image'          => 'https://placehold.co/200x400?text=Paralympics',
-                'alt_name'         => 'Bangladesh Para Games Training',
-                'publish_date'     => now()->subDays(2),
-                'createdBy'        => 1,
-                'updatedBy'        => null,
+                'id'          => 1,
+                'title'       => 'Understanding HEPA H13 vs H14 Filtration Standards',
+                'slug'        => 'understanding-hepa-h13-vs-h14-filtration-standards',
+                'short_des'   => 'Discover the scientific differences between True HEPA H13 and medical-grade H14 filters.',
+                'description' => '<p>When evaluating clean air performance, particle capture efficiency is critical. HEPA H13 filters capture 99.95% of particulates down to 0.1 microns, while H14 filters achieve 99.995% efficiency, making them the standard choice for semiconductor cleanrooms and surgical suites. Understanding pressure drop and airflow velocity ensures optimal filter selection.</p>',
+                'meta_title'       => 'HEPA H13 vs H14 Filtration Standards Explained | Aire',
+                'meta_keyword'     => 'HEPA H13, HEPA H14, air filtration efficiency, cleanroom standards',
+                'meta_description' => 'A comprehensive guide explaining the efficiency, airflow, and applications of HEPA H13 and H14 filtration.',
+                'image'            => 'themes/default/assets/img/Air-Purify.png',
+                'f_image'          => 'themes/default/assets/img/Air-Purify.png',
+                'alt_name'         => 'HEPA Filter Cross Section',
+                'publish_date'     => Carbon::now()->subDays(2),
+                'status'           => '1',
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
+                'category_ids'     => [2],
             ],
             [
-                'title'       => 'Inspiring Journey of Bangladeshi Para Swimmer Mahfuzur Rahman',
-                'short_des'   => 'From village ponds to international championships—Mahfuzur inspires millions.',
-                'description' => '<p>Mahfuzur Rahman, a para swimmer from Dhaka, has overcome physical challenges and financial
-            hardship to represent Bangladesh in multiple international swimming events. His story highlights
-            resilience, dedication, and the power of inclusive sports...</p>',
-                'meta_title'       => 'Bangladeshi Para Athlete Story',
-                'meta_keyword'     => 'Para swimmer, Bangladesh athletes, Paralympics',
-                'meta_description' => 'The inspiring success story of Bangladeshi para swimmer Mahfuzur Rahman.',
-                'image'            => 'https://placehold.co/1400x400?text=Para+Athlete',
-                'f_image'          => 'https://placehold.co/200x400?text=Mahfuzur',
-                'alt_name'         => 'Para Swimmer Mahfuzur Rahman',
-                'publish_date'     => now()->subDays(5),
-                'createdBy'        => 1,
-                'updatedBy'        => null,
+                'id'          => 2,
+                'title'       => 'How Indoor Air Quality Impacts Workplace Productivity',
+                'slug'        => 'how-indoor-air-quality-impacts-workplace-productivity',
+                'short_des'   => 'New environmental research reveals how reducing CO2 and PM2.5 enhances cognitive performance.',
+                'description' => '<p>Modern offices often trap volatile organic compounds (VOCs) and carbon dioxide. Installing smart IAQ continuous filtration systems increases oxygenation, cuts absenteeism, and boosts overall team focus by up to 25%. Learn how proper ventilation correlates directly with employee health.</p>',
+                'meta_title'       => 'Indoor Air Quality and Workplace Productivity | Aire',
+                'meta_keyword'     => 'indoor air quality, workplace wellness, IAQ monitoring, office air purifier',
+                'meta_description' => 'Explore the scientific correlation between purified indoor air, reduced CO2 levels, and workplace cognitive productivity.',
+                'image'            => 'themes/default/assets/img/Air-Purify.png',
+                'f_image'          => 'themes/default/assets/img/Air-Purify.png',
+                'alt_name'         => 'Modern Office Air Quality System',
+                'publish_date'     => Carbon::now()->subDays(5),
+                'status'           => '1',
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
+                'category_ids'     => [1],
             ],
             [
-                'title'       => 'NPC Bangladesh Launches New Athlete Talent Hunt Program',
-                'short_des'   => 'A nationwide initiative to identify emerging para athletes.',
-                'description' => '<p>To expand the future pool of competitive para athletes, NPC Bangladesh has introduced
-            a new Talent Hunt Program across 20 districts. The program aims to scout athletes with physical
-            impairments and offer structured training pathways...</p>',
-                'meta_title'       => 'Para Athlete Talent Hunt Bangladesh',
-                'meta_keyword'     => 'Talent hunt, Paralympics Bangladesh, Para athletes',
-                'meta_description' => 'NPC Bangladesh launches a nationwide talent hunt program for para athletes.',
-                'image'            => 'https://placehold.co/1400x400?text=Talent+Hunt',
-                'f_image'          => 'https://placehold.co/200x400?text=Training',
-                'alt_name'         => 'Para Athlete Talent Hunt',
-                'publish_date'     => now()->subDays(7),
-                'createdBy'        => 1,
-                'updatedBy'        => null,
+                'id'          => 3,
+                'title'       => 'The Essential Guide to Purifier Filter Replacement and Care',
+                'slug'        => 'the-essential-guide-to-purifier-filter-replacement-and-care',
+                'short_des'   => 'Maximize the lifespan and airflow efficiency of your residential and commercial purifiers.',
+                'description' => '<p>Maintaining optimal airflow requires timely pre-filter vacuuming and periodic carbon block replacement. Learn how Aire IoT sensors automatically calculate filter saturation based on real particle density and runtime hours.</p>',
+                'meta_title'       => 'Air Purifier Maintenance & Filter Replacement Guide | Aire',
+                'meta_keyword'     => 'filter replacement, air purifier maintenance, HEPA lifespan, clean air tips',
+                'meta_description' => 'Essential maintenance tips to keep your air purifiers running silently and capturing allergens effectively.',
+                'image'            => 'themes/default/assets/img/Air-Purify.png',
+                'f_image'          => 'themes/default/assets/img/Air-Purify.png',
+                'alt_name'         => 'Filter Replacement Process',
+                'publish_date'     => Carbon::now()->subDays(7),
+                'status'           => '1',
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
+                'category_ids'     => [5],
             ],
             [
-                'title'       => 'Bangladesh Secures First Medal in World Para Athletics Grand Prix',
-                'short_des'   => 'A historic milestone for the nation as para athlete Raihan wins bronze.',
-                'description' => '<p>Bangladesh celebrated a historic achievement as para athlete Md. Raihan secured a bronze
-            medal in the 400m T47 event at the World Para Athletics Grand Prix. This victory marks a major
-            step forward in the nation’s Paralympic journey...</p>',
-                'meta_title'       => 'Bangladesh Paralympic Medal News',
-                'meta_keyword'     => 'Para Athletics, Bangladesh medal, Paralympics',
-                'meta_description' => 'Bangladesh wins its first medal in the World Para Athletics Grand Prix.',
-                'image'            => 'https://placehold.co/1400x400?text=Para+Athletics',
-                'f_image'          => 'https://placehold.co/200x400?text=Medal',
-                'alt_name'         => 'Bangladesh Para Athletics Medal',
-                'publish_date'     => now()->subDays(10),
-                'createdBy'        => 1,
-                'updatedBy'        => null,
+                'id'          => 4,
+                'title'       => 'Smart Cleanrooms: The Future of Sterile Manufacturing',
+                'slug'        => 'smart-cleanrooms-the-future-of-sterile-manufacturing',
+                'short_des'   => 'How automated ventilation pressure balances safeguard biotech laboratories.',
+                'description' => '<p>Biomedical research demands positive-pressure cleanrooms with automated laminar flow. Aire industrial filtration units provide seamless BMS integration, continuous differential pressure regulation, and fail-safe airflow monitoring.</p>',
+                'meta_title'       => 'Smart Cleanrooms & Sterile Air Solutions | Aire',
+                'meta_keyword'     => 'cleanroom ventilation, positive pressure, biotech air filtration, laminar flow',
+                'meta_description' => 'Discover how Aire industrial ventilation systems empower next-generation biotech cleanrooms.',
+                'image'            => 'themes/default/assets/img/Air-Purify.png',
+                'f_image'          => 'themes/default/assets/img/Air-Purify.png',
+                'alt_name'         => 'Cleanroom Air Filtration',
+                'publish_date'     => Carbon::now()->subDays(10),
+                'status'           => '1',
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
+                'category_ids'     => [3],
             ],
             [
-                'title'       => 'International Paralympic Committee Praises Bangladesh’s Progress',
-                'slug'        => Str::slug('International Paralympic Committee Praises Bangladesh’s Progress'),
-                'short_des'   => 'IPC delegation acknowledges improvements in training, governance, and inclusion.',
-                'description' => '<p>A recent visit by the International Paralympic Committee (IPC) praised the rapid
-            development of para sports in Bangladesh. The delegation highlighted advancements in athlete
-            classification, facility upgrades, and digital governance...</p>',
-                'meta_title'       => 'IPC visit to Bangladesh',
-                'meta_keyword'     => 'IPC, Paralympics, Bangladesh progress',
-                'meta_description' => 'International Paralympic Committee praises Bangladesh for progress.',
-                'image'            => 'https://placehold.co/1400x400?text=IPC+Visit',
-                'f_image'          => 'https://placehold.co/200x400?text=IPC',
-                'alt_name'         => 'IPC Visit Bangladesh',
-                'publish_date'     => now()->subDays(12),
-                'createdBy'        => 1,
-                'updatedBy'        => null,
+                'id'          => 5,
+                'title'       => 'Tackling Seasonal Allergens and Airborne Wildfire Smoke',
+                'slug'        => 'tackling-seasonal-allergens-and-airborne-wildfire-smoke',
+                'short_des'   => 'Proven purification techniques to shield your family from micro-pollutants and smoke.',
+                'description' => '<p>Wildfire smoke produces ultra-fine PM0.1 particles that penetrate standard AC filters. High-grade activated carbon and multi-stage HEPA scrubbers neutralise harmful odor gases and smoke particles instantly, ensuring pure breathable air indoors.</p>',
+                'meta_title'       => 'Protecting Homes from Wildfire Smoke and Allergens | Aire',
+                'meta_keyword'     => 'wildfire smoke filtration, seasonal allergies, PM2.5 protection, smoke air purifier',
+                'meta_description' => 'How to safeguard your household against PM2.5 wildfire smoke, pollen, and airborne allergens with Aire purifiers.',
+                'image'            => 'themes/default/assets/img/Air-Purify.png',
+                'f_image'          => 'themes/default/assets/img/Air-Purify.png',
+                'alt_name'         => 'Smoke Filtration Air Purifier',
+                'publish_date'     => Carbon::now()->subDays(12),
+                'status'           => '1',
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
+                'category_ids'     => [4],
             ],
         ];
 
-        foreach ($blogs as $blogData) {
-
-            $blogData['slug'] = Str::slug($blogData['title']);
-            $blogData['status'] = "1";
-            $blog = Blog::create($blogData);
-
-            // Auto-category matching
-            if (str_contains(strtolower($blog->title), 'training')) {
-                $blog->syncCategories([3]); // Training & Development
-            } elseif (str_contains(strtolower($blog->title), 'athlete')) {
-                $blog->syncCategories([2]); // Athlete Stories
-            } elseif (str_contains(strtolower($blog->title), 'medal') || str_contains(strtolower($blog->title), 'achievement')) {
-                $blog->syncCategories([5]); // Bangladesh Achievements
-            } else {
-                $blog->syncCategories([1]); // Paralympic Sports (default)
+        foreach ($blogs as $b) {
+            $catIds = $b['category_ids'];
+            unset($b['category_ids']);
+            $blog = Blog::create($b);
+            if (!empty($catIds)) {
+                $blog->syncCategories($catIds);
             }
         }
     }

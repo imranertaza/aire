@@ -1,6 +1,7 @@
 *.log
 .DS_Store
 .env
+.env_s
 .env.backup
 .env.production
 .phpactor.json
@@ -13,10 +14,10 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
-/public/hot
-/public/storage
-public/cache/*.webp
+/public_html/build
+/public_html/hot
+/public_html/storage
+public_html/cache/*.webp
 /storage/*.key
 /storage/pail
 /vendor
@@ -26,3 +27,7 @@ Thumbs.db
 composer.lock
 package-lock.json
 *.zip
+/backup_v1
+aire-html-template
+/cCart
+cCart

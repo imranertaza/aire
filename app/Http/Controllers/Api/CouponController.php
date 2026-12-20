@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -92,10 +93,10 @@ class CouponController extends Controller
                 'discount'            => $validated['discount'],
                 'for_subscribed_user' => $validated['for_subscribed_user'] ?? 0,
                 'for_registered_user' => $validated['for_registered_user'] ?? 0,
-                'total_useable'       => $validated['total_useable'],
+                'total_useable'       => $validated['total_useable'] ?? null,
                 'total_used'          => 0,
-                'date_start'          => $validated['date_start'],
-                'date_end'            => $validated['date_end'],
+                'date_start'          => Carbon::parse($validated['date_start'])->format('Y-m-d'),
+                'date_end'            => Carbon::parse($validated['date_end'])->format('Y-m-d'),
                 'status'              => $validated['status'],
                 'createdBy'           => Auth::id(),
                 'updatedBy'           => Auth::id(),
@@ -160,9 +161,9 @@ class CouponController extends Controller
                 'discount'            => $validated['discount'],
                 'for_subscribed_user' => $validated['for_subscribed_user'] ?? 0,
                 'for_registered_user' => $validated['for_registered_user'] ?? 0,
-                'total_useable'       => $validated['total_useable'],
-                'date_start'          => $validated['date_start'],
-                'date_end'            => $validated['date_end'],
+                'total_useable'       => $validated['total_useable'] ?? null,
+                'date_start'          => Carbon::parse($validated['date_start'])->format('Y-m-d'),
+                'date_end'            => Carbon::parse($validated['date_end'])->format('Y-m-d'),
                 'status'              => $validated['status'],
                 'updatedBy'           => Auth::id(),
             ]);

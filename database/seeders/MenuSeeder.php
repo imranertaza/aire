@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Menu;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MenuSeeder extends Seeder
@@ -13,43 +12,54 @@ class MenuSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create Header menu
-        Menu::updateOrCreate(
-            ['name' => 'Main Header'],
+        $menus = [
             [
                 'name'     => 'Main Header',
                 'position' => 'header',
                 'enabled'  => true,
-            ]
-        );
-
-        // Create Footer menu
-        Menu::updateOrCreate(
-            ['name' => 'INFORMATION'],
+            ],
             [
-                'name'     => 'INFORMATION',
+                'name'     => 'COMPANY',
                 'position' => 'footer',
                 'enabled'  => true,
-            ]
-        );
-        Menu::updateOrCreate(
-            ['name' => 'NEWS'],
+            ],
             [
-                'name'     => 'NEWS',
+                'name'     => 'POLICIES & LEGAL',
                 'position' => 'footer',
                 'enabled'  => true,
-            ]
-        );
-
-
-        // Create Floating Top menu
-        Menu::updateOrCreate(
-            ['name' => 'Floating Top Menu'],
+            ],
+            [
+                'name'     => 'Footer Legal',
+                'position' => 'footer_bottom',
+                'enabled'  => true,
+            ],
             [
                 'name'     => 'Floating Top Menu',
                 'position' => 'Floating Top',
                 'enabled'  => true,
-            ]
-        );
+            ],
+            [
+                'name'     => 'Industries',
+                'position' => 'Footer',
+                'enabled'  => true,
+            ],
+            [
+                'name'     => 'GET IN TOUCH',
+                'position' => 'footer',
+                'enabled'  => true,
+            ],
+            [
+                'name'     => 'CUSTOMER CARE',
+                'position' => 'footer',
+                'enabled'  => true,
+            ],
+        ];
+
+        foreach ($menus as $menuData) {
+            Menu::updateOrCreate(
+                ['name' => $menuData['name'], 'position' => $menuData['position']],
+                $menuData
+            );
+        }
     }
 }

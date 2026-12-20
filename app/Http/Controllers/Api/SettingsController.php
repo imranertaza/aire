@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\Mail\OrderMailService;
+use App\Services\UnitDisplayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -18,6 +21,28 @@ use Illuminate\Support\Facades\Storage;
  */
 class SettingsController extends Controller
 {
+    /** Clear Laravel and storefront generated caches from the admin dashboard. */
+    public function clearCache()
+    {
+        Artisan::call('optimize:clear');
+
+        $deletedImages = class_exists(\App\Services\ImageService::class)
+            ? \App\Services\ImageService::clearCache()
+            : 0;
+        $cssBundleBytes = function_exists('rebuild_theme_css_bundle')
+            ? rebuild_theme_css_bundle()
+            : 0;
+
+        return ApiResponse::success([
+            'config_cache' => true,
+            'route_cache' => true,
+            'view_cache' => true,
+            'application_cache' => true,
+            'image_cache_files' => $deletedImages,
+            'theme_css_bundle_kb' => round($cssBundleBytes / 1024, 2),
+        ], 'Application, view, route, config, image, and theme CSS caches cleared successfully.');
+    }
+
     /**
      * Retrieve all application settings.
      *
@@ -66,10 +91,17 @@ class SettingsController extends Controller
             'smtp_crypto'         => 'sometimes|in:ssl,tls,""',
 
             // Social Links
-            'fb_url'              => 'sometimes|url|max:255',
-            'twitter_url'         => 'sometimes|url|max:255',
-            'linkedin_url'        => 'sometimes|url|max:255',
-            'instagram_url'       => 'sometimes|url|max:255',
+            'fb_url'              => 'sometimes|nullable|string|max:255',
+            'twitter_url'         => 'sometimes|nullable|string|max:255',
+            'linkedin_url'        => 'sometimes|nullable|string|max:255',
+            'instagram_url'       => 'sometimes|nullable|string|max:255',
+
+            // Mobile App Store Links & Images
+            'google_play_url'         => 'sometimes|nullable|string|max:255',
+            'app_store_url'           => 'sometimes|nullable|string|max:255',
+            'google_play_image'       => 'sometimes|image|mimes:png,jpg,jpeg,svg,webp|max:4096',
+            'app_store_image'         => 'sometimes|image|mimes:png,jpg,jpeg,svg,webp|max:4096',
+            'show_app_download_links' => 'sometimes|in:0,1',
 
             // SEO & Meta
             'meta_title'          => 'sometimes|string|max:155',
@@ -87,17 +119,31 @@ class SettingsController extends Controller
 
             // Twitter Card
             'twitter_card'        => 'sometimes|string|max:50',
+            'twitter_handle'      => 'sometimes|nullable|string|max:100',
             'twitter_title'       => 'sometimes|string|max:255',
             'twitter_description' => 'sometimes|string|max:500',
-            'twitter_domain'      => 'sometimes|url|max:255',
+            'twitter_domain'      => 'sometimes|nullable|url|max:255',
+
+            // Webmaster & Analytics
+            'google_site_verification' => 'sometimes|nullable|string|max:255',
+            'google_analytics_id'      => 'sometimes|nullable|string|max:100',
 
             // Brand
             'brand_name'          => 'sometimes|string|max:255',
+            'footer_description'  => 'sometimes|string|max:1000',
+
+            // Storefront Appearance
+            'show_category_features_globally' => 'sometimes|in:0,1',
+            'show_back_to_top'                => 'sometimes|in:0,1',
+            'popular_searches'                => 'sometimes|nullable|string|max:1000',
 
             // reCAPTCHA (these will update .env)
             'use_recaptcha'       => 'sometimes|in:0,1',
             'nocaptcha_sitekey'   => 'sometimes|string|max:255',
             'nocaptcha_secret'    => 'sometimes|string|max:255',
+
+            // Units & Display Standards
+            'display_units'       => 'sometimes|nullable|json',
         ]);
 
         $removableImages = [
@@ -107,6 +153,8 @@ class SettingsController extends Controller
             'remove_breadcrumb' => 'breadcrumb',
             'remove_og_image' => 'og_image',
             'remove_twitter_image' => 'twitter_image',
+            'remove_google_play_image' => 'google_play_image',
+            'remove_app_store_image' => 'app_store_image',
         ]; // Build rules dynamically
         $rules = [];
         foreach ($removableImages as $removeKey => $fieldName) {
@@ -136,7 +184,15 @@ class SettingsController extends Controller
                 continue;
             }
 
-            $setting = Setting::firstOrCreate(['label' => $label]);
+            $setting = Setting::firstOrCreate(
+                ['label' => $label],
+                [
+                    'title'     => ucwords(str_replace('_', ' ', $label)),
+                    'value'     => '',
+                    'createdBy' => Auth::id() ?? 1,
+                    'updatedBy' => Auth::id() ?? 1,
+                ]
+            );
 
             if ($request->hasFile($label)) {
                 $file = $request->file($label);
@@ -166,6 +222,10 @@ class SettingsController extends Controller
             $setting->save();
 
             $updated[$label] = $newValue;
+        }
+
+        if (array_key_exists('display_units', $validated)) {
+            \Illuminate\Support\Facades\Cache::forget(\App\Services\Admin\AdminDashboardService::CACHE_KEY);
         }
 
         return ApiResponse::success($updated, 'Settings updated successfully');
@@ -209,5 +269,36 @@ class SettingsController extends Controller
             'nocaptcha_sitekey' => config('services.sitekey'),
             'nocaptcha_secret'  => config('services.secret'),
         ]);
+    }
+
+    /**
+     * Retrieve All Units - Default Display Standards configuration and active selections.
+     */
+    public function unitStandards(UnitDisplayService $unitService)
+    {
+        return ApiResponse::success($unitService->getStandards(), 'Unit display standards retrieved successfully');
+    }
+
+    /**
+     * Send a diagnostic test email using the currently configured SMTP settings.
+     *
+     * @param Request $request
+     * @param OrderMailService $mailService
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendTestEmail(Request $request, OrderMailService $mailService)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|max:155',
+            'type'  => 'nullable|string|in:placed,status,raw',
+        ]);
+
+        $res = $mailService->sendTestEmail($validated['email'], $validated['type'] ?? 'placed');
+
+        if ($res['success']) {
+            return ApiResponse::success($res, $res['message']);
+        }
+
+        return ApiResponse::error($res['message'], 400, $res);
     }
 }

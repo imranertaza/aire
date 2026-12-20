@@ -50,8 +50,12 @@ class GallerySeeder extends Seeder
             ],
         ];
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         foreach ($data as $item) {
             $item['scope'] = rand(0, 2);
+            $item['createdBy'] = $adminId;
+            $item['updatedBy'] = $adminId;
             Gallery::create($item);
         }
     }

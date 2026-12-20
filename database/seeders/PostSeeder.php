@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Post;
+use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Faker\Factory as Faker;
@@ -63,6 +64,8 @@ class PostSeeder extends Seeder
             ],
         ];
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         foreach ($categories as $category => $titles) {
             foreach ($titles as $title) {
                 Post::updateOrCreate(
@@ -75,12 +78,12 @@ class PostSeeder extends Seeder
                         'meta_title'       => $title,
                         'meta_keyword'     => "{$category}, sports, results",
                         'meta_description' => "Detailed coverage and insights about {$category}.",
-                        'image'            => 'https://placehold.co/1400x400',
+                        'image' => 'themes/default/assets/img/Air-Purify.png',
                         'f_image'          => 'https://placehold.co/400x200',
                         'alt_name'         => "{$category} image",
-                        'publish_date'     => now()->subDays(rand(0, 30)),
+                        'publish_date'     => Carbon::now()->subDays(rand(0, 30)),
                         'status'           => "1",
-                        'createdBy'        => 1,
+                        'createdBy'        => $adminId,
                         'updatedBy'        => null,
                     ]
                 );

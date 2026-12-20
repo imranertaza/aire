@@ -26,6 +26,8 @@ class CategorySeeder extends Seeder
     private function createCategory($name, $parentId, $sortOrder, $keywords = '', $image = '')
     {
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         return Category::firstOrCreate(
             ['category_name' => $name, 'parent_id' => $parentId],
             [
@@ -39,8 +41,8 @@ class CategorySeeder extends Seeder
                 'alt_name'         => "$name Alt",
                 'sort_order'       => $sortOrder,
                 'status'           => '1',
-                'createdBy'        => 1,
-                'updatedBy'        => 1,
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
             ]
         );
     }

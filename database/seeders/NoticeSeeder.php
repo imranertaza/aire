@@ -66,6 +66,8 @@ class NoticeSeeder extends Seeder
             ],
         ];
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         foreach ($notices as $notice) {
             Notice::firstOrCreate(
                 ['slug' => Str::slug($notice['title'])],
@@ -73,8 +75,8 @@ class NoticeSeeder extends Seeder
                     'title'       => $notice['title'],
                     'description' => $notice['description'],
                     'file'        => $notice['file'],
-                    'createdBy'   => $notice['createdBy'],
-                    'updatedBy'   => $notice['updatedBy'],
+                    'createdBy'   => $adminId,
+                    'updatedBy'   => $adminId,
                     'type'        => $notice['type'],
                 ]
             );

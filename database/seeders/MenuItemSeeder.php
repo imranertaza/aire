@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Menu;
 use App\Models\MenuItem;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Page;
 use Illuminate\Database\Seeder;
 
 class MenuItemSeeder extends Seeder
@@ -14,423 +14,276 @@ class MenuItemSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get existing menus
-        $headerMenu = Menu::where('position', 'header')->first();
-        $footerMenu = Menu::where('position', 'footer')->get();
-        $footerMenu1 = $footerMenu[0]->id;
-        $footerMenu2 = $footerMenu[1]->id;
-        /**
-         * Header Menu Items
-         */
-        // fresh the table first
-        $home = MenuItem::updateOrCreate(
-            ['name' => 'Home'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'Home',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
+        // 1. Main Header Menu
+        $headerMenu = Menu::where('name', 'Main Header')->where('position', 'header')->first();
+        if ($headerMenu) {
+            $headerItems = [
+                ['name' => 'Solutions', 'link_type' => 'url', 'url' => '/category/solutions', 'page_id' => null, 'order' => 1],
+                ['name' => 'Products', 'link_type' => 'url', 'url' => '/category/products', 'page_id' => null, 'order' => 2],
+                ['name' => 'Industries', 'link_type' => 'url', 'url' => '/category/industries', 'page_id' => null, 'order' => 3],
+                ['name' => 'Technologies', 'link_type' => 'url', 'url' => '/category/technologies', 'page_id' => null, 'order' => 4],
+                ['name' => 'Resources', 'link_type' => 'url', 'url' => '/resources', 'page_id' => null, 'order' => 5],
+                ['name' => 'About', 'link_type' => 'url', 'url' => '/about', 'page_id' => null, 'order' => 6],
+            ];
 
-        // About dropdown
-        $about = MenuItem::updateOrCreate(
-            ['name' => 'About'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'About',
-                'icon'      => 'fas fa-info-circle',
-                'link_type' => 'url',
-                'url'       => '#',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'About Us'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $about->id,
-                'name'      => 'About Us',
-                'link_type' => 'url',
-                'url'       => '/pages/about-us',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
-
-        MenuItem::updateOrCreate(
-            ['name' => 'History'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $about->id,
-                'name'      => 'History',
-                'link_type' => 'url',
-                'url'       => '/pages/history',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Executive Committee'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $about->id,
-                'name'      => 'Executive Committee',
-                'link_type' => 'url',
-                'url'       => '/executive-committee',
-                'enabled'   => true,
-                'order'     => 3,
-            ]
-        );
-
-        // Sports dropdown
-        $sports = MenuItem::updateOrCreate(
-            ['name' => 'Sports'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'Sports',
-                'icon'      => 'fas fa-futbol',
-                'link_type' => 'url',
-                'url'       => '/sports',
-                'enabled'   => true,
-                'order'     => 3,
-            ]
-        );
-         MenuItem::updateOrCreate(
-            ['name' => 'Athletics'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $sports->id,
-                'name'      => 'Athletics',
-                'link_type' => 'url',
-                'url'       => '/post-categories/athletics',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
-         MenuItem::updateOrCreate(
-            ['name' => 'Football'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $sports->id,
-                'name'      => 'Football',
-                'link_type' => 'url',
-                'url'       => '/post-categories/football',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-         MenuItem::updateOrCreate(
-            ['name' => 'Cricket'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $sports->id,
-                'name'      => 'Cricket',
-                'link_type' => 'url',
-                'url'       => '/post-categories/cricket',
-                'enabled'   => true,
-                'order'     => 3,
-            ]
-        );
-         MenuItem::updateOrCreate(
-            ['name' => 'Badminton'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $sports->id,
-                'name'      => 'Badminton',
-                'link_type' => 'url',
-                'url'       => '/post-categories/badminton',
-                'enabled'   => true,
-                'order'     => 4,
-            ]
-        );
-         MenuItem::updateOrCreate(
-            ['name' => 'Swimming'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $sports->id,
-                'name'      => 'Swimming',
-                'link_type' => 'url',
-                'url'       => '/post-categories/swimming',
-                'enabled'   => true,
-                'order'     => 5,
-            ]
-        );
-        // Events & Fixtures dropdown
-        $events = MenuItem::updateOrCreate(
-            ['name' => 'Events & Fixtures'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'Events & Fixtures',
-                'icon'      => 'fas fa-calendar-alt',
-                'link_type' => 'url',
-                'url'       => '#',
-                'enabled'   => true,
-                'order'     => 4,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Running Event'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $events->id,
-                'name'      => 'Running Event',
-                'link_type' => 'url',
-                'url'       => '/running-events',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Upcoming Event'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $events->id,
-                'name'      => 'Upcoming Event',
-                'link_type' => 'url',
-                'url'       => '/upcoming-events',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Match Fixtures'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $events->id,
-                'name'      => 'Match Fixtures',
-                'link_type' => 'url',
-                'url'       => '/match-fixtures',
-                'enabled'   => true,
-                'order'     => 3,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Tournament Result'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $events->id,
-                'name'      => 'Tournament Result',
-                'link_type' => 'url',
-                'url'       => '/tournament-result',
-                'enabled'   => true,
-                'order'     => 4,
-            ]
-        );
-
-        // News & Updates dropdown
-        $news = MenuItem::updateOrCreate(
-            ['name' => 'News & Updates'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'News & Updates',
-                'icon'      => 'fas fa-newspaper',
-                'link_type' => 'url',
-                'url'       => '#',
-                'enabled'   => true,
-                'order'     => 5,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Notice Board'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $news->id,
-                'name'      => 'Notice Board',
-                'link_type' => 'url',
-                'url'       => '/notice-board',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'News'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $news->id,
-                'name'      => 'News',
-                'link_type' => 'url',
-                'url'       => '/news-and-updates',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Spotlights'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $news->id,
-                'name'      => 'Spotlights',
-                'link_type' => 'url',
-                'url'       => '/spotlights',
-                'enabled'   => true,
-                'order'     => 4,
-            ]
-        );
-        MenuItem::updateOrCreate(
-            ['name' => 'Blog'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'parent_id' => $news->id,
-                'name'      => 'Blog',
-                'link_type' => 'url',
-                'url'       => '/blogs',
-                'enabled'   => true,
-                'order'     => 5,
-            ]
-        );
-
-        // Gallery dropdown
-        $gallery = MenuItem::updateOrCreate(
-            ['name' => 'Gallery'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'Gallery',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/photo-gallery',
-                'enabled'   => true,
-                'order'     => 6,
-            ]
-        );
-        // Contact
-        MenuItem::updateOrCreate(
-            ['name' => 'Contact Us'],
-            [
-                'menu_id'   => $headerMenu->id,
-                'name'      => 'Contact Us',
-                'icon'      => 'fas fa-envelope',
-                'link_type' => 'url',
-                'url'       => '/pages/contact-us',
-                'enabled'   => true,
-                'order'     => 7,
-            ]
-        );
-
-        /**
-         * Footer Menu Items
-         */
-        // Footer Menu Items
-        MenuItem::updateOrCreate(
-            ['name' => 'About Us', 'menu_id' => $footerMenu1],
-            [
-                'menu_id'   => $footerMenu1,
-                'name'      => 'About Us',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/pages/about-us',
-                'enabled'   => true,
-                'order'     => 1,
-            ]
-        );
-
-        MenuItem::updateOrCreate(
-            ['name' => 'History', 'menu_id' => $footerMenu1],
-            [
-                'menu_id'   => $footerMenu1,
-                'name'      => 'History',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/pages/history',
-                'enabled'   => true,
-                'order'     => 2,
-            ]
-        );
-
-        MenuItem::updateOrCreate(
-            ['name' => 'Mission & Vision', 'menu_id' => $footerMenu1],
-            [
-                'menu_id'   => $footerMenu1,
-                'name'      => 'Mission & Vision',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/pages/mission-vision',
-                'enabled'   => true,
-                'order'     => 3,
-            ]
-        );
-
-        MenuItem::updateOrCreate(
-            ['name' => 'BPC Committee', 'menu_id' => $footerMenu1],
-            [
-                'menu_id'   => $footerMenu1,
-                'name'      => 'BPC Committee',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/executive-committee',
-                'enabled'   => true,
-                'order'     => 4,
-            ]
-        );
-
-        MenuItem::updateOrCreate(
-            ['name' => 'FAQs', 'menu_id' => $footerMenu1],
-            [
-                'menu_id'   => $footerMenu1,
-                'name'      => 'FAQs',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/faqs',
-                'enabled'   => true,
-                'order'     => 5,
-            ]
-        );
+            foreach ($headerItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $headerMenu->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $headerMenu->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
 
 
-        MenuItem::updateOrCreate(
-            ['name' => 'Corporate', 'menu_id' => $footerMenu2],
-            [
-                'menu_id'   => $footerMenu2,
-                'name'      => 'Corporate',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/corporate',
-                'enabled'   => true,
-                'order'     => 6,
-            ]
-        );
+        // 2. COMPANY (Footer)
+        $footerCompany = Menu::where('name', 'COMPANY')->where('position', 'footer')->first();
+        if ($footerCompany) {
+            $companyItems = [
+                ['name' => 'About Us', 'link_type' => 'url', 'url' => '/about', 'icon' => 'bi-building', 'page_id' => null, 'order' => 1],
+                ['name' => 'Sustainability', 'link_type' => 'url', 'url' => '/about', 'icon' => 'bi-recycle', 'page_id' => null, 'order' => 2],
+                ['name' => 'Careers', 'link_type' => 'url', 'url' => '/about', 'icon' => 'bi-briefcase', 'page_id' => null, 'order' => 3],
+                ['name' => 'Global Locations', 'link_type' => 'url', 'url' => '/about', 'icon' => 'bi-globe-americas', 'page_id' => null, 'order' => 4],
+            ];
 
-        MenuItem::updateOrCreate(
-            ['name' => 'Athletes', 'menu_id' => $footerMenu2],
-            [
-                'menu_id'   => $footerMenu2,
-                'name'      => 'Athletes',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/athletes',
-                'enabled'   => true,
-                'order'     => 7,
-            ]
-        );
+            foreach ($companyItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $footerCompany->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $footerCompany->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'icon'      => $item['icon'] ?? null,
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
 
-        MenuItem::updateOrCreate(
-            ['name' => 'Event', 'menu_id' => $footerMenu2],
-            [
-                'menu_id'   => $footerMenu2,
-                'name'      => 'Event',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/events',
-                'enabled'   => true,
-                'order'     => 8,
-            ]
-        );
+        // 3. POLICIES & LEGAL (Footer & Legal Page Side Navigation)
+        $footerLegalPolicies = Menu::where('name', 'POLICIES & LEGAL')->where('position', 'footer')->first();
+        if ($footerLegalPolicies) {
+            // Clean up any legacy misnamed items like 'Website Teams'
+            MenuItem::where('menu_id', $footerLegalPolicies->id)->where('name', 'Website Teams')->delete();
 
-        MenuItem::updateOrCreate(
-            ['name' => 'Sports', 'menu_id' => $footerMenu2],
-            [
-                'menu_id'   => $footerMenu2,
-                'name'      => 'Sports',
-                'icon'      => '',
-                'link_type' => 'url',
-                'url'       => '/sports',
-                'enabled'   => true,
-                'order'     => 9,
-            ]
-        );
+            $legalItems = [
+                [
+                    'name'        => 'Terms of Service',
+                    'icon'        => 'bi-file-earmark-text',
+                    'link_type'   => 'page',
+                    'slug'        => 'terms-of-service',
+                    'fallback_id' => 7,
+                    'url'         => '/pages/terms-of-service',
+                    'order'       => 1,
+                ],
+                [
+                    'name'        => 'Privacy Policy',
+                    'icon'        => 'bi-lock',
+                    'link_type'   => 'page',
+                    'slug'        => 'privacy-policy',
+                    'fallback_id' => 6,
+                    'url'         => '/pages/privacy-policy',
+                    'order'       => 2,
+                ],
+                [
+                    'name'        => 'Cookie Policy',
+                    'icon'        => 'bi-shield-check',
+                    'link_type'   => 'page',
+                    'slug'        => 'cookie-policy',
+                    'fallback_id' => 5,
+                    'url'         => '/pages/cookie-policy',
+                    'order'       => 3,
+                ],
+                [
+                    'name'        => 'Modern Slavery Statement',
+                    'icon'        => 'bi-globe2',
+                    'link_type'   => 'page',
+                    'slug'        => 'modern-slavery-statement',
+                    'fallback_id' => 9,
+                    'url'         => '/pages/modern-slavery-statement',
+                    'order'       => 4,
+                ],
+                [
+                    'name'        => 'Data Protection',
+                    'icon'        => 'bi-shield-lock',
+                    'link_type'   => 'page',
+                    'slug'        => 'data-protection',
+                    'fallback_id' => 8,
+                    'url'         => '/pages/data-protection',
+                    'order'       => 5,
+                ],
+                [
+                    'name'        => 'Export Compliance',
+                    'icon'        => 'bi-check2-circle',
+                    'link_type'   => 'page',
+                    'slug'        => 'export-compliance',
+                    'fallback_id' => 10,
+                    'url'         => '/pages/export-compliance',
+                    'order'       => 6,
+                ],
+                [
+                    'name'        => 'Legal Notice',
+                    'icon'        => 'bi-info-circle',
+                    'link_type'   => 'page',
+                    'slug'        => 'legal-notice',
+                    'fallback_id' => 11,
+                    'url'         => '/pages/legal-notice',
+                    'order'       => 7,
+                ],
+                [
+                    'name'        => 'Website Terms of Use',
+                    'icon'        => 'bi-journal-text',
+                    'link_type'   => 'page',
+                    'slug'        => 'terms-of-use',
+                    'fallback_id' => 12,
+                    'url'         => '/pages/terms-of-use',
+                    'order'       => 8,
+                ],
+            ];
+
+            foreach ($legalItems as $item) {
+                $pageId = Page::where('slug', $item['slug'])->value('id') ?? $item['fallback_id'];
+
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $footerLegalPolicies->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $footerLegalPolicies->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'page_id'   => $pageId,
+                        'url'       => $item['url'],
+                        'icon'      => $item['icon'] ?? null,
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
+
+        // 4. Footer Legal (Bottom Bar)
+        $footerBottomLegal = Menu::where('name', 'Footer Legal')->where('position', 'footer_bottom')->first();
+        if ($footerBottomLegal) {
+            $privacyPageId = Page::where('slug', 'privacy-policy')->value('id');
+            $termsPageId = Page::where('slug', 'terms-of-service')->value('id');
+
+            $bottomLegalItems = [
+                ['name' => 'Privacy Policy', 'link_type' => 'page', 'url' => '/pages/privacy-policy', 'page_id' => $privacyPageId, 'order' => 1],
+                ['name' => 'Terms of Service', 'link_type' => 'page', 'url' => '/pages/terms-of-service', 'page_id' => $termsPageId, 'order' => 2],
+            ];
+
+            foreach ($bottomLegalItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $footerBottomLegal->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $footerBottomLegal->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
+
+        // 5. Industries Menu (Footer / Extra)
+        $industriesMenu = Menu::where('name', 'Industries')->where('position', 'Footer')->first();
+        if ($industriesMenu) {
+            $industriesItems = [
+                ['name' => 'Health & Wellbeing', 'link_type' => 'url', 'url' => '/', 'page_id' => null, 'order' => 0],
+                ['name' => 'Energy Efficiency', 'link_type' => 'url', 'url' => '/', 'page_id' => null, 'order' => 0],
+                ['name' => 'Sick Building Prevention', 'link_type' => 'url', 'url' => '/', 'page_id' => null, 'order' => 0],
+            ];
+
+            foreach ($industriesItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $industriesMenu->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $industriesMenu->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
+
+        // 6. GET IN TOUCH Menu
+        $getInTouchMenu = Menu::where('name', 'GET IN TOUCH')->where('position', 'footer')->first();
+        if ($getInTouchMenu) {
+            $getInTouchItems = [
+                ['name' => 'Contact Us', 'link_type' => 'url', 'url' => '/contact', 'icon' => 'bi-envelope-at', 'page_id' => null, 'order' => 1],
+                ['name' => 'Talk to an Expert', 'link_type' => 'url', 'url' => '/contact?type=expert', 'icon' => 'bi-headset', 'page_id' => null, 'order' => 2],
+                ['name' => 'Request a Quote', 'link_type' => 'url', 'url' => '/contact?type=quote', 'icon' => 'bi-file-earmark-spreadsheet', 'page_id' => null, 'order' => 3],
+                ['name' => 'Find a Sales Representative', 'link_type' => 'url', 'url' => '/contact?type=sales', 'icon' => 'bi-person-badge', 'page_id' => null, 'order' => 4],
+                ['name' => 'Partner With Us', 'link_type' => 'url', 'url' => '/contact?type=partner', 'icon' => 'bi-briefcase', 'page_id' => null, 'order' => 5],
+                ['name' => 'Media Inquiries', 'link_type' => 'url', 'url' => '/contact?type=media', 'icon' => 'bi-megaphone', 'page_id' => null, 'order' => 6],
+                ['name' => 'Office Locations', 'link_type' => 'url', 'url' => '/about', 'icon' => 'bi-geo-alt', 'page_id' => null, 'order' => 7],
+            ];
+
+            foreach ($getInTouchItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $getInTouchMenu->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $getInTouchMenu->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'icon'      => $item['icon'] ?? null,
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
+
+        // 7. CUSTOMER CARE Menu
+        $customerCareMenu = Menu::where('name', 'CUSTOMER CARE')->where('position', 'footer')->first();
+        if ($customerCareMenu) {
+            $warrantyPageId = Page::where('slug', 'warranty-policy')->value('id');
+            $faqPageId = Page::where('slug', 'faq')->value('id');
+
+            $customerCareItems = [
+                ['name' => 'Product Support', 'link_type' => 'url', 'url' => '/contact?type=support', 'icon' => 'bi-headset', 'page_id' => null, 'order' => 1],
+                ['name' => 'After-Sales Service', 'link_type' => 'url', 'url' => '/contact?type=service', 'icon' => 'bi-wrench-adjustable', 'page_id' => null, 'order' => 2],
+                ['name' => 'Warranty Information', 'link_type' => $warrantyPageId ? 'page' : 'url', 'url' => '/pages/warranty-policy', 'icon' => 'bi-shield-check', 'page_id' => $warrantyPageId, 'order' => 3],
+                ['name' => 'Spare Parts & Accessories', 'link_type' => 'url', 'url' => '/products', 'icon' => 'bi-tools', 'page_id' => null, 'order' => 4],
+                ['name' => 'Service Centres', 'link_type' => 'url', 'url' => '/contact?type=service-centres', 'icon' => 'bi-geo-alt', 'page_id' => null, 'order' => 5],
+                ['name' => 'Installation Support', 'link_type' => 'url', 'url' => '/resources', 'icon' => 'bi-gear-wide-connected', 'page_id' => null, 'order' => 6],
+                ['name' => 'Maintenance Support', 'link_type' => 'url', 'url' => '/resources', 'icon' => 'bi-activity', 'page_id' => null, 'order' => 7],
+                ['name' => 'Technical Help', 'link_type' => $faqPageId ? 'page' : 'url', 'url' => '/pages/faq', 'icon' => 'bi-question-circle', 'page_id' => $faqPageId, 'order' => 8],
+            ];
+
+            foreach ($customerCareItems as $item) {
+                MenuItem::updateOrCreate(
+                    ['menu_id' => $customerCareMenu->id, 'name' => $item['name']],
+                    [
+                        'menu_id'   => $customerCareMenu->id,
+                        'name'      => $item['name'],
+                        'link_type' => $item['link_type'],
+                        'url'       => $item['url'],
+                        'icon'      => $item['icon'] ?? null,
+                        'page_id'   => $item['page_id'],
+                        'enabled'   => true,
+                        'order'     => $item['order'],
+                    ]
+                );
+            }
+        }
     }
 }

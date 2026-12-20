@@ -45,6 +45,8 @@ class ResultSeeder extends Seeder
             ],
         ];
 
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         foreach ($results as $result) {
             Result::firstOrCreate(
                 ['slug' => Str::slug($result['title'])],
@@ -52,8 +54,8 @@ class ResultSeeder extends Seeder
                     'title'       => $result['title'],
                     'description' => $result['description'],
                     'file'        => $result['file'],
-                    'createdBy'   => $result['createdBy'],
-                    'updatedBy'   => $result['updatedBy'],
+                    'createdBy'   => $adminId,
+                    'updatedBy'   => $adminId,
                 ]
             );
         }

@@ -26,6 +26,8 @@ class EventCategorySeeder extends Seeder
 
     private function createCategory($name, $parentId, $sortOrder, $keywords = '')
     {
+        $adminId = \App\Models\User::value('id') ?: 1;
+
         return EventCategory::firstOrCreate(
             ['category_name' => $name, 'parent_id' => $parentId],
             [
@@ -38,8 +40,8 @@ class EventCategorySeeder extends Seeder
                 'alt_name'         => "$name Alt",
                 'sort_order'       => $sortOrder,
                 'status'           => '1', // Active status
-                'createdBy'        => 1,  // Assuming user ID 1 is the creator
-                'updatedBy'        => 1,  // Assuming user ID 1 is the updater
+                'createdBy'        => $adminId,
+                'updatedBy'        => $adminId,
             ]
         );
     }

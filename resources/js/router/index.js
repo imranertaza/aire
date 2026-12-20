@@ -547,9 +547,146 @@ const routes = [{
                 },
             },
             {
+                path: "page-layouts",
+                name: "PageLayoutsHub",
+                component: () => import('@/pages/admin/Section/PageLayoutsHub.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "home-sections",
+                name: "HomeSections",
+                component: () => import('@/pages/admin/Section/HomeSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "about-sections",
+                name: "AboutSections",
+                component: () => import('@/pages/admin/Section/AboutSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "product-sections",
+                name: "ProductSections",
+                component: () => import('@/pages/admin/Section/ProductSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "contact-sections",
+                name: "ContactSections",
+                component: () => import('@/pages/admin/Section/ContactSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "category-sections",
+                name: "CategorySections",
+                component: () => import('@/pages/admin/Section/CategorySections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "news-sections",
+                name: "NewsSections",
+                component: () => import('@/pages/admin/Section/NewsSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "article-sections",
+                name: "NewsDetailSections",
+                component: () => import('@/pages/admin/Section/NewsDetailSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "resource-sections",
+                name: "ResourceSections",
+                component: () => import('@/pages/admin/Section/ResourceSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "order-confirm-sections",
+                name: "OrderConfirmSections",
+                component: () => import('@/pages/admin/Section/OrderConfirmSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "cart-sections",
+                name: "CartSections",
+                component: () => import('@/pages/admin/Section/CartSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "not-found-sections",
+                name: "NotFoundSections",
+                component: () => import('@/pages/admin/Section/NotFoundSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "favorite-sections",
+                name: "FavoriteSections",
+                component: () => import('@/pages/admin/Section/FavoriteSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "compare-sections",
+                name: "CompareSections",
+                component: () => import('@/pages/admin/Section/CompareSections.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
                 path: "manage-sections",
                 name: "Section",
                 component: () => import('@/pages/admin/Section/Section.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "client-testimonials",
+                name: "TestimonialsSection",
+                component: () => import('@/pages/admin/Section/TestimonialsSection.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "section-builder/create",
+                name: "CreateSectionBuilder",
+                component: () => import('@/pages/admin/Section/SectionBuilder.vue'),
+                meta: {
+                    permission: "manage-frontend"
+                },
+            },
+            {
+                path: "section-builder/:id",
+                name: "EditSectionBuilder",
+                component: () => import('@/pages/admin/Section/SectionBuilder.vue'),
+                props: true,
                 meta: {
                     permission: "manage-frontend"
                 },
@@ -700,15 +837,6 @@ const routes = [{
                 },
             },
             {
-                path: "customer-point/:id",
-                name: "CustomerPointHistory",
-                component: () => import('@/pages/admin/Catalog/Customer/CustomerPointHistory.vue'),
-                props: true,
-                meta: {
-                    permission: "view-customers"
-                },
-            },
-            {
                 path: "manage-orders",
                 name: "Orders",
                 component: () => import('@/pages/admin/Catalog/Order/Orders.vue'),
@@ -746,7 +874,7 @@ const routes = [{
                 path: 'newsletters',
                 name: 'NewsletterList',
                 component: () => import('@/pages/admin/Newsletter/NewsletterList.vue'),
-                meta: { title: 'Newsletters' }
+                meta: { permission: 'view-newsletters', title: 'Newsletters' }
             },
             {
                 path: 'email-send',
@@ -889,6 +1017,50 @@ const routes = [{
                 },
             },
             {
+                path: "manage-resource-categories",
+                name: "ResourceCategories",
+                component: () => import('@/pages/admin/ResourceCategory/ResourceCategory.vue'),
+            },
+            {
+                path: "resource-categories/:id",
+                name: "ShowResourceCategory",
+                component: () => import('@/pages/admin/ResourceCategory/ShowResourceCategory.vue'),
+                props: true,
+            },
+            {
+                path: "edit-resource-categories/:id",
+                name: "UpdateResourceCategory",
+                component: () => import('@/pages/admin/ResourceCategory/UpdateResourceCategory.vue'),
+                props: true,
+            },
+            {
+                path: "create-resource-categories",
+                name: "CreateResourceCategory",
+                component: () => import('@/pages/admin/ResourceCategory/CreateResourceCategory.vue'),
+            },
+            {
+                path: "manage-resources",
+                name: "Resources",
+                component: () => import('@/pages/admin/Resource/Resource.vue'),
+            },
+            {
+                path: "resources/:id",
+                name: "ShowResource",
+                component: () => import('@/pages/admin/Resource/ShowResource.vue'),
+                props: true,
+            },
+            {
+                path: "edit-resources/:id",
+                name: "UpdateResource",
+                component: () => import('@/pages/admin/Resource/UpdateResource.vue'),
+                props: true,
+            },
+            {
+                path: "create-resources",
+                name: "CreateResource",
+                component: () => import('@/pages/admin/Resource/CreateResource.vue'),
+            },
+            {
                 path: "manage-attribute-groups",
                 name: "AttributeGroups",
                 component: () => import('@/pages/admin/Catalog/AttributeGroup/AttributeGroups.vue'),
@@ -900,6 +1072,14 @@ const routes = [{
                 path: "manage-options",
                 name: "Options",
                 component: () => import('@/pages/admin/Catalog/Option/Options.vue'),
+                meta: {
+                    permission: "view-options"
+                },
+            },
+            {
+                path: "manage-filter-options",
+                name: "FilterOptions",
+                component: () => import('@/pages/admin/Catalog/FilterOption/FilterOptions.vue'),
                 meta: {
                     permission: "view-options"
                 },
@@ -988,22 +1168,27 @@ router.beforeEach(async (to, from, next) => {
         return next(loginRoute);
     }
 
-    // 3. Permission check
-    const requiredPermission = to.meta.permission;
-    if (requiredPermission) {
+    // 3. Hydrate role and permissions on load/reload if authenticated
+    if (hasAuth && authStore.permissions.length === 0) {
         try {
             await authStore.fetchRoleAndPermissions();
         } catch (err) {
-            const loginRoute = role ? `/${role}/login` : "/login";
+            authStore.resetAuth();
+            const loginRoute = to.meta.role ? `/${to.meta.role}/login` : "/admin/login";
             return next(loginRoute);
         }
     }
 
-    if (requiredPermission && !authStore.hasPermission(requiredPermission)) {
-        return next({
-            name: "Unauthorized"
-        });
+    // 4. Permission check
+    const requiredPermission = to.meta.permission;
+    if (requiredPermission) {
+        if (!authStore.hasPermission(requiredPermission)) {
+            return next({
+                name: "Unauthorized"
+            });
+        }
     }
+
     next();
 });
 export default router;

@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../app/Helpers/ThemeHelper.php';
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -7,7 +9,7 @@ use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
@@ -15,11 +17,29 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(prepend: [
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+        $middleware->web(append: [
+            \App\Http\Middleware\GzipEncodeResponse::class,
+        ]);
+
+        $middleware->api(
+            prepend: [
+                \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            ],
+            append: [
+                'throttle:api',
+            ],
+        );
+
+        $middleware->validateCsrfTokens(except: [
+            'compare/*',
+            'favorite/*',
+            'cart/*',
+            'api/*'
         ]);
 
         $middleware->alias([
+            'customer.auth' => \App\Http\Middleware\CustomerAuth::class,
+            'customer.guest' => \App\Http\Middleware\CustomerGuest::class,
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             // ✅ Spatie permission middleware
             'role' => RoleMiddleware::class,
@@ -27,6 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             // Custom modules middleware
             'module' => \App\Http\Middleware\CheckModuleEnabled::class,
+            // Admin utility & maintenance route protection
+            'admin.maintenance' => \App\Http\Middleware\EnsureAdminOrSecretKey::class,
         ]);
 
         //
@@ -34,3 +56,5 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+$app->usePublicPath(base_path('public_html'));
+return $app;

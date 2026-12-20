@@ -28,7 +28,7 @@ class MenuItemController extends Controller
      */
     public function index(Request $request)
     {
-        $query = MenuItem::with('children');
+        $query = MenuItem::with(['children', 'productCategory', 'page', 'category']);
 
         if ($request->has('menu_id')) {
             $query->where('menu_id', $request->input('menu_id'));
@@ -36,21 +36,34 @@ class MenuItemController extends Controller
 
         $query->whereNull('parent_id');
 
-        $items = $query->orderBy('order')->get();
+        $items = $query->orderBy('order', 'asc')->orderBy('id', 'asc')->get();
 
         $transform = function ($item) use (&$transform) {
+            $productCategoryId = $item->product_category_id;
+            if ($item->link_type === 'product_category' && $productCategoryId && !$item->productCategory) {
+                $productCategoryId = null;
+            }
+
             return [
-                'id'            => $item->id,
-                'name'          => $item->name,
-                'icon'          => $item->icon,
-                'link'          => $item->url,
-                'link_type'     => $item->link_type,
-                'category_id'   => $item->category_id,
-                'page_id'       => $item->page_id,
-                'order'         => $item->order,
-                'enabled'       => (bool) $item->enabled,
-                '_newChildName' => '', // Helper for frontend (e.g., adding new child inline)
-                'elements'      => $item->children->map($transform)->toArray(),
+                'id'                  => $item->id,
+                'name'                => $item->name,
+                'icon'                => $item->icon,
+                'url'                 => $item->getRawOriginal('url') ?? $item->url,
+                'link'                => $item->url,
+                'link_type'           => $item->link_type,
+                'category_id'         => $item->category_id,
+                'product_category_id' => $productCategoryId,
+                'product_category'    => $item->productCategory ? [
+                    'id'            => $item->productCategory->id,
+                    'category_name' => $item->productCategory->category_name,
+                    'slug'          => $item->productCategory->slug,
+                ] : null,
+                'has_quick_view'      => (bool) $item->has_quick_view,
+                'page_id'             => $item->page_id,
+                'order'               => $item->order,
+                'enabled'             => (bool) $item->enabled,
+                '_newChildName'       => '', // Helper for frontend (e.g., adding new child inline)
+                'elements'            => $item->children->map($transform)->toArray(),
             ];
         };
 
@@ -68,19 +81,23 @@ class MenuItemController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'menu_id'       => 'required|exists:menus,id',
-            'name'          => 'required|string|max:255',
-            'icon'          => 'nullable|string|max:255',
-            'link_type'     => 'required|in:page,category,url',
-            'page_id'       => 'nullable|required_if:link_type,page|exists:pages,id',
-            'category_id'   => 'nullable|required_if:link_type,category|exists:categories,id',
-            'url'           => 'nullable|required_if:link_type,url|string|max:500',
-            'enabled'       => 'boolean',
-            'parent_id'     => 'nullable|exists:menu_items,id',
-            'order'         => 'nullable|integer|min:0',
+            'menu_id'             => 'required|exists:menus,id',
+            'name'                => 'required|string|max:255',
+            'icon'                => 'nullable|string|max:255',
+            'link_type'           => 'required|in:product_category,page,category,url',
+            'product_category_id' => 'nullable|required_if:link_type,product_category|exists:product_categories,id',
+            'has_quick_view'      => 'nullable|boolean',
+            'page_id'             => 'nullable|required_if:link_type,page|exists:pages,id',
+            'category_id'         => 'nullable|required_if:link_type,category|exists:categories,id',
+            'url'                 => 'nullable|required_if:link_type,url|string|max:500',
+            'enabled'             => 'boolean',
+            'parent_id'           => 'nullable|exists:menu_items,id',
+            'order'               => 'nullable|integer|min:0',
         ], [
-            'category_id.required' => 'Please select an event category.',
-            'category_id.exists' => 'The selected event category does not exist.'
+            'product_category_id.required_if' => 'Please select a product category.',
+            'product_category_id.exists'      => 'The selected product category does not exist.',
+            'category_id.required'            => 'Please select an event category.',
+            'category_id.exists'              => 'The selected event category does not exist.'
         ]);
 
         if ($validator->fails()) {
@@ -89,8 +106,10 @@ class MenuItemController extends Controller
 
         $validated = $validator->validated();
         $validated['enabled'] = $validated['enabled'] ? 1 : 0;
+        $validated['has_quick_view'] = !empty($validated['has_quick_view']) ? 1 : 0;
 
         $item = MenuItem::create($validated);
+        $item->load(['productCategory', 'page', 'category']);
 
         return ApiResponse::success($item, 'Menu item created successfully', 201);
     }
@@ -118,25 +137,38 @@ class MenuItemController extends Controller
     public function update(Request $request, MenuItem $menuItem)
     {
         $validator = Validator::make($request->all(), [
-            'name'          => 'sometimes|required|string|max:255',
-            'icon'          => 'nullable|string|max:255',
-            'link_type'     => 'sometimes|required|in:page,category,url',
-            'page_id'       => 'nullable|required_if:link_type,page|exists:pages,id',
-            'category_id'   => 'nullable|required_if:link_type,category|exists:categories,id',
-            'url'           => 'nullable|required_if:link_type,string|string|max:500',
-            'enabled'       => 'boolean',
-            'parent_id'     => 'nullable|exists:menu_items,id',
-            'order'         => 'nullable|integer|min:0',
+            'name'                => 'sometimes|required|string|max:255',
+            'icon'                => 'nullable|string|max:255',
+            'link_type'           => 'sometimes|required|in:product_category,page,category,url',
+            'product_category_id' => 'nullable|required_if:link_type,product_category|exists:product_categories,id',
+            'has_quick_view'      => 'nullable|boolean',
+            'page_id'             => 'nullable|required_if:link_type,page|exists:pages,id',
+            'category_id'         => 'nullable|required_if:link_type,category|exists:categories,id',
+            'url'                 => 'nullable|required_if:link_type,url|string|max:500',
+            'enabled'             => 'boolean',
+            'parent_id'           => 'nullable|exists:menu_items,id',
+            'order'               => 'nullable|integer|min:0',
         ], [
-            'category_id.required' => 'Please select an event category.',
-            'category_id.exists' => 'The selected event category does not exist.'
+            'product_category_id.required_if' => 'Please select a product category.',
+            'product_category_id.exists'      => 'The selected product category does not exist.',
+            'page_id.required_if'             => 'Please select a page.',
+            'page_id.exists'                  => 'The selected page does not exist.',
+            'category_id.required_if'         => 'Please select a category.',
+            'category_id.exists'              => 'The selected category does not exist.',
+            'url.required_if'                 => 'Please provide a URL.'
         ]);
 
         if ($validator->fails()) {
             return ApiResponse::error('Validation failed', 422, $validator->errors());
         }
 
-        $menuItem->update($validator->validated());
+        $validated = $validator->validated();
+        if (array_key_exists('has_quick_view', $validated)) {
+            $validated['has_quick_view'] = !empty($validated['has_quick_view']) ? 1 : 0;
+        }
+
+        $menuItem->update($validated);
+        $menuItem->load(['productCategory', 'page', 'category']);
 
         return ApiResponse::success($menuItem, 'Menu item updated successfully');
     }
@@ -169,6 +201,8 @@ class MenuItemController extends Controller
                     ]);
             }
         });
+
+        \App\Models\Menu::flushMenuCache();
 
         return ApiResponse::success(null, 'Menu items reordered successfully');
     }
